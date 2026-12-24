@@ -1,4 +1,3 @@
-import { randomInt } from "node:crypto";
 import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
 
 test("un officer abre una raid y cada uno responde con quien quiere", async ({ page, otra }) => {
@@ -150,10 +149,11 @@ test("se puede sumar a alguien de afuera, anotar a quien no respondió y cancela
 
 test("el link de SoftReserve lo pone un officer y tiene que ser de softres.it", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  const raid = await abrirRaid("Hyjal Summit", 400 + randomInt(300));
+  // Más lejos que cualquier otra: así es la última de la lista.
+  const lejos = await valor("select coalesce(max(inicio)::date - current_date, 0) from gld_eventos where estado = 'ABIERTO'");
+  const raid = await abrirRaid("Hyjal Summit", Number(lejos) + 2);
   await entrar(page, leerGm());
   await page.goto("/softreserve");
-  // Es la última de la lista: ninguna otra está tan lejos.
   const suya = page.locator(".tarjeta").last();
   await suya.getByRole("button", { name: "Poner el link" }).click();
   await ventana(page).getByLabel("Link de la raid en softres.it").fill("https://example.com/raid/abc");

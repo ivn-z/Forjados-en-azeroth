@@ -1,5 +1,7 @@
 import type { CookieOptions } from "@supabase/ssr";
 
+/** La sesión. Con nombre propio: el de fábrica lleva el identificador del proyecto de Supabase. */
+export const SESION = "sesion";
 /** Dice si la persona pidió que la recuerden en este dispositivo. */
 export const RECORDAR = "recordar";
 export const IDIOMA = "idioma";

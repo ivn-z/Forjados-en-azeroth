@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { comoGuardar, RECORDAR } from "./lib/galletas";
+import { comoGuardar, RECORDAR, SESION } from "./lib/galletas";
 
 /** Las páginas que se ven sin haber entrado. */
 const ABIERTAS = ["/ingresar", "/pedir-ingreso", "/invitacion", "/primer-gm"];
@@ -15,6 +15,7 @@ export async function proxy(pedido: NextRequest) {
   const politica = armarPolitica(numero);
   const nuevas: { name: string; value: string; options: object }[] = [];
   const cliente = createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    cookieOptions: { name: SESION },
     cookies: {
       getAll: () => pedido.cookies.getAll(),
       setAll(galletas) {

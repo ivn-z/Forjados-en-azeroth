@@ -34,7 +34,7 @@ test("un usuario o una contraseña mal dan siempre el mismo mensaje, y después 
 test("recordarme deja la sesión un mes; sin eso, se va con el navegador", async ({ page, context }) => {
   const persona = await crearPersona();
   await entrar(page, persona);
-  const sesion = async () => (await context.cookies()).filter(({ name }) => name.startsWith("sb-"));
+  const sesion = async () => (await context.cookies()).filter(({ name }) => name.startsWith("sesion"));
   expect((await sesion()).length).toBeGreaterThan(0);
   for (const { expires, httpOnly, sameSite } of await sesion()) {
     expect({ expires, httpOnly, sameSite }).toEqual({ expires: -1, httpOnly: true, sameSite: "Lax" });
