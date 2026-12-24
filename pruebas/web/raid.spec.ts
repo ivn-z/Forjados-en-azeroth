@@ -1,0 +1,231 @@
+import { randomInt } from "node:crypto";
+import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
+
+test("un officer abre una raid y cada uno responde con quien quiere", async ({ page, otra }) => {
+  await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS"] }));
+  await page.getByRole("button", { name: "Nueva raid" }).click();
+  await ventana(page).getByRole("button", { name: "Abrir la anotación" }).click();
+  await expect(ventana(page).locator(".falla")).toHaveText("Falta completar: Raid.");
+  await ventana(page).getByLabel("Raid").selectOption({ label: "Hyjal Summit (20 lugares)" });
+  await ventana(page).getByLabel("Día y hora").fill("2027-03-06T21:30");
+  await ventana(page).getByRole("button", { name: "Abrir la anotación" }).click();
+  await avisa(page, "Raid abierta: la guild ya se puede anotar.");
+  await expect(page).toHaveURL(/\/raid\?ver=\d+$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hyjal Summit");
+  // La hora es la de Argentina, esté donde esté el servidor.
+  await expect(page.locator(".bajada")).toContainText("Sábado 6/3 a las 21:30");
+  const raid = new URL(page.url()).searchParams.get("ver");
+  expect(await valor("select inicio = '2027-03-07T00:30:00Z' from gld_eventos where id = $1", [raid])).toBe(true);
+
+  const raider = await crearPersona({ clase: "SACERDOTE", rol: "HEALER" });
+  await sql("insert into gld_personajes (gldmie_id, gldcla_id, nombre, rol, es_principal) select $1, id, $2, 'TANQUE', 'N' from gld_clases where codigo = 'DRUIDA'", [raider.miembro, `${raider.nombre}b`]);
+  const suya = await otra();
+  await entrar(suya, raider);
+  await suya.goto(`/raid?ver=${raid}`);
+  await expect(suya.locator(".respuesta-dada h2")).toHaveText("Todavía no respondiste");
+  await expect(suya.getByRole("link", { name: "Armar grupos" })).toHaveCount(0);
+  await suya.getByRole("button", { name: "Responder" }).click();
+  await ventana(suya).getByText("Llego tarde").click();
+  await ventana(suya).getByText(`${raider.nombre}b`).click();
+  await ventana(suya).getByLabel("Comentario para los officers").fill("Salgo a las nueve");
+  await ventana(suya).getByRole("button", { name: "Confirmar" }).click();
+  await avisa(suya, "Listo, tu respuesta quedó guardada.");
+  await expect(suya.locator(".respuesta-dada h2")).toHaveText(`Llegás tarde con ${raider.nombre}b`);
+  await expect(suya.locator(".respuesta-dada")).toContainText("Druida, tanque. Los grupos todavía no se publicaron.");
+  await expect(suya.locator(".respuesta .dicho")).toHaveText("Salgo a las nueve");
+  await expect(panel(suya, "Quiénes van").locator("section", { hasText: "Tanques" }).locator(".ficha", { hasText: `${raider.nombre}b` })).toContainText("Llega tarde");
+
+  // Cerrar la ventana sin confirmar no cambia nada.
+  await suya.getByRole("button", { name: "Cambiar mi respuesta" }).click();
+  await ventana(suya).getByText("No voy").click();
+  await ventana(suya).getByRole("button", { name: "Cancelar" }).click();
+  await expect(suya.locator(".respuesta-dada h2")).toHaveText(`Llegás tarde con ${raider.nombre}b`);
+});
+
+test("los grupos se arman arrastrando, y la guild ve solo lo publicado", async ({ page, otra, isMobile }) => {
+  const raid = await abrirRaid();
+  const gente = [await crearPersona({ clase: "GUERRERO", rol: "TANQUE" }), await crearPersona({ clase: "PALADIN", rol: "HEALER" }), await crearPersona()];
+  const [tanque, healer, dps] = await Promise.all(gente.map((uno) => anotar(raid, uno)));
+  const persona = (id: number) => page.locator(`[data-persona="${id}"]:not(.fantasma)`);
+  const lugar = (cual: string) => page.locator(`[data-lugar="${cual}"]`);
+  const guardado = (id: number) => valor<string>("select coalesce(max(grupo || '-' || posicion), 'sin') from gld_grupos where gldeve_id = $1 and gldper_id = $2 and version = 'BORRADOR' and situacion = 'ACTIVO'", [raid, id]);
+  await entrar(page, leerGm());
+  await page.goto(`/raid/grupos?ver=${raid}`);
+
+  if (isMobile) {
+    // En el teléfono: tocar a la persona y después el lugar.
+    await persona(tanque).tap();
+    await lugar("1-1").tap();
+  } else {
+    await persona(tanque).hover();
+    await page.mouse.down();
+    const caja = (await lugar("1-1").boundingBox())!;
+    await page.mouse.move(caja.x + 60, caja.y + 20, { steps: 8 });
+    await expect(page.locator(".fantasma")).toBeVisible();
+    await expect(lugar("1-1")).toHaveClass(/es-destino/);
+    await page.mouse.up();
+  }
+  await expect(lugar("1-1")).toContainText(gente[0].nombre);
+  await expect.poll(() => guardado(tanque)).toBe("1-1");
+
+  // Sobre uno ocupado, los dos cambian de lugar.
+  await persona(healer).click();
+  await lugar("2-3").click();
+  await expect.poll(() => guardado(healer)).toBe("2-3");
+  await persona(healer).click();
+  await persona(tanque).click();
+  await expect(lugar("1-1")).toContainText(gente[1].nombre);
+  await expect(lugar("2-3")).toContainText(gente[0].nombre);
+  await expect.poll(() => guardado(tanque)).toBe("2-3");
+  await expect.poll(() => guardado(healer)).toBe("1-1");
+
+  // Mientras no se publica, la guild no ve nada.
+  const suya = await otra();
+  await entrar(suya, gente[0]);
+  await suya.goto(`/raid?ver=${raid}`);
+  await expect(panel(suya, "Los grupos")).toHaveCount(0);
+  await page.getByRole("button", { name: "Publicar" }).click();
+  await avisa(page, /^Publicado: la guild ya ve estos grupos/);
+  await suya.reload();
+  await expect(suya.locator(".respuesta-dada")).toContainText("Estás en el grupo 2.");
+  await expect(panel(suya, "Los grupos").locator(".es-yo")).toHaveText(gente[0].nombre);
+
+  // Un cambio después de publicar queda anotado, y se puede volver atrás.
+  await persona(dps).click();
+  await lugar("1-2").click();
+  await expect(tarjeta(page, gente[2].nombre)).toContainText("entra al grupo 1");
+  await suya.reload();
+  await expect(panel(suya, "Los grupos")).not.toContainText(gente[2].nombre);
+  await page.getByRole("button", { name: "Volver a lo publicado" }).click();
+  await ventana(page).getByRole("button", { name: "Volver a lo publicado" }).click();
+  await avisa(page, "Los grupos volvieron a como los ve la guild.");
+  await expect(lugar("0-0")).toContainText(gente[2].nombre);
+
+  await page.getByRole("button", { name: "Vaciar", exact: true }).click();
+  await ventana(page).getByRole("button", { name: "Vaciar" }).click();
+  await avisa(page, "Grupos vacíos.");
+  await expect(lugar("1-1")).toHaveText("Libre");
+  await page.getByRole("button", { name: "Deshacer el vaciado" }).click();
+  await avisa(page, "Los grupos volvieron a como estaban.");
+  await expect(lugar("1-1")).toContainText(gente[1].nombre);
+
+  // Al enviarlos, a cada uno le llega su aviso: a los dos con lugar, y al que quedó en banca.
+  await page.getByRole("button", { name: "Enviar" }).click();
+  await expect(ventana(page).getByLabel("Mensaje para el canal")).toHaveValue(new RegExp(gente[1].nombre));
+  await ventana(page).getByRole("button", { name: "Enviar" }).click();
+  await avisa(page, "Listo. Avisos nuevos: 3.");
+  await expect(page.locator(".bajada")).toContainText("Los grupos ya se enviaron");
+  await suya.reload();
+  await tarjeta(suya, "Estás en el grupo 2.").getByRole("button", { name: "Entendido" }).click();
+  await expect(panel(suya, "Avisos")).toHaveCount(0);
+});
+
+test("se puede sumar a alguien de afuera, anotar a quien no respondió y cancelar la raid", async ({ page }) => {
+  const raid = await abrirRaid("Onyxia's Lair");
+  const callado = await crearPersona();
+  const anotado = await crearPersona();
+  await anotar(raid, anotado);
+  await entrar(page, leerGm());
+  await page.goto(`/raid/grupos?ver=${raid}`);
+  await page.getByRole("button", { name: "Sumar a alguien de afuera" }).click();
+  await ventana(page).getByLabel("Personaje").fill(`${callado.nombre}ext`);
+  await ventana(page).getByText("Brujo").click();
+  await ventana(page).getByText("DPS").click();
+  await ventana(page).getByRole("button", { name: "Sumar", exact: true }).click();
+  await avisa(page, "Sumado: ya está para ubicar en un grupo.");
+  await expect(page.locator('[data-lugar="0-0"]')).toContainText(`${callado.nombre}ext`);
+  await tarjeta(page, callado.nombre).getByRole("button", { name: "Anotar" }).click();
+  await avisa(page, "Anotado. Ya está en la lista para ubicar.");
+  await expect(page.locator('[data-lugar="0-0"]').getByText(callado.nombre, { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cancelar esta raid" }).click();
+  await ventana(page).getByRole("button", { name: "Volver" }).click();
+  expect(await valor("select estado from gld_eventos where id = $1", [raid])).toBe("ABIERTO");
+  await page.getByRole("button", { name: "Cancelar esta raid" }).click();
+  await ventana(page).getByRole("button", { name: "Cancelar esta raid" }).click();
+  await avisa(page, "Raid cancelada.");
+  expect(await valor("select estado from gld_eventos where id = $1", [raid])).toBe("CANCELADO");
+  expect(await valor("select count(*)::int from gld_avisos where gldeve_id = $1 and tipo = 'CANCELADA'", [raid])).toBeGreaterThan(0);
+});
+
+test("el link de SoftReserve lo pone un officer y tiene que ser de softres.it", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const raid = await abrirRaid("Hyjal Summit", 400 + randomInt(300));
+  await entrar(page, leerGm());
+  await page.goto("/softreserve");
+  // Es la última de la lista: ninguna otra está tan lejos.
+  const suya = page.locator(".tarjeta").last();
+  await suya.getByRole("button", { name: "Poner el link" }).click();
+  await ventana(page).getByLabel("Link de la raid en softres.it").fill("https://example.com/raid/abc");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await avisa(page, /^Tiene que ser el link de una raid de softres\.it/);
+  await ventana(page).getByLabel("Link de la raid en softres.it").fill("https://softres.it/raid/Prueba1");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await avisa(page, "Link guardado: la guild ya puede reservar.");
+  await expect(suya.getByRole("link", { name: "Hacer mis SR" })).toHaveAttribute("href", "https://softres.it/raid/Prueba1");
+  await suya.getByRole("button", { name: "Copiar link" }).click();
+  await avisa(page, "Link copiado.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://softres.it/raid/Prueba1");
+  await page.goto(`/raid?ver=${raid}`);
+  await expect(page.getByRole("link", { name: "Hacer mis SR" })).toBeVisible();
+  await page.goto("/softreserve");
+  await suya.getByRole("button", { name: "Cambiar el link" }).click();
+  await ventana(page).getByLabel("Link de la raid en softres.it").fill("");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await avisa(page, "Link quitado.");
+});
+
+test("la asistencia, el loot y el resultado quedan en el historial al cerrar la raid", async ({ page }) => {
+  const raid = await abrirRaid("Barrow Deeps", 1);
+  const [uno, otro, tercero] = [await crearPersona({ clase: "PICARO" }), await crearPersona({ clase: "CAZADOR" }), await crearPersona()];
+  for (const persona of [uno, otro, tercero]) {
+    await anotar(raid, persona);
+  }
+  const nombreDeItem = `Daga ${uno.nombre}`;
+  await sql("select app.gldite_obtener_id($1, $2, 'EQUIPO', 'EPICO', 'inv_sword_39', $3)", [nombreDeItem, 900000 + uno.miembro, `Dagger ${uno.nombre}`]);
+  await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["ASISTENCIA"] }));
+  await page.goto(`/raid/asistencia?ver=${raid}`);
+  const estado = (persona: string, cual: string) => tarjeta(panel(page, "Asistencia"), persona).getByRole("button", { name: cual });
+  await estado(uno.nombre, "Tarde").click();
+  await expect(estado(uno.nombre, "Tarde")).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => valor("select max(estado) from gld_asistencias where gldeve_id = $1", [raid])).toBe("TARDE");
+
+  await page.getByRole("button", { name: "Pegar los nombres" }).click();
+  await ventana(page).getByLabel("Quiénes estuvieron").fill(`${uno.nombre.toUpperCase()}\n${otro.nombre}, Desconocidisimo`);
+  await ventana(page).getByRole("button", { name: "Cargar" }).click();
+  await avisa(page, "Presentes: 2. No reconocí a: Desconocidisimo.");
+  await expect(estado(otro.nombre, "Vino")).toHaveAttribute("aria-pressed", "true");
+
+  // El loot: se busca el ítem y se elige quién lo ganó.
+  await page.getByRole("button", { name: "Cargar loot" }).click();
+  await ventana(page).getByLabel("Ítem").fill(`dagger ${uno.nombre}`);
+  await ventana(page).getByRole("option", { name: nombreDeItem }).click();
+  await ventana(page).getByRole("button", { name: "Cargar" }).click();
+  await expect(ventana(page).locator(".falla")).toHaveText("Falta completar: Quién lo ganó.");
+  await ventana(page).getByLabel("Quién lo ganó").selectOption(uno.nombre);
+  await ventana(page).getByLabel("Jefe").fill("Chillhowl");
+  await ventana(page).getByRole("button", { name: "Cargar" }).click();
+  await avisa(page, "Loot cargado.");
+  await expect(tarjeta(panel(page, "Loot"), nombreDeItem)).toContainText(uno.nombre);
+
+  await tarjeta(panel(page, "Jefes y log"), "Resultado").getByRole("button", { name: "Cargar" }).click();
+  await ventana(page).getByLabel("Jefes muertos").fill("99");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await avisa(page, /^Esa raid tiene \d+ jefes/);
+  await ventana(page).getByLabel("Jefes muertos").fill("3");
+  await ventana(page).getByLabel("Link del log").fill("https://www.warcraftlogs.com/reports/prueba123");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await avisa(page, "Resultado guardado.");
+
+  await page.getByRole("button", { name: "Cerrar la raid" }).click();
+  await ventana(page).getByRole("button", { name: "Cerrar la raid" }).click();
+  await avisa(page, "Raid cerrada. Ya está en el historial de cada uno.");
+
+  await page.goto("/historial");
+  await page.getByLabel("De quién").selectOption(uno.nombre);
+  await expect(page).toHaveURL(new RegExp(`de=${uno.miembro}$`));
+  await expect(page.locator(".bajada")).toHaveText("1 de 1 raid: 100% de asistencia");
+  await expect(tarjeta(panel(page, "Loot ganado"), nombreDeItem)).toContainText("Barrow Deeps, Chillhowl");
+  await expect(tarjeta(panel(page, "Raids"), "Barrow Deeps")).toContainText(`Fue con ${uno.nombre}`);
+  await expect(panel(page, "Raids").getByRole("link", { name: "Ver el log" })).toHaveAttribute("href", "https://www.warcraftlogs.com/reports/prueba123");
+});

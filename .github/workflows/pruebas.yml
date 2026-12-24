@@ -1,0 +1,90 @@
+name: Pruebas
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codigo:
+    name: Tipos, estilo y unidades
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run tipos
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  base:
+    name: Reglas y permisos de la base
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: supabase_admin
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U supabase_admin" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: supabase_admin
+      BASE_DE_PRUEBA: postgresql://supabase_admin@127.0.0.1:5432/forjados_prueba
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: supabase/tests/levantar.sh forjados_prueba
+      - run: npm run test:base
+
+  web:
+    name: La app entera, en computadora y teléfono
+    needs: [codigo, base]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PRUEBA_LOCAL: "1"
+      BASE_DE_PRUEBA: postgresql://supabase_admin:postgres@127.0.0.1:54322/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Supabase local
+        run: |
+          npx --yes supabase@3.8.0 start --exclude studio,mailpit,postgres-meta
+          npx --yes supabase@3.8.0 status --output env > /tmp/supabase.env
+          echo "SUPABASE_URL=$(grep -E '^API_URL=' /tmp/supabase.env | cut -d'"' -f2)" >> "$GITHUB_ENV"
+          echo "SUPABASE_PUBLISHABLE_KEY=$(grep -E '^PUBLISHABLE_KEY=' /tmp/supabase.env | cut -d'"' -f2)" >> "$GITHUB_ENV"
+      - run: npm run catalogo
+      - run: npm run build
+      - run: npm run test:web
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: recorrido
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
