@@ -1,0 +1,46 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Solo para la base local (npx supabase start). Lo que está publicado se ajusta en el panel de Supabase.
+  "project_id": "forjados-en-azeroth",
+
+  "api": {
+    "enabled": true,
+    "port": 54321,
+    // Nada más que public: el esquema app no se expone.
+    "schemas": ["public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000,
+    "auto_expose_new_tables": false
+  },
+
+  "db": {
+    "port": 54322,
+    "shadow_port": 54320,
+    "major_version": 17,
+    "migrations": { "enabled": true },
+    // Gente y raids inventadas, para tener algo que mirar.
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] }
+  },
+
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    // Las cuentas se crean desde la app. Hablándole directo al servicio, nadie se registra.
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 10,
+    "rate_limit": {
+      // Todas las pruebas entran desde la misma máquina.
+      "sign_in_sign_ups": 1000,
+      "token_refresh": 1000
+    },
+    "email": { "enabled": true, "enable_confirmations": false }
+  },
+
+  // La app no usa nada de esto.
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+  "studio": { "enabled": true, "port": 54323 }
+}
