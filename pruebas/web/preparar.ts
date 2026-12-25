@@ -19,7 +19,8 @@ test("el primer GM se crea con el código de instalación", async ({ page }) => 
   await page.goto("/ingresar");
   await page.getByRole("link", { name: "Crear mi cuenta de GM" }).click();
   await page.getByRole("button", { name: "Crear la cuenta y entrar" }).click();
-  await expect(page.locator(".falla")).toHaveCount(8);
+  // Todos menos el apellido: la base nueva arranca en beta.
+  await expect(page.locator(".falla")).toHaveCount(7);
 
   await page.getByLabel("Nombre del personaje").fill(nombre.toLowerCase());
   await page.getByLabel("Apellido del personaje").fill(APELLIDO.toLowerCase());

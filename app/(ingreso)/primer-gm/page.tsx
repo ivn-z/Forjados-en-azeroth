@@ -6,8 +6,9 @@ import { leerInfo } from "@/lib/ingreso";
 export const generateMetadata = titulo("Primer GM");
 
 export default async function Pagina() {
-  if ((await leerInfo()).hay_gm) {
+  const { beta, hay_gm: hayGm } = await leerInfo();
+  if (hayGm) {
     redirect("/ingresar");
   }
-  return <PrimerGm />;
+  return <PrimerGm beta={beta} />;
 }

@@ -33,7 +33,7 @@ export default async function Pagina() {
         <Partes de="miembros" actual="/miembros/cuentas" />
         {beta && esGm && (
           <Panel titulo={t("Beta abierta")}>
-            <p className="suave">{t("Quien se registra entra en el momento, como officer y con todos los permisos. Cuando la termines, cada uno vuelve al rango que tenía y los pedidos de ingreso esperan respuesta otra vez.")}</p>
+            <p className="suave">{t("Quien se registra entra en el momento, como officer y con todos los permisos. Cuando la termines, cada uno vuelve al rango que tenía, los pedidos de ingreso esperan respuesta otra vez y el apellido es obligatorio.")}</p>
             <p className="ver-mas"><BotonAccion accion={cambiarBeta.bind(null, false)}
               pregunta={["¿Terminar la beta? Los que son officers por la beta vuelven al rango que tenían, y quien se registre va a esperar a que lo acepten.", "Terminar la beta"]}>Terminar la beta</BotonAccion></p>
           </Panel>
@@ -51,7 +51,7 @@ export default async function Pagina() {
               return (
                 <Tarjeta key={cuenta.miembro} icono={<Cara clase={cuenta.clase} />} botones={
                   <>
-                    {(cuenta.estado === "SIN_CUENTA" || cuenta.estado === "INVITADA") && <Invitar clase="chico" conocido={{ id: cuenta.miembro, nombre: cuenta.nombre, detalle: describirCuenta(cuenta) }}>Invitar</Invitar>}
+                    {(cuenta.estado === "SIN_CUENTA" || cuenta.estado === "INVITADA") && <Invitar beta={beta} clase="chico" conocido={{ id: cuenta.miembro, nombre: cuenta.nombre, detalle: describirCuenta(cuenta) }}>Invitar</Invitar>}
                     {esGm && !cuenta.soy_yo && cuenta.cuenta && (cuenta.estado === "ACTIVA" || cuenta.estado === "INVITADA") && <BotonAccion clase="chico" accion={verComo.bind(null, cuenta.cuenta)}>Ver como</BotonAccion>}
                     {(cuenta.estado !== "SIN_CUENTA" || esGm) && <AbrirCuenta cuenta={cuenta} beta={beta} permisos={permisos?.filter((permiso) => permiso.cuenta === cuenta.cuenta) ?? null} />}
                   </>

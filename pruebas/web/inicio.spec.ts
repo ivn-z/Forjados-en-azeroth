@@ -1,4 +1,4 @@
-import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, INICIO, leerGm, leerLista, llenarBanco, sql, test, valor, ventana, volver, type Persona } from "./util";
+import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, INICIO, leerGm, leerLista, llenarBanco, sql, tarjeta, test, valor, ventana, volver, type Persona } from "./util";
 import type { Locator, Page } from "@playwright/test";
 
 /* La raid de cada prueba empieza enseguida, así es la del cartel aunque haya otras abiertas. Al terminar se cancela. */
@@ -50,15 +50,28 @@ test("un raider ve lo que le falta a él, y responde la raid desde ahí", async 
   await expect(page).toHaveURL(new RegExp(`/raid\\?ver=${raid}$`));
 });
 
-test("a quien cargó sus personajes sin apellido, el tablón se lo pide", async ({ page }) => {
+test("a quien no puso apellido le queda Forever, y al terminar la beta el tablón se lo pide", async ({ page }) => {
+  await sql("update seg_parametros set valor = '1' where codigo = 'BETA_ABIERTA'");
   const raider = await crearPersona();
   const alt = `${raider.nombre}alt`;
   await sql("update gld_personajes set apellido = null where gldmie_id = $1", [raider.miembro]);
   await sql("insert into gld_personajes (gldmie_id, gldcla_id, nombre, rol, es_principal) values ($1, app.gldcla_obtener_id('DRUIDA'), $2, 'HEALER', 'N')", [raider.miembro, alt]);
   const cuantas = await abiertas();
   await entrar(page, raider);
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas));
+  await page.goto("/cuenta");
+  await expect(page.locator(".tarjeta h3")).toHaveText([`${raider.nombre} Forever`, `${alt} Forever`]);
+  // Lo que puso la app no se ofrece como si lo hubiera escrito: si lo guarda así, sigue siendo provisorio.
+  await tarjeta(page, alt).getByRole("button", { name: "Editar" }).click();
+  await expect(ventana(page).getByLabel("Apellido")).toHaveValue("");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await avisa(page, "Personaje guardado.");
+
+  await sql("update seg_parametros set valor = '0' where codigo = 'BETA_ABIERTA'");
+  await page.goto("/");
   await expect(page.locator(".letrero")).toContainText(resumen(cuantas + 1));
   const faltan = hoja(page, "Faltan 2 apellidos");
+  await expect(faltan).toContainText("Hasta que lo pongas, queda Forever.");
   await faltan.getByRole("button", { name: "Completar" }).click();
   await ventana(page).getByLabel(`Apellido de ${raider.nombre}`, { exact: true }).fill("de la montaña");
   await ventana(page).getByRole("button", { name: "Guardar" }).click();

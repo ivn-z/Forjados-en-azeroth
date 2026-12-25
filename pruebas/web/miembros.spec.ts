@@ -1,20 +1,21 @@
 import { APELLIDO, avisa, crearPersona, entrar, expect, INICIO, inventarClave, inventarNombre, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
 
 test("la invitación lleva todos los personajes, y quien entra elige su main", async ({ page, otra }) => {
+  await sql("update seg_parametros set valor = '1' where codigo = 'BETA_ABIERTA'");
   const nombre = inventarNombre();
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["MIEMBROS"] }));
   await page.goto("/miembros/altas");
   await page.getByRole("button", { name: "Invitar a alguien" }).click();
   await ventana(page).getByRole("button", { name: "Crear la invitación" }).click();
-  await expect(ventana(page).locator(".falla")).toHaveCount(4);
+  await expect(ventana(page).locator(".falla")).toHaveCount(3);
   await ventana(page).getByLabel("Nombre del personaje").fill(nombre.toLowerCase());
   await ventana(page).getByLabel("Apellido del personaje").fill(APELLIDO.toLowerCase());
   await ventana(page).getByText("Mago").click();
   await ventana(page).getByText("DPS").click();
   await ventana(page).getByRole("button", { name: "Agregar otro personaje" }).click();
   await expect(ventana(page).locator(".sumado")).toHaveText(new RegExp(`${nombre} ${APELLIDO}Mago, DPS`));
+  // En la beta el apellido se puede dejar vacío.
   await ventana(page).getByLabel("Nombre del personaje").fill(`${nombre}dos`);
-  await ventana(page).getByLabel("Apellido del personaje").fill(APELLIDO);
   await ventana(page).getByText("Paladín").click();
   await ventana(page).getByText("Healer").click();
   await ventana(page).getByRole("button", { name: "Crear la invitación" }).click();
@@ -37,7 +38,7 @@ test("la invitación lleva todos los personajes, y quien entra elige su main", a
   await nueva.getByRole("button", { name: "Entrar" }).click();
   await expect(nueva).toHaveURL(INICIO);
   await nueva.goto("/cuenta");
-  await expect(nueva.locator(".tarjeta", { has: nueva.locator(".es-principal") })).toContainText(`${nombre}dos`);
+  await expect(nueva.locator(".tarjeta", { has: nueva.locator(".es-principal") }).locator("h3")).toHaveText(`${nombre}dos Forever`);
 
   // El código sirve una sola vez.
   const tarde = await otra();

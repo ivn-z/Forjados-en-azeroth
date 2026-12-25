@@ -198,6 +198,11 @@ export function Opciones({ nombre, etiqueta, ayuda, opciones, elegida, chicas, s
   );
 }
 
+/** En la beta se puede dejar vacío: la base le pone Forever. */
+export function Apellido({ beta, etiqueta = "Apellido del personaje", puesto }: { beta: boolean; etiqueta?: string; puesto?: string | null }) {
+  return <Entrada nombre="apellido" etiqueta={etiqueta} medida="medio" maxLength={40} defaultValue={puesto ?? ""} {...(beta && { placeholder: "Opcional", ayuda: "Si lo dejás vacío, queda Forever." })} />;
+}
+
 export function OpcionesDeClase({ elegida }: { elegida?: string }) {
   return <Opciones nombre="clase" etiqueta="Clase" chicas elegida={elegida} opciones={clases.map(([valor, texto]) => ({ valor, texto, clase: texto }))} />;
 }

@@ -66,6 +66,9 @@ export interface Personaje {
   id: number;
   nombre: string;
   apellido: string | null;
+  /** No puso ninguno, y en la beta le quedó Forever. */
+  apellido_provisorio: boolean;
+  falta_apellido: boolean;
   clase: string;
   clase_codigo: string;
   rol: Rol;

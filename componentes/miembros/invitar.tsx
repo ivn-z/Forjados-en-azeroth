@@ -6,7 +6,7 @@ import { useTextos } from "@/lib/idioma/cliente";
 import { nombreDeClase, nombrePropio, rangosDeIngreso, roles } from "@/lib/textos";
 import type { Rango, Rol } from "@/lib/tipos";
 import { useAccion } from "../accion";
-import { ConFallas, Entrada, Lista, OpcionesDeClase, OpcionesDeRol, useFormulario, type Valores } from "../campos";
+import { Apellido, ConFallas, Entrada, Lista, OpcionesDeClase, OpcionesDeRol, useFormulario, type Valores } from "../campos";
 import { Cara } from "../muestras";
 import { Ventana } from "../ventana";
 import { MensajeConCodigo } from "./codigo";
@@ -19,30 +19,31 @@ export interface Conocido {
 }
 
 interface Datos {
+  beta: boolean;
   conocido?: Conocido;
   clase?: string;
   children: string;
 }
 
 /** Se cargan los personajes de la persona y sale un código para que entre. Ella elige cuál es su main. */
-export function Invitar({ conocido, clase = "", children }: Datos) {
+export function Invitar({ beta, conocido, clase = "", children }: Datos) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
   return (
     <>
       <button type="button" className={`boton ${clase}`} onClick={() => setAbierta(true)}>{t(children)}</button>
-      {abierta && <VentanaDeInvitar conocido={conocido} alCerrar={() => setAbierta(false)} />}
+      {abierta && <VentanaDeInvitar beta={beta} conocido={conocido} alCerrar={() => setAbierta(false)} />}
     </>
   );
 }
 
-function VentanaDeInvitar({ conocido, alCerrar }: { conocido?: Conocido; alCerrar: () => void }) {
+function VentanaDeInvitar({ beta, conocido, alCerrar }: { beta: boolean; conocido?: Conocido; alCerrar: () => void }) {
   const { t } = useTextos();
   const [sumados, setSumados] = useState<PersonajeNuevo[]>([]);
   const [rango, setRango] = useState<Rango>("RAIDER");
   const [creada, setCreada] = useState<Invitacion | null>(null);
   const [hacer, yendo] = useAccion();
-  const formulario = useFormulario(["personaje", "apellido", "clase", "rol"]);
+  const formulario = useFormulario(["personaje", "clase", "rol", ...(beta ? [] : ["apellido"])]);
   const crear = useRef(false);
 
   const armar = (datos: Valores): PersonajeNuevo => ({ nombre: nombrePropio(datos.personaje), apellido: nombrePropio(datos.apellido), clase: datos.clase, rol: datos.rol as Rol });
@@ -86,7 +87,7 @@ function VentanaDeInvitar({ conocido, alCerrar }: { conocido?: Conocido; alCerra
           {sumados.map((uno, indice) => (
             <div key={`${uno.nombre} ${uno.apellido}`} className="sumado" data-clase={nombreDeClase(uno.clase)}>
               <Cara clase={nombreDeClase(uno.clase)} />
-              <div><b className="nombre">{uno.nombre} {uno.apellido}</b><small>{t(`${nombreDeClase(uno.clase)}, ${roles[uno.rol]}`)}</small></div>
+              <div><b className="nombre">{uno.nombre} {uno.apellido || "Forever"}</b><small>{t(`${nombreDeClase(uno.clase)}, ${roles[uno.rol]}`)}</small></div>
               <button type="button" className="boton chico" onClick={() => setSumados(sumados.toSpliced(indice, 1))}>{t("Quitar")}</button>
             </div>
           ))}
@@ -95,7 +96,7 @@ function VentanaDeInvitar({ conocido, alCerrar }: { conocido?: Conocido; alCerra
       <ConFallas formulario={formulario}>
         <div className="campos" key={sumados.length}>
           <Entrada nombre="personaje" etiqueta="Nombre del personaje" medida="medio" maxLength={40} />
-          <Entrada nombre="apellido" etiqueta="Apellido del personaje" medida="medio" maxLength={40} />
+          <Apellido beta={beta} />
           <OpcionesDeClase />
           <OpcionesDeRol />
         </div>

@@ -29,7 +29,7 @@ function cambio(antes: string | null, ahora: string | null): string {
 
 export default async function Pagina({ searchParams }: PageProps<"/raid/grupos">) {
   const ver = numero((await searchParams).ver);
-  await exigir("GRUPOS");
+  const { beta } = await exigir("GRUPOS");
   const [datos, t] = await Promise.all([leer<PaginaGrupos>("pagina_grupos", { p_evento: ver }), traductor()]);
   const raid = datos.raids.find(({ id }) => id === datos.elegida);
   return (
@@ -46,7 +46,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid/grupos">
             raids={datos.raids.map((una) => ({ id: una.id, raid: una.raid, icono: una.icono, detalle: `${t(dia(una.inicio))}, ${t(`${una.anotados} de ${una.lugares}`)}` }))} />
           <Panel titulo={t("Los grupos")} botones={
             <>
-              <SumarExterno evento={raid.id} />
+              <SumarExterno evento={raid.id} beta={beta} />
               {raid.se_vacio && <BotonAccion accion={deshacerVaciado.bind(null, raid.id)}>Deshacer el vaciado</BotonAccion>}
               <BotonAccion accion={vaciarGrupos.bind(null, raid.id)} pregunta={["¿Sacar a todos de los grupos? Se puede deshacer.", "Vaciar"]}>Vaciar</BotonAccion>
             </>

@@ -73,6 +73,7 @@ test("de cada uno se ve qué reservó, y a quien reservó no se le recuerda nada
 test("reconoce a cada uno por su personaje, aunque lo haya escrito distinto o falte un apellido", enLaBase(async (base) => {
   await fingirSoftres(base);
   const gente = {};
+  await base.filas("update seg_parametros set valor = 0 where codigo = 'BETA_ABIERTA'");
   for (const quien of ["igual", "corto", "largo", "distinto", "alt", "repetido", "falta"]) {
     gente[quien] = await base.crear();
   }
@@ -96,6 +97,27 @@ test("reconoce a cada uno por su personaje, aunque lo haya escrito distinto o fa
   const { anotados } = await pagina(base, gente.igual, raid);
   const visto = Object.fromEntries(Object.entries(gente).map(([quien, { nombre }]) => [quien, numeros(anotados.find((uno) => uno.nombre === nombre).sr)]));
   assert.deepEqual(visto, { igual: [1], corto: [2], largo: [3], distinto: null, alt: [5], repetido: null, falta: null });
+}));
+
+test("el Forever que pone la app no cuenta como apellido, y el de verdad sí", enLaBase(async (base) => {
+  await fingirSoftres(base);
+  await base.filas("update seg_parametros set valor = 1 where codigo = 'BETA_ABIERTA'");
+  const [provisorio, copiado, deVerdad] = [await base.crear(), await base.crear(), await base.crear()];
+  await base.filas("update gld_personajes set apellido = 'Forever' where id = $1", [deVerdad.personaje]);
+  // Otro que se llama igual que el segundo, pero con apellido.
+  const tocayo = await base.crear();
+  await base.filas("update gld_personajes set nombre = $2, apellido = $3 where id = $1", [tocayo.personaje, copiado.nombre, APELLIDO]);
+  const raid = await raidConLista(base, provisorio, copiado, deVerdad, tocayo);
+  await contesta(base, 200, lista([
+    reserva(`${provisorio.nombre} Fuelle`, [1]), // se anotó con el que tiene en el juego
+    reserva(`${copiado.nombre} Forever`, [2]), // copió el que ve en la app
+    reserva(`${copiado.nombre} ${APELLIDO}`, [3]),
+    reserva(`${deVerdad.nombre} Fuelle`, [4]), // es otra persona
+  ]));
+  await revisar(base, provisorio, raid);
+  const { anotados } = await pagina(base, provisorio, raid);
+  const de = ({ personaje }) => numeros(anotados.find(({ id }) => id === personaje).sr);
+  assert.deepEqual([provisorio, copiado, tocayo, deVerdad].map(de), [[1], [2], [3], null]);
 }));
 
 test("cada lista se lee cada tanto, la mire quien la mire", enLaBase(async (base) => {

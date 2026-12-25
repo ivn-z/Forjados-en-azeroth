@@ -1,12 +1,12 @@
 "use client";
 
 import { registrar } from "@/acciones/ingreso";
-import { Clave, ConFallas, Entrada, OpcionesDeClase, OpcionesDeRol, Parrafo, useFormulario } from "../campos";
+import { Apellido, Clave, ConFallas, Entrada, OpcionesDeClase, OpcionesDeRol, Parrafo, useFormulario } from "../campos";
 import { Caja, CLAVE_AYUDA, compararClaves, USUARIO_AYUDA } from "./caja";
 import { useMandar } from "./mandar";
 
 export function PedirIngreso({ beta }: { beta: boolean }) {
-  const formulario = useFormulario(["personaje", "apellido", "clase", "rol", "usuario", "clave", "repetida"]);
+  const formulario = useFormulario(["personaje", "clase", "rol", "usuario", "clave", "repetida", ...(beta ? [] : ["apellido"])]);
   const { falla, yendo, mandar } = useMandar();
   return (
     <Caja ancha yendo={yendo} falla={falla}
@@ -22,7 +22,7 @@ export function PedirIngreso({ beta }: { beta: boolean }) {
       <ConFallas formulario={formulario}>
         <div className="campos">
           <Entrada nombre="personaje" etiqueta="Nombre del personaje" medida="medio" maxLength={40} />
-          <Entrada nombre="apellido" etiqueta="Apellido del personaje" medida="medio" maxLength={40} />
+          <Apellido beta={beta} />
           <OpcionesDeClase />
           <OpcionesDeRol />
           <Entrada nombre="usuario" etiqueta="Usuario para entrar" medida="medio" maxLength={30} ayuda={USUARIO_AYUDA} autoComplete="username" autoCapitalize="characters" spellCheck={false} />

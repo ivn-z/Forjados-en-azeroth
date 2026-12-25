@@ -82,6 +82,8 @@ update public.gld_miembros set rango = rango_previo, rango_previo = null where r
 
 `INGRESOS_MAXIMO`, en la misma tabla, es el tope de cuentas nuevas por día mientras dura: 30.
 
+Mientras dura también se puede dejar vacío el apellido de un personaje: la app le pone Forever y anota que es provisorio (`apellido_provisorio`). Al terminarla el apellido vuelve a ser obligatorio, y a quien le quedó el provisorio se lo pide su tablón. A quien escribió Forever porque se llama así no se le pide nada.
+
 ## Volver atrás
 
 - **La web**: en Vercel, Deployments, elegí la versión anterior y tocá Instant Rollback. Tarda segundos.

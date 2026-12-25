@@ -149,29 +149,66 @@ test("la lista de asistencia acepta los nombres con su reino", enLaBase(async (b
   assert.deepEqual(resultado, { cargados: 2, sin_reconocer: "Nadie-Reino" });
 }));
 
-test("ningún personaje se carga ni se corrige sin apellido", enLaBase(async (base) => {
+const beta = (base, abierta) => base.filas("update seg_parametros set valor = $1 where codigo = 'BETA_ABIERTA'", [abierta ? 1 : 0]);
+const SUYO = { p_clase: "MAGO", p_rol: "DPS" };
+const apellido = async (base, persona) => {
+  const { apellido: suyo, apellido_provisorio: provisorio, falta_apellido: falta } = (await base.llamar(persona, "pagina_inicio")).personajes[0];
+  return { suyo, provisorio, falta };
+};
+
+/** Todas las formas de cargar un personaje, con ese apellido y cada una con otro nombre. */
+const cargar = (base, { raider, officer, raid }, suyo) => [
+  (nombre) => base.llamar(null, "registrar", { p_usuario: nombre, p_clave: inventarClave(), p_personaje: nombre, p_apellido: suyo, ...SUYO }),
+  (nombre) => base.llamar(raider, "personaje_agregar", { p_nombre: nombre, p_apellido: suyo, ...SUYO }),
+  (nombre) => base.llamar(raider, "personaje_corregir", { p_personaje: raider.personaje, p_nombre: nombre, p_apellido: suyo, ...SUYO }),
+  (nombre) => base.llamar(officer, "miembro_invitar", { p_personajes: [{ nombre, apellido: suyo, clase: "MAGO", rol: "DPS" }] }),
+  (nombre) => base.llamar(officer, "raid_sumar_externo", { p_evento: raid, p_nombre: nombre, p_apellido: suyo, ...SUYO }),
+];
+async function quienes(base) {
   const [raider, officer] = [await base.crear(), await base.crear({ rango: "OFFICER", permisos: ["GRUPOS", "MIEMBROS"] })];
-  const raid = await base.abrirRaid();
-  const nombre = inventarNombre();
-  const suyo = { p_clase: "MAGO", p_rol: "DPS" };
-  for (const apellido of [null, "  ", "-"]) {
-    const puertas = [
-      [null, "registrar", { p_usuario: nombre, p_clave: inventarClave(), p_personaje: nombre, p_apellido: apellido, ...suyo }],
-      [raider, "personaje_agregar", { p_nombre: nombre, p_apellido: apellido, ...suyo }],
-      [raider, "personaje_corregir", { p_personaje: raider.personaje, p_nombre: raider.nombre, p_apellido: apellido, ...suyo }],
-      [officer, "miembro_invitar", { p_personajes: [{ nombre, apellido, clase: "MAGO", rol: "DPS" }] }],
-      [officer, "raid_sumar_externo", { p_evento: raid, p_nombre: nombre, p_apellido: apellido, ...suyo }],
-    ];
-    for (const [quien, funcion, datos] of puertas) {
-      await base.falla(() => base.llamar(quien, funcion, datos), /^Falta el apellido del personaje\.$/);
+  return { raider, officer, raid: await base.abrirRaid() };
+}
+
+test("sin beta, ningún personaje se carga ni se corrige sin apellido", enLaBase(async (base) => {
+  await beta(base, false);
+  const gente = await quienes(base);
+  for (const vacio of [null, "  ", "-"]) {
+    for (const forma of cargar(base, gente, vacio)) {
+      await base.falla(() => forma(inventarNombre()), /^Falta el apellido del personaje\.$/);
     }
   }
   // Quien ya estaba sin apellido puede usar la app igual, y se lo pone cuando quiere.
-  const personaje = async () => (await base.llamar(raider, "pagina_inicio")).personajes[0];
-  assert.equal((await personaje()).apellido, null);
+  const { raider, raid } = gente;
+  assert.deepEqual(await apellido(base, raider), { suyo: null, provisorio: false, falta: true });
   await base.llamar(raider, "raid_responder", { p_evento: raid, p_respuesta: "VOY" });
-  await base.llamar(raider, "personaje_corregir", { p_personaje: raider.personaje, p_nombre: raider.nombre, p_apellido: " de la montaña ", ...suyo });
-  assert.equal((await personaje()).apellido, "De La Montaña");
+  await base.llamar(raider, "personaje_corregir", { p_personaje: raider.personaje, p_nombre: raider.nombre, p_apellido: " de la montaña ", ...SUYO });
+  assert.deepEqual(await apellido(base, raider), { suyo: "De La Montaña", provisorio: false, falta: false });
+}));
+
+test("en la beta, a quien no pone apellido le queda Forever, y al terminarla se le pide el suyo", enLaBase(async (base) => {
+  await beta(base, true);
+  const gente = await quienes(base);
+  const { raider } = gente;
+  for (const vacio of [null, "  ", "-"]) {
+    for (const forma of cargar(base, gente, vacio)) {
+      const nombre = inventarNombre();
+      await forma(nombre);
+      assert.deepEqual(await base.filas("select apellido, apellido_provisorio from gld_personajes where nombre = $1", [nombre]), [{ apellido: "Forever", apellido_provisorio: "S" }]);
+    }
+  }
+  assert.deepEqual(await apellido(base, raider), { suyo: "Forever", provisorio: true, falta: false });
+  // Hay quien se llama Forever de verdad: a ese no hay nada que pedirle.
+  const otro = await base.crear();
+  await base.llamar(otro, "personaje_corregir", { p_personaje: otro.personaje, p_nombre: otro.nombre, p_apellido: "forever", ...SUYO });
+  assert.deepEqual(await apellido(base, otro), { suyo: "Forever", provisorio: false, falta: false });
+  // Dos que se llaman igual y no ponen apellido son el mismo.
+  await base.falla(() => base.llamar(raider, "personaje_agregar", { p_nombre: otro.nombre, p_apellido: null, ...SUYO }), new RegExp(`^${otro.nombre} Forever ya está cargado\\.$`));
+
+  await beta(base, false);
+  assert.deepEqual(await apellido(base, raider), { suyo: "Forever", provisorio: true, falta: true });
+  assert.deepEqual(await apellido(base, otro), { suyo: "Forever", provisorio: false, falta: false });
+  await base.llamar(raider, "personaje_corregir", { p_personaje: raider.personaje, p_nombre: raider.nombre, p_apellido: APELLIDO, ...SUYO });
+  assert.deepEqual(await apellido(base, raider), { suyo: APELLIDO, provisorio: false, falta: false });
 }));
 
 test("quien ya vino de afuera es el mismo, aunque entonces se lo haya cargado sin apellido", enLaBase(async (base) => {
@@ -184,9 +221,15 @@ test("quien ya vino de afuera es el mismo, aunque entonces se lo haya cargado si
   await sumar(APELLIDO);
   await sumar(APELLIDO.toUpperCase());
   assert.deepEqual(await cargados(), [{ id: viejo, apellido: APELLIDO, de_la_guild: false }]);
-  // Con otro apellido es otra persona.
+  // En la beta se puede cargar solo el nombre.
+  await beta(base, true);
+  await sumar(null);
+  assert.deepEqual(await cargados(), [{ id: viejo, apellido: APELLIDO, de_la_guild: false }]);
+  // Con otro apellido es otra persona. Y si hay dos que se llaman igual, no se adivina cuál es.
   await sumar("Fuelle");
-  assert.deepEqual((await cargados()).map(({ apellido }) => apellido), [APELLIDO, "Fuelle"]);
+  await sumar(null);
+  await sumar("");
+  assert.deepEqual((await cargados()).map(({ apellido }) => apellido), [APELLIDO, "Fuelle", "Forever"]);
   // Si después entra a la guild, lo que jugó es suyo.
   const invitar = () => base.llamar(officer, "miembro_invitar", { p_personajes: [{ nombre, apellido: APELLIDO, clase: "PALADIN", rol: "HEALER" }] });
   await invitar();

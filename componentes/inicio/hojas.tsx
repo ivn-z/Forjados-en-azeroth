@@ -63,13 +63,15 @@ export function OtraRaid({ raid, personajes, t }: { raid: RaidAbierta; personaje
   );
 }
 
-/** El apellido es obligatorio, y estos personajes se cargaron cuando no lo era. */
+/** El apellido es obligatorio, y estos personajes se cargaron cuando no lo era, o en la beta. */
 export function SinApellido({ personajes, t }: { personajes: Personaje[]; t: Traducir }) {
   const nombres = personajes.map(({ nombre }) => nombre);
   return (
     <Hoja titulo={t(nombres.length === 1 ? `Falta el apellido de ${nombres[0]}` : `Faltan ${nombres.length} apellidos`)} botones={<CompletarApellidos personajes={personajes} />}>
       {nombres.length > 1 && <p><b>{nombres.join(", ")}</b></p>}
-      <p>{t("Es el segundo nombre de tu personaje en el juego. Ahora es obligatorio.")}</p>
+      <p>{t(personajes.some((uno) => uno.apellido_provisorio)
+        ? "Es el segundo nombre de tu personaje en el juego. Hasta que lo pongas, queda Forever."
+        : "Es el segundo nombre de tu personaje en el juego. Ahora es obligatorio.")}</p>
     </Hoja>
   );
 }

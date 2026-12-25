@@ -21,7 +21,7 @@ export default async function Pagina() {
   const proxima = raids.find(({ respuesta }) => respuesta !== "NO") ?? raids[0];
   const sinResponder = social ? [] : raids.filter(sinDefinir);
   const sinReservar = raids.filter(leFaltan);
-  const sinApellido = personajes.filter(({ apellido }) => !apellido);
+  const sinApellido = personajes.filter((uno) => uno.falta_apellido);
 
   // Una hoja por cada cosa que espera algo de quien mira. Las de los officers vienen solo si tiene el permiso.
   const tareas = [

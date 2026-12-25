@@ -9,7 +9,7 @@ import { opcionesDeRespuesta, roles } from "@/lib/textos";
 import type { PaginaRaid, Personaje, RaidAbierta, Reserva, Respuesta } from "@/lib/tipos";
 import { Pie, useAccion } from "../accion";
 import { SIN_CONEXION, useAvisos } from "../avisos";
-import { ConFallas, Entrada, Lista, Opciones, OpcionesDeClase, OpcionesDeRol, Parrafo, Tilde, useFormulario } from "../campos";
+import { Apellido, ConFallas, Entrada, Lista, Opciones, OpcionesDeClase, OpcionesDeRol, Parrafo, Tilde, useFormulario } from "../campos";
 import { Ventana } from "../ventana";
 
 interface DatosDeRespuesta {
@@ -105,11 +105,11 @@ export function NuevaRaid({ opciones, inicio }: { opciones: NonNullable<PaginaRa
   );
 }
 
-export function SumarExterno({ evento }: { evento: number }) {
+export function SumarExterno({ evento, beta }: { evento: number; beta: boolean }) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
   const [hacer, yendo] = useAccion();
-  const formulario = useFormulario(["personaje", "apellido", "clase", "rol"]);
+  const formulario = useFormulario(["personaje", "clase", "rol", ...(beta ? [] : ["apellido"])]);
   const cerrar = () => setAbierta(false);
   return (
     <>
@@ -125,7 +125,7 @@ export function SumarExterno({ evento }: { evento: number }) {
           <ConFallas formulario={formulario}>
             <div className="campos">
               <Entrada nombre="personaje" etiqueta="Nombre del personaje" medida="medio" maxLength={40} />
-              <Entrada nombre="apellido" etiqueta="Apellido del personaje" medida="medio" maxLength={40} />
+              <Apellido beta={beta} />
               <OpcionesDeClase />
               <OpcionesDeRol />
             </div>

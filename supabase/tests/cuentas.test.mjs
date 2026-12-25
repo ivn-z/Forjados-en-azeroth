@@ -100,6 +100,7 @@ test("hay un solo GM de instalación, y su código no sirve dos veces", enLaBase
     await base.falla(() => base.valor("select app.instalacion_codigo()"), /ya tiene GM/);
     return;
   }
+  await beta(base, false);
   const codigo = await base.valor("select app.instalacion_codigo()");
   const datos = () => {
     const nombre = inventarNombre();

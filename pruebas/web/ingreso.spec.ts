@@ -58,7 +58,7 @@ test("en la beta, quien se registra entra en el momento y como officer", async (
   await page.goto("/ingresar");
   await page.getByRole("link", { name: "Crear mi cuenta", exact: true }).click();
   await page.getByLabel("Nombre del personaje").fill(nombre);
-  await page.getByLabel("Apellido del personaje").fill(APELLIDO);
+  await expect(page.getByLabel("Apellido del personaje")).toHaveAccessibleDescription("Si lo dejás vacío, queda Forever.");
   await page.getByText("Chamán", { exact: true }).click();
   await page.getByText("Healer", { exact: true }).click();
   await page.getByLabel("Usuario para entrar").fill(nombre);
@@ -72,6 +72,8 @@ test("en la beta, quien se registra entra en el momento y como officer", async (
   await avisa(page, "Ya sos parte de la guild. Probá todo lo que quieras.");
   await page.goto("/miembros/cuentas");
   await expect(tarjeta(page, nombre)).toContainText("Officer por la beta");
+  await page.goto("/cuenta");
+  await expect(tarjeta(page, nombre).locator("h3")).toHaveText(`${nombre} Forever`);
 });
 
 test("sin beta, el ingreso espera a que un officer lo acepte", async ({ page, otra }) => {
@@ -80,13 +82,15 @@ test("sin beta, el ingreso espera a que un officer lo acepte", async ({ page, ot
   const clave = inventarClave();
   await page.goto("/pedir-ingreso");
   await page.getByLabel("Nombre del personaje").fill(nombre);
-  await page.getByLabel("Apellido del personaje").fill(APELLIDO);
   await page.getByText("Druida", { exact: true }).click();
   await page.getByText("DPS", { exact: true }).click();
   await page.getByLabel("Usuario para entrar").fill(nombre);
   await page.getByLabel("Contraseña", { exact: true }).fill(clave);
   await page.getByLabel("Repetila").fill(clave);
   await page.getByLabel("Mensaje para los officers").fill("Juego los martes.");
+  await page.getByRole("button", { name: "Enviar el pedido" }).click();
+  await expect(page.locator(".falla")).toHaveText("Falta completar: Apellido del personaje.");
+  await page.getByLabel("Apellido del personaje").fill(APELLIDO);
   await page.getByRole("button", { name: "Enviar el pedido" }).click();
   await expect(page).toHaveURL(/\/ingresar$/);
   await avisa(page, /^Pedido enviado/);

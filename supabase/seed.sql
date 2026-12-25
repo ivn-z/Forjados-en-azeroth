@@ -22,8 +22,8 @@ begin
   -- Las listas de ejemplo no existen: a softres.it no se le pregunta por ellas.
   update public.seg_parametros set valor = 0 where codigo = 'SOFTRES_SEGUNDOS';
 
-  -- La gente y sus personajes. El primero de cada uno es su main. Morvain se cargó cuando
-  -- el apellido no era obligatorio: a él se lo pide el tablón.
+  -- La gente y sus personajes. El primero de cada uno es su main. Morvain no puso apellido:
+  -- en la beta le queda Forever, y al terminarla se lo pide el tablón.
   for f in
     select * from (values
       ('Elyndra', 'Alba',    'OFFICER', 'SACERDOTE', 'HEALER', 210, 'Elyrel',  'DRUIDA',    'HEALER'),

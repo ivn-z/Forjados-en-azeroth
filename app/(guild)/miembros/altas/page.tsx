@@ -14,7 +14,7 @@ import type { Alta } from "@/lib/tipos";
 export const generateMetadata = titulo("Altas y bajas");
 
 export default async function Pagina() {
-  await exigir("MIEMBROS");
+  const { beta } = await exigir("MIEMBROS");
   const [gente, t] = await Promise.all([leer<Alta[]>("pagina_altas"), traductor()]);
   const de = (situacion: Alta["situacion"]) => gente.filter((uno) => uno.situacion === situacion);
   const [ingresos, activos] = [de("NUEVO"), de("ACTIVO")];
@@ -43,12 +43,12 @@ export default async function Pagina() {
             </ul>
           )}
         </Panel>
-        <Panel titulo={t("Activos")} botones={<Invitar clase="caliente">Invitar a alguien</Invitar>}>
+        <Panel titulo={t("Activos")} botones={<Invitar beta={beta} clase="caliente">Invitar a alguien</Invitar>}>
           <ul className="tarjetas">
             {activos.map((uno) => (
               <Tarjeta key={uno.id} icono={<Cara clase={uno.clase} />} botones={(!uno.ya_entro || uno.rango !== "GM") && (
                 <>
-                  {!uno.ya_entro && <Invitar clase="chico" conocido={{ id: uno.id, nombre: uno.nombre, detalle: `${uno.clase}, ${roles[uno.rol]}${uno.otros ? `. También juega con ${uno.otros}` : ""}` }}>Invitar</Invitar>}
+                  {!uno.ya_entro && <Invitar beta={beta} clase="chico" conocido={{ id: uno.id, nombre: uno.nombre, detalle: `${uno.clase}, ${roles[uno.rol]}${uno.otros ? `. También juega con ${uno.otros}` : ""}` }}>Invitar</Invitar>}
                   {uno.rango !== "GM" && <DarDeBaja id={uno.id} nombre={uno.nombre} />}
                 </>
               )}>

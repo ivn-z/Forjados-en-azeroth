@@ -6,17 +6,17 @@ import { useTextos } from "@/lib/idioma/cliente";
 import type { Idioma } from "@/lib/items";
 import type { Personaje } from "@/lib/tipos";
 import { Pie, useAccion } from "../accion";
-import { Clave, ConFallas, Entrada, Lista, OpcionesDeClase, OpcionesDeRol, useFormulario } from "../campos";
+import { Apellido, Clave, ConFallas, Entrada, Lista, OpcionesDeClase, OpcionesDeRol, useFormulario } from "../campos";
 import { useIdioma } from "../idioma";
 import { compararClaves } from "../ingreso/caja";
 import { Ventana } from "../ventana";
 
 /** Sin personaje, agrega uno. */
-export function EditarPersonaje({ personaje }: { personaje?: Personaje }) {
+export function EditarPersonaje({ beta, personaje }: { beta: boolean; personaje?: Personaje }) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
   const [hacer, yendo] = useAccion();
-  const formulario = useFormulario(["nombre", "apellido", "clase", "rol"]);
+  const formulario = useFormulario(["nombre", "clase", "rol", ...(beta ? [] : ["apellido"])]);
   const cerrar = () => setAbierta(false);
   return (
     <>
@@ -32,7 +32,7 @@ export function EditarPersonaje({ personaje }: { personaje?: Personaje }) {
           <ConFallas formulario={formulario}>
             <div className="campos">
               <Entrada nombre="nombre" etiqueta="Nombre" medida="medio" maxLength={40} defaultValue={personaje?.nombre} />
-              <Entrada nombre="apellido" etiqueta="Apellido" medida="medio" maxLength={40} defaultValue={personaje?.apellido ?? ""} />
+              <Apellido beta={beta} etiqueta="Apellido" puesto={personaje?.apellido_provisorio ? null : personaje?.apellido} />
               <OpcionesDeClase elegida={personaje?.clase_codigo} />
               <OpcionesDeRol elegida={personaje?.rol} />
             </div>
@@ -43,7 +43,7 @@ export function EditarPersonaje({ personaje }: { personaje?: Personaje }) {
   );
 }
 
-/** A quien cargó sus personajes cuando el apellido no hacía falta se le pide solo eso, todos juntos. */
+/** A quien cargó sus personajes cuando el apellido no hacía falta, o en la beta, se le pide solo eso, todos juntos. */
 export function CompletarApellidos({ personajes }: { personajes: Personaje[] }) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);

@@ -57,7 +57,7 @@ Al acercar el puntero o apoyar el dedo en un link, la página de destino ya se e
 Cada lista de softres.it se puede pedir como datos con solo tener su link: con qué nombre se anotó cada uno y qué ítems eligió. La base la lee y guarda la última lectura en `gld_reservas`; las páginas muestran esa, así que no esperan a softres.it.
 
 - **Cuándo se lee**: al abrir la raid, al volver a la pestaña después de reservar, al guardar el link y al tocar "Ya los hice" (`componentes/raid/al-dia.tsx`). Cada lista, como mucho cada dos minutos, la mire quien la mire. Quien vuelve de reservar espera cinco segundos.
-- **Quién es cada uno**: se compara el nombre sin tildes, mayúsculas ni reino. Si falta el apellido de un lado o del otro alcanza con el nombre, salvo que haya dos iguales. También vale otro personaje de la misma persona.
+- **Quién es cada uno**: se compara el nombre sin tildes, mayúsculas ni reino. Si falta el apellido de un lado o del otro alcanza con el nombre, salvo que haya dos iguales. El Forever que pone la app en la beta es como si faltara. También vale otro personaje de la misma persona.
 - **Lo que no se puede saber**: si la lista está escondida se ve quién reservó, pero no qué. A quien usó un nombre que no es el de su personaje no se lo reconoce: le aparece a quien arma la raid y siempre queda "Ya los hice".
 
 softres.it no publica esto como una API, así que puede cambiar sin aviso. Si pasa, queda lo último que se leyó y lo demás sigue igual. Para dejar de leer:
