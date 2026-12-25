@@ -26,7 +26,7 @@ test("un raider ve lo que le falta a él, y responde la raid desde ahí", async 
   await anotar(raid, otro);
   const cuantas = await abiertas();
   await entrar(page, raider);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu tablón");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tablón de Novedades");
   await expect(page.locator(".letrero")).toContainText(resumen(cuantas));
   const cartel = page.locator(".cartel");
   await expect(cartel).toContainText("Van 1 de 10. Todavía no respondiste.");

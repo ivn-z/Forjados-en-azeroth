@@ -33,7 +33,7 @@ export const frases: Record<string, string> = {
   "Sin permiso": "No access",
   "Página en español": "Page in Spanish", "Página en inglés": "Page in English", "Ítems en español": "Items in Spanish", "Ítems en inglés": "Items in English",
   /* Inicio */
-  "Inicio": "Home", "Tu tablón": "Your board", "No te queda nada pendiente.": "You're all caught up.", "Te queda 1 cosa pendiente.": "You have 1 thing left to do.",
+  "Inicio": "Home", "Tablón de Novedades": "News Board", "No te queda nada pendiente.": "You're all caught up.", "Te queda 1 cosa pendiente.": "You have 1 thing left to do.",
   "No hay raids abiertas": "There are no open raids", "Cuando un officer abra una, la vas a ver acá.": "When an officer opens one, you'll see it here.", "Todavía no se anotó nadie.": "No one has signed up yet.",
   "Es el segundo nombre de tu personaje en el juego. Ahora es obligatorio.": "It's your character's second name in the game. It's now required.", "Es el segundo nombre de tu personaje en el juego. Hasta que lo pongas, queda Forever.": "It's your character's second name in the game. Until you enter it, it stays as Forever.", "Completar": "Fill in", "Apellido guardado.": "Last name saved.", "Apellidos guardados.": "Last names saved.",
   "Nombre del personaje": "Character's first name", "Apellido del personaje": "Character's last name", "Falta el apellido del personaje.": "The character's last name is missing.", "Falta el apellido": "Last name missing", "Si lo dejás vacío, queda Forever.": "If you leave it empty, it will be Forever.",

@@ -51,7 +51,7 @@ export default async function Pagina() {
     <div className="cuerpo inicio es-campamento">
       <section className="tablon" aria-labelledby="tablon">
         <header className="letrero">
-          <h1 id="tablon">{t("Tu tablón")}</h1>
+          <h1 id="tablon">{t("Tablón de Novedades")}</h1>
           <p>{t(queDiaEs())}. {t(resumen(pendientes))}</p>
         </header>
         <div className="tablas">
