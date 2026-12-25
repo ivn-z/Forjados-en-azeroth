@@ -46,8 +46,6 @@ ForjadosSync no tiene claves ni se conecta a nada: escribe un texto que alguien 
 
 La política de contenido deja correr solo los scripts de la app y el de las fichas de Wowhead, que lo carga ella. No se puede mostrar adentro de otro sitio. Los errores técnicos van al registro, no a la pantalla.
 
-Las últimas tres guías que miró cada uno quedan en una cookie de su dispositivo, para tenerlas a mano en el inicio. Se borra al salir.
-
 ## Cómo se comprueba
 
 `supabase/tests/permisos.test.mjs` intenta todo lo que no se debe poder: leer sin sesión, subirse el rango, tocar el banco, ver borradores o notas, usar la cuenta de otro. GitHub lo corre con cada cambio.

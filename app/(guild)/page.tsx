@@ -1,55 +1,47 @@
-import { cookies } from "next/headers";
-import { Enlace } from "@/componentes/enlace";
-import { Aviso, Cartel, DeLaGuild, hayAlgo, Hoja, OtraRaid, sinDefinir, SinReservar } from "@/componentes/inicio/hojas";
-import { contar, contarGuias, Recientes } from "@/componentes/inicio/recientes";
-import { Panel } from "@/componentes/muestras";
+import { AsistenciaPorTomar, Aviso, Cartel, GruposPorArmar, Hoja, OtraRaid, PorResolver, QuierenEntrar, sinDefinir, SinReservar } from "@/componentes/inicio/hojas";
+import { Solicitudes } from "@/componentes/inicio/solicitudes";
 import { leer } from "@/lib/base";
 import { queDiaEs } from "@/lib/fechas";
-import { GUIAS, leerGuias } from "@/lib/galletas";
 import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
-import { sesion } from "@/lib/sesion";
+import { repartir } from "@/lib/tablon";
 import type { PaginaInicio } from "@/lib/tipos";
 import "@/estilos/inicio.css";
 
 export const generateMetadata = titulo("Inicio");
 
-/** Es un resumen: cuántas hojas de cada cosa, cuántas entran al lado de la raid y cuántos renglones de lo último. */
-const HOJAS = 3;
-const AL_LADO = 3;
-const RENGLONES = 6;
-
 const resumen = (cuantas: number) => (cuantas === 0 ? "No te queda nada pendiente." : cuantas === 1 ? "Te queda 1 cosa pendiente." : `Te quedan ${cuantas} cosas pendientes.`);
 
 export default async function Pagina() {
-  const vistas = leerGuias((await cookies()).get(GUIAS)?.value);
-  const [datos, { previa, clase }, t, { items: idioma }] = await Promise.all([
-    leer<PaginaInicio>("pagina_inicio", { p_guias: vistas.map(({ id }) => id) }), sesion(), traductor(), idiomas()]);
-  const { raids, social, avisos, personajes, guild } = datos;
+  const [{ raids, social, avisos, personajes, mios, guild }, t, { items: idioma }] = await Promise.all([leer<PaginaInicio>("pagina_inicio"), traductor(), idiomas()]);
+  const { pedidos, grupos = [], asistencia = [], ingresos = [] } = guild;
 
   // La próxima que le importa: si ya avisó que no va, la que sigue.
   const proxima = raids.find(({ respuesta }) => respuesta !== "NO") ?? raids[0];
   const sinResponder = social ? [] : raids.filter(sinDefinir);
   const sinReservar = raids.filter(({ respuesta, reservas, reservo }) => (respuesta === "VOY" || respuesta === "TARDE") && reservas > 0 && !reservo);
-  const pendientes = avisos.length + sinResponder.length + sinReservar.length;
 
-  const notas = [
-    ...avisos.slice(0, HOJAS).map((aviso) => <Aviso key={`aviso-${aviso.id}`} aviso={aviso} t={t} />),
-    ...sinResponder.filter((raid) => raid !== proxima).slice(0, HOJAS).map((raid) => <OtraRaid key={`raid-${raid.id}`} raid={raid} personajes={personajes} t={t} />),
-    ...sinReservar.slice(0, HOJAS).map((raid) => <SinReservar key={`sr-${raid.id}`} raid={raid} t={t} />),
+  // Una hoja por cada cosa que espera algo de quien mira. Las de los officers vienen solo si tiene el permiso.
+  const tareas = [
+    ...avisos.map((aviso) => <Aviso key={`aviso-${aviso.id}`} aviso={aviso} t={t} />),
+    ...sinResponder.filter((raid) => raid !== proxima).map((raid) => <OtraRaid key={`raid-${raid.id}`} raid={raid} personajes={personajes} t={t} />),
+    ...sinReservar.map((raid) => <SinReservar key={`sr-${raid.id}`} raid={raid} t={t} />),
+    ...(pedidos?.cuantos ? [<PorResolver key="pedidos" pedidos={pedidos} idioma={idioma} t={t} />] : []),
+    ...grupos.map((uno) => <GruposPorArmar key={`grupos-${uno.id}`} grupos={uno} t={t} />),
+    ...asistencia.map((raid) => <AsistenciaPorTomar key={`asistencia-${raid.id}`} raid={raid} t={t} />),
+    ...(ingresos.length > 0 ? [<QuierenEntrar key="ingresos" nombres={ingresos} t={t} />] : []),
   ];
+  const respuestas = mios.filter(({ estado }) => estado !== "PENDIENTE").length;
+  const pendientes = tareas.length + (sinResponder.includes(proxima) ? 1 : 0) + respuestas;
 
-  // Lo que respondió para la raid del cartel ya está en el cartel. Las guías son de este dispositivo: en la vista previa, de otra persona.
-  const hechos = [
-    ...datos.recientes.filter((hecho) => !(hecho.tipo === "RESPUESTA" && hecho.id === proxima?.id)).map((hecho) => contar(hecho, t, idioma)),
-    ...(previa ? [] : contarGuias(vistas, datos.guias, t)),
-  ].sort((uno, otro) => Date.parse(otro.cuando) - Date.parse(uno.cuando)).slice(0, RENGLONES);
-
-  const mios = [
-    { lleva: "/banco/pedidos", icono: "pedidos", texto: "Pedidos", detalle: datos.pedidos === 0 ? "al día" : `${datos.pedidos} en espera` },
-    { lleva: "/historial", icono: "historial", texto: "Historial", detalle: datos.asistencia === null ? "sin raids aún" : `fuiste al ${datos.asistencia}%` },
-    { lleva: "/cuenta", clase, texto: "Personajes", detalle: personajes.length === 1 ? "tu main" : personajes.length === 2 ? "tu main y 1 alt" : `tu main y ${personajes.length - 1} alts` },
-    { lleva: "/guias", icono: "guias", texto: "Guías", detalle: "jefe por jefe" },
+  const hojas = [
+    proxima ? <Cartel key="raid" raid={proxima} personajes={personajes} social={social} t={t} /> : (
+      <Hoja key="raid" titulo={t("No hay raids abiertas")}><p>{t("Cuando un officer abra una, la vas a ver acá.")}</p></Hoja>
+    ),
+    ...tareas,
   ];
+  // Lo que mide cada una en la computadora, más o menos: alcanza para repartirlas.
+  const altos = [proxima ? 510 : 130, ...tareas.map(({ key }) => (key === "pedidos" ? 155 + 77 * pedidos!.primeros.length : 215))];
+  const primeras = repartir(altos, 155 + 145 * respuestas + 77 * (mios.length - respuestas));
 
   return (
     <div className="cuerpo inicio es-campamento">
@@ -59,36 +51,13 @@ export default async function Pagina() {
           <p>{t(queDiaEs())}. {t(resumen(pendientes))}</p>
         </header>
         <div className="tablas">
-          <h2 className="solo-lector">{t("Lo que viene")}</h2>
-          <div className={`frente ${notas.length === 0 ? "sola" : ""}`}>
-            {proxima ? <Cartel raid={proxima} personajes={personajes} social={social} t={t} /> : (
-              <ul><Hoja titulo={t("No hay raids abiertas")}><p>{t("Cuando un officer abra una, la vas a ver acá.")}</p></Hoja></ul>
-            )}
-            {notas.length > 0 && <ul>{notas.slice(0, AL_LADO)}</ul>}
-          </div>
-          {notas.length > AL_LADO && <ul className="de-a-dos">{notas.slice(AL_LADO)}</ul>}
-          {hayAlgo(guild) && (
-            <>
-              <h2 className="corte">{t("Para la guild")}</h2>
-              <ul className="de-a-dos"><DeLaGuild guild={guild} idioma={idioma} t={t} /></ul>
-            </>
-          )}
+          <ul className="hojas">{hojas.slice(0, primeras)}</ul>
+          <ul className="hojas al-lado">
+            {hojas.slice(primeras)}
+            <Solicitudes pedidos={mios} idioma={idioma} t={t} />
+          </ul>
         </div>
       </section>
-      <div className="al-lado">
-        <Panel titulo={t("Lo último que hiciste")}><Recientes hechos={hechos} t={t} /></Panel>
-        <Panel titulo={t("Lo tuyo")}>
-          <ul className="mios">
-            {mios.map(({ lleva, icono, clase: suya, texto, detalle }) => (
-              <li key={lleva}>
-                <Enlace className="pieza" href={lleva}>
-                  <span className="pieza-icono" data-icono={icono} data-clase={suya ?? undefined} /><b>{t(texto)}</b><small>{t(detalle)}</small>
-                </Enlace>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      </div>
     </div>
   );
 }

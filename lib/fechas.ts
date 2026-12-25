@@ -56,23 +56,12 @@ export function diaYHora(valor: string): string {
   return `${diaMes(valor)} a las ${partes(valor).hora}`;
 }
 
-/** Cuántos días faltan, como los cuenta la gente: a la una de la mañana ya es el día siguiente. Lo que pasó da negativo. */
-function diasHasta(fecha: string, ahora: Date): number {
-  const { numero, mes, anio } = partes(fecha);
-  const hoy = partes(ahora);
-  return Math.round((Date.UTC(anio, mes - 1, numero) - Date.UTC(hoy.anio, hoy.mes - 1, hoy.numero)) / 86400000);
-}
-
 /** Cuánto falta para una raid: ", es hoy", ", es mañana" o ", faltan 3 días". */
 export function falta(inicio: string, ahora: Date = new Date()): string {
-  const dias = diasHasta(inicio, ahora);
+  const { numero, mes, anio } = partes(inicio);
+  const hoy = partes(ahora);
+  const dias = Math.round((Date.UTC(anio, mes - 1, numero) - Date.UTC(hoy.anio, hoy.mes - 1, hoy.numero)) / 86400000);
   return dias < 0 ? "" : dias === 0 ? ", es hoy" : dias === 1 ? ", es mañana" : `, faltan ${dias} días`;
-}
-
-/** Cuándo se hizo algo: "hoy", "ayer" o "22/12". */
-export function hace(cuando: string, ahora: Date = new Date()): string {
-  const dias = diasHasta(cuando, ahora);
-  return dias >= 0 ? "hoy" : dias === -1 ? "ayer" : diaMes(cuando);
 }
 
 /** Qué día es: "Viernes 25/12". */

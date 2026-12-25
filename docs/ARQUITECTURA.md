@@ -16,11 +16,11 @@
 
 **La base decide.** Quién puede qué, y qué queda guardado, está en PostgreSQL. La web muestra y pide; no controla nada por su cuenta. Un botón que falta en la pantalla es comodidad, no seguridad.
 
-**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 75 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
+**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 76 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
 
 **Una página, una llamada.** Cada pantalla pide todo lo suyo con una sola función (`pagina_raid`, `pagina_banco`...). Así responde rápido aunque la base esté lejos de quien mira.
 
-**El inicio es de cada uno.** `pagina_inicio` arma el tablón con lo pendiente y lo último que hizo quien mira. Lo que la guild espera de los officers sale solo para quien tiene el permiso: a los demás no les llega, ni escondido.
+**El inicio es de cada uno.** `pagina_inicio` arma el tablón con lo que le falta a quien mira y sus solicitudes al banco: las que esperan y las respuestas que todavía no vio. Lo que la guild espera de los officers sale solo para quien tiene el permiso: a los demás no les llega, ni escondido.
 
 **El navegador no conoce Supabase.** La dirección y la clave publicable están solo en el servidor de Vercel. La sesión viaja en una cookie que ningún script puede leer.
 

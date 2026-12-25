@@ -16,7 +16,7 @@ PostgreSQL 17 en Supabase. Son 27 tablas en `public`: las 24 de Oracle, con los 
 | `gld_avisos` | A quién se le avisó su lugar, y si lo leyó |
 | `gld_asistencias`, `gld_loots` | Quién fue y qué ganó |
 | `gld_banco_stocks` | Cuánto hay |
-| `gld_banco_pedidos`, `gld_banco_movimientos` | Lo que se pide, y el registro de lo que entra y sale |
+| `gld_banco_pedidos`, `gld_banco_movimientos` | Lo que se pide, si se vio la respuesta, y el registro de lo que entra y sale |
 | `gld_banco_pestanias`, `gld_banco_casillas` | El banco del juego, según la última lectura de cada pestaña |
 | `gld_banco_capturas` | Cada lectura que se importó, entera: la historia |
 | `gld_notas` | Notas privadas de los officers |

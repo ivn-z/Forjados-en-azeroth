@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { explicar, type Resultado } from "@/lib/base";
-import { AVISO, GUIAS, RECORDAR } from "@/lib/galletas";
+import { AVISO, RECORDAR } from "@/lib/galletas";
 import { supabase } from "@/lib/supabase";
 import type { CodigoAbierto } from "@/lib/tipos";
 
@@ -117,8 +117,6 @@ export async function crearGm(datos: Datos): Promise<Resultado> {
 /** Cierra la sesión de este dispositivo y lo olvida. */
 export async function salir(): Promise<void> {
   await (await supabase()).auth.signOut({ scope: "local" });
-  const galletas = await cookies();
-  galletas.delete(RECORDAR);
-  galletas.delete(GUIAS);
+  (await cookies()).delete(RECORDAR);
   redirect("/ingresar");
 }

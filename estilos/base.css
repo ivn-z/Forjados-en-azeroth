@@ -69,6 +69,7 @@ small.suave { font-size: 1rem; }
 .menu li:not(.es-actual) a:hover::before { transform: scaleX(.5); }
 .menu i, .menu .es-yo { display: none; }
 .barra-mano { display: flex; gap: 4px; }
+.barra-guias { display: none; }
 
 /* Menús que se despliegan */
 .desplegable { position: relative; }
@@ -193,8 +194,6 @@ small.suave { font-size: 1rem; }
 [data-icono="movimientos"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_scroll_03.jpg"); }
 [data-icono="resolver"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_coin_02.jpg"); }
 [data-icono="actualizar"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_box_01.jpg"); }
-[data-icono="historial"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg"); }
-[data-icono="guias"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_map_01.jpg"); }
 [data-icono="guild"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_shirt_guildtabard_01.jpg"); }
 [data-icono="altas"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_groupneedmore.jpg"); }
 [data-icono="cuentas"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_key_03.jpg"); }
@@ -443,12 +442,19 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
     --i-banco-lleno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3.6h8a5.9 5.9 0 0 1 5.9 5.9v.7h-6.8V8.4H8.9v1.8H2.1v-.7A5.9 5.9 0 0 1 8 3.6z'/%3E%3Cpath d='M2.1 11.9h6.8v1a3.1 3.1 0 0 0 6.2 0v-1h6.8V18a2.6 2.6 0 0 1-2.6 2.6H4.7A2.6 2.6 0 0 1 2.1 18z'/%3E%3Cpath d='M10.6 10h2.8v2.9a1.4 1.4 0 0 1-2.8 0z'/%3E%3C/svg%3E");
     --i-gente: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.9'/%3E%3Cpath d='M2.3 20c.5-3.9 3.1-5.9 6.7-5.9s6.2 2 6.7 5.9z'/%3E%3Cpath d='M15.8 4.3a3.9 3.9 0 0 1 0 7.4M18.3 14.7c2 .9 3.1 2.7 3.4 5.3'/%3E%3C/g%3E%3C/svg%3E");
     --i-gente-lleno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23000' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.9'/%3E%3Cpath d='M2.3 20c.5-3.9 3.1-5.9 6.7-5.9s6.2 2 6.7 5.9z'/%3E%3Cpath fill='none' stroke-width='2.8' d='M15.8 4.3a3.9 3.9 0 0 1 0 7.4M18.3 14.7c2 .9 3.1 2.7 3.4 5.3'/%3E%3C/g%3E%3C/svg%3E");
+    --i-libro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.8C10 5.1 7 4.4 2.8 4.5v13.7c4.2-.1 7.2.6 9.2 2.3 2-1.7 5-2.4 9.2-2.3V4.5C17 4.4 14 5.1 12 6.8z'/%3E%3Cpath d='M12 6.8v13.7'/%3E%3C/g%3E%3C/svg%3E");
+    --i-libro-lleno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M10.7 7.3C8.7 5.5 6.5 4.5 2.8 4.5v13.7c3.5 0 5.9.5 7.9 1.9zM13.3 7.3c2-1.8 4.2-2.8 7.9-2.8v13.7c-3.5 0-5.9.5-7.9 1.9z'/%3E%3C/g%3E%3C/svg%3E");
   }
   body { overflow-x: clip; }
   .barra { min-height: 58px; padding: 0 16px; }
   .barra-logo { gap: 10px; font-size: 1.3125rem; }
   .barra-logo::before { width: 40px; height: 40px; }
   .barra-mano { display: none; }
+  .barra-guias { display: flex; align-items: center; gap: 7px; min-height: 44px; margin-left: auto; padding: 0 4px; color: var(--suave); font-weight: 700; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .barra-guias i { width: 26px; height: 26px; background: currentColor; -webkit-mask: var(--i-libro) center/contain no-repeat; mask: var(--i-libro) center/contain no-repeat; transition: transform .25s var(--rebote); }
+  .barra-guias:active i { transform: scale(.82); }
+  .barra-guias[aria-current] { color: var(--hueso); }
+  .barra-guias[aria-current] i { background: var(--metal); -webkit-mask-image: var(--i-libro-lleno); mask-image: var(--i-libro-lleno); }
   .menu { position: fixed; inset: auto 0 0; z-index: 30; flex: none; height: var(--barra); padding: 0 6px env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--linea); background: var(--hondo); transition: transform .2s; }
   .menu ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
   .menu li, .menu .es-yo { display: block; }
@@ -457,15 +463,12 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
   .menu a::before, .aqui { inset: 0 50% auto; width: 34px; height: 3px; margin-left: -17px; border-radius: 0 0 4px 4px; }
   .menu i { display: block; width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--linea-de) center/contain no-repeat; mask: var(--linea-de) center/contain no-repeat; transition: transform .25s var(--rebote); }
   .menu a:active i { transform: scale(.82); }
-  .menu .es-actual i, .menu:has(.es-guias.es-actual) .es-inicio i { background: var(--metal); -webkit-mask-image: var(--lleno-de); mask-image: var(--lleno-de); }
+  .menu .es-actual i { background: var(--metal); -webkit-mask-image: var(--lleno-de); mask-image: var(--lleno-de); }
   .es-inicio { --linea-de: var(--i-casa); --lleno-de: var(--i-casa-llena); }
   .es-raid { --linea-de: var(--i-raid); --lleno-de: var(--i-raid-lleno); }
   .es-softreserve { --linea-de: var(--i-sr); --lleno-de: var(--i-sr-lleno); }
   .es-banco { --linea-de: var(--i-banco); --lleno-de: var(--i-banco-lleno); }
   .es-miembros { --linea-de: var(--i-gente); --lleno-de: var(--i-gente-lleno); }
-  /* A las guías se llega desde el inicio: mientras se miran, es el que queda prendido */
-  .menu:has(.es-guias.es-actual) .es-inicio a { color: var(--hueso); }
-  .menu:has(.es-guias.es-actual) .es-inicio a::before { transform: none; }
   .menu .es-yo i { border: 2px solid var(--clase, var(--marco)); border-radius: 9px; background: var(--hondo) var(--icono, url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_grouplooking.jpg")) center/116%; -webkit-mask: none; mask: none; }
   .menu .es-yo.es-actual i { border-color: var(--paja); box-shadow: 0 0 0 2px color-mix(in srgb, var(--paja) 40%, transparent); }
   body:has(.esta-arrastrando) .menu { transform: translateY(100%); }
@@ -596,6 +599,7 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
 }
 @media (max-width: 345px) {
   .menu a { font-size: .625rem; }
+  .barra-guias { font-size: 0; }
   .renglon { grid-template-columns: auto minmax(0, 1fr); }
   .cuenta { grid-column: 1 / -1; justify-self: end; }
   .grupos, .tablero:not(.quieto) .grupos:has(> :nth-child(4):last-child) { grid-template-columns: minmax(0, 1fr); }

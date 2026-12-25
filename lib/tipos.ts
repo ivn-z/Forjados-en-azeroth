@@ -179,6 +179,8 @@ export interface Pedido extends Item {
   resuelto_el: string | null;
   resuelto_por: string | null;
   en_stock: number;
+  /** Cuándo vio la respuesta quien lo pidió. */
+  visto_el: string | null;
 }
 
 export interface Movimiento extends Item {
@@ -301,19 +303,8 @@ export interface RaidPropia extends RaidAbierta {
   reservo: boolean;
 }
 
-type EnRaid = Pick<RaidAbierta, "id" | "raid" | "icono" | "inicio">;
-
-/** Algo que hizo quien mira, con lo que hace falta para volver ahí. */
-export type Reciente = { cuando: string } & (
-  | EnRaid & { tipo: "RESPUESTA"; respuesta: Respuesta }
-  | EnRaid & { tipo: "FUISTE"; loot: number }
-  | EnRaid & { tipo: "RESERVAS" | "ABRISTE" | "GRUPOS" | "ASISTENCIA" }
-  | Item & { tipo: "PEDIDO"; id: number; cantidad: number; entregado: number | null; estado: Pedido["estado"] }
-  | Item & { tipo: "RESOLVISTE"; id: number; miembro: string; entregado: number | null; estado: Pedido["estado"] }
-  | { tipo: "PERSONAJE"; id: number; nombre: string; clase: string }
-  | { tipo: "BANCO"; cuantos: number }
-  | { tipo: "GENTE"; nombre: string; accion: "ALTA" | "BAJA" | "REINGRESO" }
-);
+/** Un pedido al banco de quien mira: espera, o ya le contestaron y todavía no lo vio. */
+export type PedidoPropio = Item & Pick<Pedido, "id" | "cantidad" | "entregado" | "estado" | "motivo" | "resuelto_por">;
 
 export interface PaginaInicio {
   /** De quien es social no se espera que vaya a las raids. */
@@ -321,12 +312,9 @@ export interface PaginaInicio {
   raids: RaidPropia[];
   avisos: PaginaRaid["avisos"];
   personajes: Personaje[];
-  /** Los que hizo al banco y todavía esperan respuesta. */
-  pedidos: number;
-  asistencia: number | null;
-  recientes: Reciente[];
-  guias: Pick<Guia, "id" | "nombre" | "seccion" | "icono">[];
-  /** Lo que la guild espera de quien mira. Cada parte viene solo si tiene el permiso. */
+  /** Primero las respuestas que no vio y después los que esperan. */
+  mios: PedidoPropio[];
+  /** Lo que espera a alguien con un permiso. Cada parte viene solo si quien mira lo tiene. */
   guild: {
     pedidos?: { cuantos: number; primeros: (Item & { id: number; miembro: string; cantidad: number })[] };
     grupos?: { id: number; raid: string; inicio: string; sin_ubicar: number; por_enviar: boolean }[];

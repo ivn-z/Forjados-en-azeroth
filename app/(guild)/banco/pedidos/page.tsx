@@ -1,10 +1,12 @@
 import { cancelarPedido } from "@/acciones/banco";
 import { BotonAccion } from "@/componentes/accion";
+import { RespuestasVistas } from "@/componentes/banco/respuestas-vistas";
 import { Casilla, NombreDeItem, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { Partes } from "@/componentes/partes";
 import { leer } from "@/lib/base";
 import { fecha } from "@/lib/fechas";
 import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
+import { sesion } from "@/lib/sesion";
 import type { Pedido } from "@/lib/tipos";
 
 export const generateMetadata = titulo("Mis pedidos");
@@ -19,9 +21,11 @@ function situacion({ estado, entregado, resuelto_por: quien }: Pedido): string {
 }
 
 export default async function Pagina() {
-  const [pedidos, t, { items: idioma }] = await Promise.all([leer<Pedido[]>("pagina_pedidos"), traductor(), idiomas()]);
+  const [pedidos, { previa }, t, { items: idioma }] = await Promise.all([leer<Pedido[]>("pagina_pedidos"), sesion(), traductor(), idiomas()]);
+  const sinVer = pedidos.some(({ estado, visto_el: visto }) => (estado === "ENTREGADO" || estado === "RECHAZADO") && !visto);
   return (
     <>
+      {sinVer && !previa && <RespuestasVistas />}
       <Titulo escena="boveda" titulo={t("Banco")} bajada={t("Lo que guarda la guild. Si necesitás algo, pedilo.")} />
       <div className="cuerpo">
         <Partes de="banco" actual="/banco/pedidos" />

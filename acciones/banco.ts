@@ -13,6 +13,11 @@ export async function cancelarPedido(pedido: number) {
   return hacer("banco_cancelar", { p_pedido: pedido }, "Pedido cancelado.");
 }
 
+/** Ya vio la respuesta de ese pedido o, sin decir cuál, la de todos los suyos. */
+export async function verRespuesta(pedido: number | null = null) {
+  return hacer("pedidos_vistos", { p_pedido: pedido });
+}
+
 export async function entregar(pedido: number, cantidad: number, mensaje = "Entregado. Quedó en el registro del banco.") {
   return hacer("banco_entregar", { p_pedido: pedido, p_cantidad: cantidad }, mensaje);
 }

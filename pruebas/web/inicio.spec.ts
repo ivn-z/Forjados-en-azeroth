@@ -13,8 +13,9 @@ test.afterEach(async () => {
   await sql("update gld_eventos set estado = 'CANCELADO' where id = any ($1)", [mias.splice(0)]);
 });
 
-const hoja = (pagina: Page, titulo: string | RegExp): Locator => pagina.locator(".hoja", { has: pagina.getByRole("heading", { name: titulo, level: 3 }) });
-const renglon = (pagina: Page, texto: string | RegExp): Locator => pagina.locator(".recientes").getByRole("link", { name: texto });
+const hoja = (pagina: Page, titulo: string | RegExp): Locator => pagina.locator(".hoja", { has: pagina.getByRole("heading", { name: titulo, level: 2 }) });
+/** Las hojas que solo ve quien tiene el permiso para hacerlo. */
+const DE_OFFICERS = /por resolver$|^Grupos de|^Asistencia de|entrar$/;
 /** Lo que le falta a alguien nuevo: responder cada raid que está abierta. */
 const abiertas = () => valor("select count(*)::int from gld_eventos where estado = 'ABIERTO' and inicio > now()");
 const resumen = (cuantas: number) => (cuantas === 0 ? "No te queda nada pendiente." : cuantas === 1 ? "Te queda 1 cosa pendiente." : `Te quedan ${cuantas} cosas pendientes.`);
@@ -30,9 +31,8 @@ test("un raider ve lo que le falta a él, y responde la raid desde ahí", async 
   const cartel = page.locator(".cartel");
   await expect(cartel).toContainText("Van 1 de 10. Todavía no respondiste.");
   // Lo de los officers no aparece, ni la gente de la guild.
-  await expect(page.getByRole("heading", { name: "Para la guild" })).toHaveCount(0);
+  await expect(hoja(page, DE_OFFICERS)).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(otro.nombre);
-  await expect(page.locator("main")).toContainText("Todavía no hay nada.");
 
   // Tocar una respuesta no guarda nada: hay que confirmar.
   await cartel.getByRole("button", { name: "Voy", exact: true }).click();
@@ -71,53 +71,62 @@ test("los SR y los avisos se recuerdan hasta que cada uno dice que ya está", as
   await avisa(page, "Listo, tus SR quedan como hechos.");
   await expect(reservas).toHaveCount(0);
   await expect(page.locator(".letrero")).toContainText(resumen(cuantas - 1));
-  await renglon(page, /Hiciste tus SR de Hyjal Summit/).click();
-  await expect(page).toHaveURL(/\/softreserve$/);
 });
 
-test("lo último que hizo queda a mano, y las guías que vio, hasta que sale", async ({ page, isMobile }) => {
-  const raider = await crearPersona();
+test("sus solicitudes al banco: lo que espera y las respuestas que no vio", async ({ page }) => {
+  const [raider, officer] = [await crearPersona(), await crearPersona({ rango: "OFFICER", permisos: ["BANCO"] })];
   const item = await llenarBanco(9);
+  await sql("insert into gld_banco_pedidos (gldmie_id, gldite_id, cantidad) values ($1, $2, 7)", [officer.miembro, item.id]);
+  const cuantas = await abiertas();
   await entrar(page, raider);
-  await page.goto("/banco");
-  await page.locator(".tarjeta", { hasText: item.nombre }).getByRole("button", { name: "Pedir" }).click();
-  await ventana(page).getByLabel("Cuántos necesitás").fill("2");
-  await ventana(page).getByRole("button", { name: "Pedir" }).click();
-  await avisa(page, "Pedido hecho. Un officer del banco lo va a ver.");
-  await page.goto("/guias");
-  const guia = page.locator(".indice a").nth(1);
-  const nombre = await guia.locator("b").innerText();
-  await guia.click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(nombre);
-  const vista = page.url();
+  const solicitudes = hoja(page, "Solicitudes al Banco");
+  const pedido = (texto: string) => solicitudes.getByRole("listitem").filter({ hasText: texto });
+  await expect(solicitudes).toContainText("No tenés nada esperando.");
+  await solicitudes.getByRole("link", { name: "Pedir algo al banco" }).click();
+  await expect(page).toHaveURL(/\/banco$/);
 
-  await page.goto("/");
-  await expect(page.locator(".recientes li")).toHaveCount(2);
-  await expect(page.locator(".mios")).toContainText("1 en espera");
-  await renglon(page, `Viste la guía «${nombre}»`).click();
-  await expect(page).toHaveURL(vista);
-  await page.goBack();
-  await expect(renglon(page, `Pediste 2 ${item.nombre}`)).toContainText("Esperando respuesta");
-  await sql("update gld_banco_pedidos set estado = 'ENTREGADO', entregado = 1, resuelto_el = now() where gldmie_id = $1", [raider.miembro]);
-  await page.reload();
-  await expect(renglon(page, `Pediste 2 ${item.nombre}`)).toContainText("Te entregaron 1");
-  await renglon(page, `Pediste 2 ${item.nombre}`).click();
-  await expect(page).toHaveURL(/\/banco\/pedidos$/);
-
-  // Las guías se anotan en el dispositivo: al salir se borran, por si lo usa otra persona.
-  if (isMobile) {
-    await page.goto("/cuenta");
-    await page.getByRole("button", { name: "Salir" }).click();
-  } else {
-    await page.getByRole("button", { name: raider.nombre }).click();
-    await page.getByRole("menuitem", { name: "Salir" }).click();
+  for (const cantidad of ["2", "3", "1"]) {
+    await page.locator(".tarjeta", { hasText: item.nombre }).getByRole("button", { name: "Pedir" }).click();
+    await ventana(page).getByLabel("Cuántos necesitás").fill(cantidad);
+    await ventana(page).getByRole("button", { name: "Pedir" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   }
-  await expect(page).toHaveURL(/\/ingresar/);
-  await entrar(page, raider);
-  await expect(page.locator(".recientes li")).toHaveCount(1);
+  await page.goto("/");
+  await expect(solicitudes.getByRole("listitem")).toHaveCount(3);
+  await expect(pedido("Esperando respuesta")).toHaveCount(3);
+  await expect(solicitudes.getByRole("button")).toHaveCount(0);
+  // Esperar una respuesta no es algo que le falte hacer a él.
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas));
+
+  const responder = (cantidad: number, estado: string, entregado: number | null, motivo: string | null) =>
+    sql("update gld_banco_pedidos set estado = $3, entregado = $4, motivo = $5, resuelto_el = now(), segusu_id = (select id from seg_usuarios where gldmie_id = $6) where gldmie_id = $1 and cantidad = $2",
+      [raider.miembro, cantidad, estado, entregado, motivo, officer.miembro]);
+  await responder(3, "ENTREGADO", 2, null);
+  await responder(1, "RECHAZADO", null, "Queda para el tanque");
+  await page.reload();
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas + 2));
+  await expect(pedido("Rechazado")).toContainText(`${item.nombre}Rechazado Lo respondió ${officer.nombre}Queda para el tanque`);
+  await expect(pedido("Entregado")).toContainText(`${officer.nombre} te dio 2`);
+  await expect(solicitudes.getByRole("listitem").last()).toContainText("Esperando respuesta");
+
+  // Cada respuesta se queda hasta que él dice que la vio.
+  await pedido("Entregado").getByRole("button", { name: "Entendido" }).click();
+  await expect(pedido("Entregado")).toHaveCount(0);
+  await expect(pedido("Rechazado")).toHaveCount(1);
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas + 1));
+
+  // O hasta que entra a Mis pedidos, donde están todos.
+  await solicitudes.getByRole("link", { name: "Ver todos mis pedidos" }).click();
+  await expect(page).toHaveURL(/\/banco\/pedidos$/);
+  await expect(page.locator(".lista .tarjeta")).toHaveCount(3);
+  await expect.poll(() => valor("select count(*)::int from gld_banco_pedidos where gldmie_id = $1 and visto_el is not null", [raider.miembro])).toBe(2);
+  await page.getByRole("link", { name: "Forjados en Azeroth" }).click();
+  await expect(pedido("Esperando respuesta")).toHaveCount(1);
+  await expect(solicitudes.getByRole("listitem")).toHaveCount(1);
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas));
 });
 
-test("a quien tiene permisos se le suma lo que la guild espera de él", async ({ page, otra }) => {
+test("en el mismo tablón, a quien puede hacer algo por la guild le aparece esa hoja", async ({ page, otra }) => {
   const [raider, officer] = [await crearPersona(), await crearPersona({ rango: "OFFICER", permisos: ["BANCO"] })];
   const item = await llenarBanco(5);
   await sql("update gld_banco_pedidos set estado = 'CANCELADO' where estado = 'PENDIENTE'");
@@ -126,12 +135,19 @@ test("a quien tiene permisos se le suma lo que la guild espera de él", async ({
   await anotar(raid, raider);
   // Con la beta abierta, un officer puede todo.
   await sql("update seg_parametros set valor = '0' where codigo = 'BETA_ABIERTA'");
+  const cuantas = await abiertas();
   await entrar(page, officer);
-  await expect(page.getByRole("heading", { name: "Para la guild" })).toBeVisible();
-  await expect(hoja(page, "1 pedido al banco")).toContainText(`${raider.nombre} pide 4 ${item.nombre}`);
-  await expect(hoja(page, /^Grupos de/)).toHaveCount(0);
-  await hoja(page, "1 pedido al banco").getByRole("link", { name: "Resolver" }).click();
+  const pedidos = hoja(page, "1 pedido por resolver");
+  await expect(pedidos).toContainText(`${item.nombre}Para ${raider.nombre}`);
+  await expect(hoja(page, DE_OFFICERS)).toHaveCount(1);
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas + 1));
+  await pedidos.getByRole("link", { name: "Resolver" }).click();
   await expect(page).toHaveURL(/\/banco\/resolver$/);
+  await page.getByRole("button", { name: "Entregar" }).click();
+  await avisa(page, "Entregado. Quedó en el registro del banco.");
+  await page.getByRole("link", { name: "Forjados en Azeroth" }).click();
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas));
+  await expect(hoja(page, DE_OFFICERS)).toHaveCount(0);
 
   // El GM ve todo, y en la vista previa, el tablón del otro.
   const suya = await otra();
@@ -139,10 +155,11 @@ test("a quien tiene permisos se le suma lo que la guild espera de él", async ({
   await expect(hoja(suya, "Grupos de Barrow Deeps").first()).toContainText("Queda 1 persona sin ubicar.");
   await verComo(suya, raider);
   await expect(suya.locator(".cartel")).toContainText(`Vas con ${raider.nombre}.`);
-  await expect(suya.getByRole("heading", { name: "Para la guild" })).toHaveCount(0);
+  await expect(hoja(suya, DE_OFFICERS)).toHaveCount(0);
+  await expect(hoja(suya, "Solicitudes al Banco")).toContainText(`${officer.nombre} te dio 4`);
   await suya.getByRole("button", { name: "Volver a mi vista" }).click();
   await expect(suya).toHaveURL(INICIO);
-  await expect(suya.getByRole("heading", { name: "Para la guild" })).toBeVisible();
+  await expect(hoja(suya, /^Grupos de/).first()).toBeVisible();
 });
 
 async function verComo(pagina: Page, { nombre }: Persona) {

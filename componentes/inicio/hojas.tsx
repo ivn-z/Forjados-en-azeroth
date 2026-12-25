@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { leerAviso, reservasHechas } from "@/acciones/raid";
 import { cuando, dia, falta } from "@/lib/fechas";
-import { nombreEn, type Idioma } from "@/lib/items";
+import type { Idioma } from "@/lib/items";
 import { lugarDado, respuestaDada } from "@/lib/textos";
 import type { PaginaInicio, Personaje, RaidPropia } from "@/lib/tipos";
 import { BotonAccion } from "../accion";
 import { Enlace } from "../enlace";
+import { Casilla, NombreDeItem } from "../muestras";
 import { HacerReservas, Responder, RespuestasAMano } from "../raid/botones";
 
 type Traducir = (texto: string) => string;
@@ -15,7 +16,7 @@ export function Hoja({ titulo, botones, children }: { titulo: string; botones?: 
   return (
     <li className="clavada">
       <article className="hoja">
-        <h3>{titulo}</h3>
+        <h2>{titulo}</h2>
         {children}
         {botones && <div className="botones">{botones}</div>}
       </article>
@@ -31,11 +32,11 @@ export function Cartel({ raid, personajes, social, t }: { raid: RaidPropia; pers
   const dijo = `${t(respuestaDada(raid))}.`;
   const va = raid.respuesta === "VOY" || raid.respuesta === "TARDE";
   return (
-    <div className="clavada">
+    <li className="clavada">
       <article className="hoja cartel">
         <div className="grabado" data-escena={raid.escena} />
         <div>
-          <h3>{raid.raid}</h3>
+          <h2>{raid.raid}</h2>
           <p><b>{t(`${cuando(raid.inicio)}${falta(raid.inicio)}`)}</b></p>
           <p>{va ? `${dijo} ${t(lugarDado(raid))}` : `${t(raid.anotados === 0 ? "Todavía no se anotó nadie." : `Van ${raid.anotados} de ${raid.lugares}.`)} ${dijo}`}</p>
           {sinDefinir(raid) && !social ? <RespuestasAMano raid={raid} personajes={personajes} /> : (
@@ -46,7 +47,7 @@ export function Cartel({ raid, personajes, social, t }: { raid: RaidPropia; pers
           )}
         </div>
       </article>
-    </div>
+    </li>
   );
 }
 
@@ -81,43 +82,44 @@ export function Aviso({ aviso, t }: { aviso: PaginaInicio["avisos"][number]; t: 
   );
 }
 
-/** Lo que la guild espera de quien tiene permisos. Lo que no puede hacer, la base no lo manda. */
-export function DeLaGuild({ guild, idioma, t }: { guild: PaginaInicio["guild"]; idioma: Idioma; t: Traducir }) {
-  const { pedidos, grupos = [], asistencia = [], ingresos = [] } = guild;
+/** Los pedidos de la guild que esperan a quien maneja el banco. */
+export function PorResolver({ pedidos, idioma, t }: { pedidos: NonNullable<PaginaInicio["guild"]["pedidos"]>; idioma: Idioma; t: Traducir }) {
   return (
-    <>
-      {pedidos && pedidos.cuantos > 0 && (
-        <Hoja titulo={t(pedidos.cuantos === 1 ? "1 pedido al banco" : `${pedidos.cuantos} pedidos al banco`)} botones={<Enlace className="boton caliente" href="/banco/resolver">{t("Resolver")}</Enlace>}>
-          <ul className="encargos">
-            {pedidos.primeros.map((pedido) => (
-              <li key={pedido.id} data-calidad={pedido.calidad}>
-                {pedido.icono && <img src={pedido.icono} alt="" width={42} height={42} />}
-                <span><b>{t(`${pedido.miembro} pide ${pedido.cantidad}`)}</b> <span className="item">{nombreEn(idioma, pedido.item, pedido.item_en)}</span></span>
-              </li>
-            ))}
-          </ul>
-        </Hoja>
-      )}
-      {grupos.map(({ id, raid, inicio, sin_ubicar: sueltos, por_enviar: porEnviar }) => (
-        <Hoja key={`grupos-${id}`} titulo={`${t("Grupos de")} ${raid}`} botones={<Enlace className="boton caliente" href={`/raid/grupos?ver=${id}`}>{t("Armar grupos")}</Enlace>}>
-          <p><b>{t(cuando(inicio))}</b></p>
-          <p>{t(sueltos === 0 && porEnviar ? "Está todo publicado y falta enviarlo." : sueltos === 1 ? "Queda 1 persona sin ubicar." : `Quedan ${sueltos} personas sin ubicar.`)}</p>
-        </Hoja>
-      ))}
-      {asistencia.map(({ id, raid, inicio }) => (
-        <Hoja key={`asistencia-${id}`} titulo={`${t("Asistencia de")} ${raid}`} botones={<Enlace className="boton caliente" href={`/raid/asistencia?ver=${id}`}>{t("Tomar asistencia")}</Enlace>}>
-          <p><b>{t(cuando(inicio))}</b></p>
-          <p>{t("Cargá quiénes fueron y qué ganaron, y cerrá la raid.")}</p>
-        </Hoja>
-      ))}
-      {ingresos.length > 0 && (
-        <Hoja titulo={t(ingresos.length === 1 ? "1 persona quiere entrar" : `${ingresos.length} personas quieren entrar`)} botones={<Enlace className="boton caliente" href="/miembros/altas">{t("Ver los pedidos")}</Enlace>}>
-          <p>{ingresos.slice(0, 6).join(", ")}{ingresos.length > 6 && "…"}</p>
-        </Hoja>
-      )}
-    </>
+    <Hoja titulo={t(pedidos.cuantos === 1 ? "1 pedido por resolver" : `${pedidos.cuantos} pedidos por resolver`)} botones={<Enlace className="boton caliente" href="/banco/resolver">{t("Resolver")}</Enlace>}>
+      <ul className="encargos">
+        {pedidos.primeros.map((pedido) => (
+          <li key={pedido.id}>
+            <Casilla item={pedido} idioma={idioma} cantidad={pedido.cantidad} />
+            <div><b><NombreDeItem item={pedido} idioma={idioma} /></b><p>{t(`Para ${pedido.miembro}`)}</p></div>
+          </li>
+        ))}
+      </ul>
+    </Hoja>
   );
 }
 
-export const hayAlgo = ({ pedidos, grupos, asistencia, ingresos }: PaginaInicio["guild"]) =>
-  Boolean(pedidos?.cuantos || grupos?.length || asistencia?.length || ingresos?.length);
+export function GruposPorArmar({ grupos: { id, raid, inicio, sin_ubicar: sueltos, por_enviar: porEnviar }, t }: { grupos: NonNullable<PaginaInicio["guild"]["grupos"]>[number]; t: Traducir }) {
+  return (
+    <Hoja titulo={`${t("Grupos de")} ${raid}`} botones={<Enlace className="boton caliente" href={`/raid/grupos?ver=${id}`}>{t("Armar grupos")}</Enlace>}>
+      <p><b>{t(cuando(inicio))}</b></p>
+      <p>{t(sueltos === 0 && porEnviar ? "Está todo publicado y falta enviarlo." : sueltos === 1 ? "Queda 1 persona sin ubicar." : `Quedan ${sueltos} personas sin ubicar.`)}</p>
+    </Hoja>
+  );
+}
+
+export function AsistenciaPorTomar({ raid: { id, raid, inicio }, t }: { raid: NonNullable<PaginaInicio["guild"]["asistencia"]>[number]; t: Traducir }) {
+  return (
+    <Hoja titulo={`${t("Asistencia de")} ${raid}`} botones={<Enlace className="boton caliente" href={`/raid/asistencia?ver=${id}`}>{t("Tomar asistencia")}</Enlace>}>
+      <p><b>{t(cuando(inicio))}</b></p>
+      <p>{t("Cargá quiénes fueron y qué ganaron, y cerrá la raid.")}</p>
+    </Hoja>
+  );
+}
+
+export function QuierenEntrar({ nombres, t }: { nombres: string[]; t: Traducir }) {
+  return (
+    <Hoja titulo={t(nombres.length === 1 ? "1 persona quiere entrar" : `${nombres.length} personas quieren entrar`)} botones={<Enlace className="boton caliente" href="/miembros/altas">{t("Ver los pedidos")}</Enlace>}>
+      <p>{nombres.slice(0, 6).join(", ")}{nombres.length > 6 && "…"}</p>
+    </Hoja>
+  );
+}
