@@ -31,11 +31,11 @@ Contra los archivos de la interfaz de World of Warcraft: Forever 1.60.1 (compila
 | Abrir y cerrar el banco | `PLAYER_INTERACTION_MANAGER_FRAME_SHOW` y `_HIDE`, con `Enum.PlayerInteractionType.GuildBanker`. `GUILDBANKFRAME_OPENED` figura en la lista, pero la interfaz no lo usa |
 | Funciones que se mudaron | `C_AddOns.GetAddOnMetadata`. La global ya no está |
 
-El addon se probó con un cliente simulado que se porta así ([`addon/pruebas`](../addon/pruebas)), no adentro del juego. La primera vez que se use conviene mirar:
+El addon se probó con un cliente simulado que se porta así ([`addon/pruebas`](../addon/pruebas)). Adentro del juego se usó por primera vez el 25 de diciembre de 2026: una pestaña con 23 casillas, que entró entera a la web. Todavía no se vio en el juego:
 
-- que el número de pestañas y las cantidades coincidan con lo que se ve;
+- un banco con varias pestañas;
 - una pestaña vacía: si el juego no avisa nada al pedirla, va a figurar como no leída;
-- que el botón no tape nada de la ventana del banco.
+- una pestaña que el rango no deja ver.
 
 ## Cómo lee
 
