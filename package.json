@@ -14,7 +14,7 @@
     "tipos": "next typegen && tsc --noEmit",
     "test": "node --test pruebas/*.test.ts",
     "test:addon": "lua5.1 addon/pruebas/pruebas.lua",
-    "test:base": "node --test supabase/tests/*.test.mjs",
+    "test:base": "node --test --test-concurrency=1 supabase/tests/*.test.mjs",
     "test:web": "playwright test",
     "catalogo": "node supabase/catalogo.mjs"
   },
