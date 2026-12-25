@@ -18,6 +18,7 @@
   --campo: color-mix(in srgb, var(--hondo) 72%, transparent);
   --rebote: cubic-bezier(.3, 1.6, .5, 1);
   --sombra: 0 18px 40px -18px rgba(20, 6, 30, .9);
+  --contorno: 0 1px 2px var(--hondo), 0 0 9px var(--hondo), 0 2px 20px var(--hondo); /* para leer sobre los cuadros */
   --texto: var(--letra-texto), "Trebuchet MS", sans-serif;
   --titulos: var(--letra-titulos), Georgia, serif;
 }
@@ -86,14 +87,15 @@ small.suave { font-size: 1rem; }
 .titulo { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 216px; padding-top: 44px; padding-bottom: 28px; }
 .titulo > div:first-child { min-width: 0; }
 .titulo h1 { color: var(--hueso); font: 700 clamp(2.75rem, 6vw, 4.75rem)/.94 var(--titulos); text-shadow: 0 3px 0 color-mix(in srgb, var(--hondo) 60%, transparent), 0 10px 34px var(--hondo); text-wrap: balance; }
-.bajada { padding: 10px 0 0; font-size: 1.3125rem; text-shadow: 0 1px 2px var(--hondo), 0 0 9px var(--hondo), 0 2px 20px var(--hondo); text-wrap: pretty; }
+.bajada { padding: 10px 0 0; font-size: 1.3125rem; text-shadow: var(--contorno); text-wrap: pretty; }
 .botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .titulo > .botones { flex: 0 1 auto; }
 .cuerpo { padding-bottom: 72px; }
 
 /* Piezas: las partes de cada sección, las raids y las guías, con su ícono del juego */
-.piezas { display: flex; flex-wrap: wrap; gap: 14px 26px; margin: 0 0 26px; }
-.pieza { display: grid; grid-template: "icono nombre" auto "icono detalle" auto / 60px auto; gap: 0 13px; color: var(--hueso); text-align: left; text-decoration: none; text-shadow: 0 1px 10px var(--hondo); }
+.piezas { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: 14px 26px; margin: 0 0 26px; }
+.piezas::before { content: ""; position: absolute; z-index: -1; inset: -6px -14px; border-radius: 30px; background: var(--hondo); opacity: .55; filter: blur(16px); }
+.pieza { display: grid; grid-template: "icono nombre" auto "icono detalle" auto / 60px auto; gap: 0 13px; color: var(--hueso); text-align: left; text-decoration: none; text-shadow: var(--contorno); }
 .pieza-icono { grid-area: icono; display: block; width: 60px; height: 60px; overflow: hidden; border: 2px solid var(--marco); border-radius: 15px; background: var(--hondo) var(--icono, none) center/112%; box-shadow: 0 10px 20px -10px rgba(20, 6, 30, .9); transition: transform .28s var(--rebote), border-color .25s, box-shadow .25s, background-size .5s; }
 .pieza-icono img { width: 112%; max-width: none; margin: -6%; transition: transform .5s; }
 .pieza b { grid-area: nombre; align-self: end; font: 700 1.1875rem/1.15 var(--texto); }
