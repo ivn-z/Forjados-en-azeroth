@@ -99,9 +99,10 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
             <div className="cuadro">
               {COLUMNAS.map(([rol, nombre]) => {
                 const suyos = datos.anotados.filter((uno) => uno.rol === rol);
+                const cupo = datos.cupos[rol];
                 return (
                   <section key={rol}>
-                    <header className="rotulo" data-icono={rol}><h3>{t(nombre)}</h3><span>{t(`${suyos.length} de ${datos.cupos[rol]}`)}</span></header>
+                    <header className="rotulo" data-icono={rol}><h3>{t(nombre)}</h3><span>{cupo === null ? suyos.length : t(`${suyos.length} de ${cupo}`)}</span></header>
                     <ul>
                       {suyos.map(({ id, nombre: personaje, clase, tarde }) => (
                         <li key={id} className="ficha" data-clase={clase}><span><b>{personaje}</b></span>{tarde && <small>{t("Llega tarde")}</small>}</li>

@@ -47,6 +47,7 @@ test("alguien pide, puede cancelar, y un officer entrega o rechaza", async ({ pa
   await suya.reload();
   await tarjeta(suya, loto.nombre).getByRole("button", { name: "Otra opción" }).click();
   await ventana(suya).getByText("Rechazar").click();
+  await expect(ventana(suya).getByLabel("Motivo")).toHaveValue(""); // no hereda la cantidad
   await ventana(suya).getByLabel("Motivo").fill("Lo guardamos para el tanque");
   await ventana(suya).getByRole("button", { name: "Guardar" }).click();
   await avisa(suya, "Pedido resuelto.");

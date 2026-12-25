@@ -72,6 +72,7 @@ test("en inglés no queda nada en español, y los ítems tienen su propio idioma
       return vistos;
     });
     expect(textos.filter((texto) => enEspanol.test(texto) && !escrito.has(texto)), ruta).toEqual([]);
+    expect(textos.filter((texto) => /\b(null|undefined|NaN|Invalid Date)\b/.test(texto)), ruta).toEqual([]);
   }
   await page.goto("/banco");
   await page.getByLabel("Item names").selectOption("es");

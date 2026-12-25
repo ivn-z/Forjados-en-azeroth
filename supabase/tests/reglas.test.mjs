@@ -139,3 +139,12 @@ test("el GM puede mirar como otro, pero no hacer nada en su nombre", enLaBase(as
   await base.llamar(gm, "ver_como", { p_cuenta: null });
   assert.equal((await base.llamar(gm, "sesion")).previa, false);
 }));
+
+test("la lista de asistencia acepta los nombres con su reino", enLaBase(async (base) => {
+  const officer = await base.crear({ rango: "OFFICER", permisos: ["ASISTENCIA"] });
+  const [uno, otro] = [await base.crear(), await base.crear()];
+  const raid = await base.abrirRaid();
+  await base.anotar(raid, uno);
+  const resultado = await base.llamar(officer, "asistencia_importar", { p_evento: raid, p_nombres: `${uno.nombre}-Reino Lejano\n${otro.nombre.toLowerCase()}, Nadie-Reino` });
+  assert.deepEqual(resultado, { cargados: 2, sin_reconocer: "Nadie-Reino" });
+}));

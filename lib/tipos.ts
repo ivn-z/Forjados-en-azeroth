@@ -75,7 +75,8 @@ export interface PaginaRaid {
   elegida: number | null;
   avisos: { id: number; texto: string; raid: string; inicio: string }[];
   tablero: DatosTablero | null;
-  cupos: Record<Rol, number>;
+  /** Null si para esa raid no se definió cuántos van de cada rol. */
+  cupos: Record<Rol, number | null>;
   anotados: { id: number; nombre: string; rol: Rol; clase: string; tarde: boolean }[];
   personajes: Personaje[];
   opciones: { id: number; nombre: string; lugares: number }[] | null;
