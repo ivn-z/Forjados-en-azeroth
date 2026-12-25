@@ -50,7 +50,7 @@ interface DatosDeCampo {
   nombre: string;
   etiqueta: string;
   ayuda?: ReactNode;
-  medida?: "medio" | "corto" | "largo";
+  medida?: "medio" | "corto" | "cuarto" | "largo";
 }
 
 /** Lo que comparten todos los campos: la etiqueta, la ayuda y el aviso de lo que está mal. */

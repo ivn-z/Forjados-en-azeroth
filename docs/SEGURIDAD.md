@@ -6,7 +6,8 @@
 |---|---|---|---|
 | Anotarse, pedir al banco, manejar sus personajes, ver raids, banco e historial | Sí | Sí | Sí |
 | Abrir raids, armar y publicar grupos | No | Con el permiso Raids y grupos | Sí |
-| Cargar el banco y resolver pedidos | No | Con el permiso Banco | Sí |
+| Cargar el banco, traerlo del juego y resolver pedidos | No | Con el permiso Banco | Sí |
+| Aceptar una captura con otro nombre de guild | No | No | Sí |
 | Tomar asistencia, cargar loot y logs | No | Con el permiso Asistencia y loot | Sí |
 | Invitar, aceptar y dar de baja | No | Con el permiso Altas y bajas | Sí |
 | Leer y escribir notas | No | Con el permiso Notas privadas | Sí |
@@ -36,6 +37,10 @@ No hay `service_role` ni claves secretas en ningún lado.
 - Las cuentas se crean y se cambian solo desde la app: un disparador rechaza a quien le hable directo al servicio de cuentas.
 - Bloquear a alguien, darlo de baja o cambiarle la contraseña cierra sus sesiones en el momento.
 - La cookie de la sesión no la puede leer ningún script. Se va al cerrar el navegador, salvo que la persona pida que la recuerden.
+
+## El addon
+
+ForjadosSync no tiene claves ni se conecta a nada: escribe un texto que alguien con el permiso Banco pega en la web. La base lo trata como a cualquier dato de afuera. Revisa la forma, el tamaño y las fechas, y toma solo qué hay en cada casilla: permisos, personas y pedidos no salen nunca de una captura. Lo que se importa es lo que se mostró al revisarla, y cada cambio queda en el registro con el nombre de quien lo hizo.
 
 ## La web
 

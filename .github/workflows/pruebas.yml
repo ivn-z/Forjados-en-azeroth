@@ -29,6 +29,17 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  addon:
+    name: El addon, contra un cliente simulado
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends lua5.1 lua-check
+      - run: luacheck .
+        working-directory: addon
+      - run: lua5.1 addon/pruebas/pruebas.lua
+
   base:
     name: Reglas y permisos de la base
     runs-on: ubuntu-latest
@@ -57,7 +68,7 @@ jobs:
 
   web:
     name: La app entera, en computadora y teléfono
-    needs: [codigo, base]
+    needs: [codigo, base, addon]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

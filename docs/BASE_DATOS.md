@@ -1,6 +1,6 @@
 # Base de datos
 
-PostgreSQL 17 en Supabase. Son 24 tablas en `public`, con los mismos nombres que en Oracle.
+PostgreSQL 17 en Supabase. Son 27 tablas en `public`: las 24 de Oracle, con los mismos nombres, y las tres del banco del juego.
 
 ## Tablas
 
@@ -17,6 +17,8 @@ PostgreSQL 17 en Supabase. Son 24 tablas en `public`, con los mismos nombres que
 | `gld_asistencias`, `gld_loots` | Quién fue y qué ganó |
 | `gld_banco_stocks` | Cuánto hay |
 | `gld_banco_pedidos`, `gld_banco_movimientos` | Lo que se pide, y el registro de lo que entra y sale |
+| `gld_banco_pestanias`, `gld_banco_casillas` | El banco del juego, según la última lectura de cada pestaña |
+| `gld_banco_capturas` | Cada lectura que se importó, entera: la historia |
 | `gld_notas` | Notas privadas de los officers |
 | `gld_integraciones` | El canal de Discord |
 | `seg_usuarios` | La cuenta de cada miembro. La contraseña la guarda Supabase Auth |
@@ -27,7 +29,7 @@ PostgreSQL 17 en Supabase. Son 24 tablas en `public`, con los mismos nombres que
 
 En `app` hay tres más, internas: `instalacion` (el código del primer GM), `migracion_ids` (qué fila de Oracle es cada una) y `columnas_comunes`, el molde de lo que llevan todas: `situacion`, y quién la creó y la cambió, y cuándo.
 
-**Nada se borra.** Lo que se quita queda en `ANULADO` o `INACTIVO`. La excepción es la cuenta de alguien a quien se le rechaza el ingreso.
+**Nada se borra.** Lo que se quita queda en `ANULADO` o `INACTIVO`. Las excepciones son la cuenta de alguien a quien se le rechaza el ingreso y las casillas del banco del juego, que se reemplazan con cada lectura: la anterior queda en su captura.
 
 ## Relación con la especificación
 
@@ -41,9 +43,11 @@ La especificación propone nombres en inglés para una base nueva. Se dejaron lo
 | `events` | `gld_eventos`, `gld_eventos_cores` | |
 | `event_signups` | `gld_respuestas` | Los grupos y la asistencia van aparte |
 | `guild_settings` | `seg_parametros` | |
-| `guild_bank_items` | `gld_banco_stocks` | Sin pestañas: eso lo va a dar el addon |
+| `guild_bank_items` | `gld_banco_stocks`, `gld_banco_casillas` | Cuánto hay en total, y en qué casilla se lo vio |
+| `guild_bank_tabs` | `gld_banco_pestanias` | |
 | `announcements`, `character_professions`, `profession_recipes` | Todavía no | Fase 9 |
-| `sync_devices`, `sync_sessions`, `guild_roster_snapshots`, `guild_bank_tabs`, `character_sync_status` | Todavía no | Fases 7 y 8 |
+| `sync_sessions` | `gld_banco_capturas` | Solo del banco |
+| `sync_devices`, `guild_roster_snapshots`, `character_sync_status` | Todavía no | Fases 7 y 8 |
 
 ## Qué cambió respecto de Oracle
 

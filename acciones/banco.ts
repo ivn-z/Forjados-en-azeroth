@@ -1,8 +1,9 @@
 "use server";
 
-import { hacer, leer, type Resultado } from "@/lib/base";
+import { consultar, hacer, leer, type Resultado } from "@/lib/base";
+import type { Captura } from "@/lib/captura";
 import type { Renglon } from "@/lib/items";
-import type { Calidad, Movimiento, TipoItem } from "@/lib/tipos";
+import type { Calidad, Movimiento, Revision, TipoItem } from "@/lib/tipos";
 
 export async function pedir(item: number, cantidad: number) {
   return hacer("banco_pedir", { p_item: item, p_cantidad: cantidad }, "Pedido hecho. Un officer del banco lo va a ver.");
@@ -56,4 +57,17 @@ export interface Reconocido {
 
 export async function reconocerItems(renglones: Renglon[]): Promise<Reconocido[]> {
   return leer<Reconocido[]>("items_reconocer", { p_lista: renglones });
+}
+
+export async function revisarCaptura(captura: Captura): Promise<Resultado<Revision>> {
+  return consultar<Revision>("banco_captura_revisar", { p_captura: captura });
+}
+
+/** Los ítems de la captura que no estaban en el catálogo, como los da Wowhead. */
+export type ItemNuevo = Pick<Cambio, "nombre" | "ingles" | "calidad" | "tipo" | "icono"> & { idJuego: number };
+
+/** Lo que se revisó y se acepta. dejar: los ítems que quedan con la cantidad que tenían. */
+export async function importarCaptura(captura: Captura, vista: string, nuevos: ItemNuevo[], dejar: number[], otraGuild: boolean): Promise<Resultado<number>> {
+  return hacer<number>("banco_captura_importar", { p_captura: captura, p_vista: vista, p_nuevos: nuevos, p_dejar: dejar, p_otra_guild: otraGuild },
+    (cuantos) => (cuantos === 0 ? "Listo: el banco ya estaba igual al del juego." : cuantos === 1 ? "Listo: cambió 1 ítem." : `Listo: cambiaron ${cuantos} ítems.`));
 }

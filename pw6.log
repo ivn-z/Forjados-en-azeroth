@@ -1,0 +1,9 @@
+
+Running 3 tests using 1 worker
+
+  ✓  1 [preparar] › pruebas/web/preparar.ts:4:1 › el primer GM se crea con el código de instalación (166ms)
+  ✓  2 [computadora] › pruebas/web/navegar.spec.ts:5:1 › se recorre toda la app desde el menú sin recargar la página, y se puede volver (13.0s)
+  -  3 [computadora] › pruebas/web/navegar.spec.ts:40:1 › en el teléfono, el menú queda abajo y a mano mientras se baja por la página
+
+  1 skipped
+  2 passed (14.4s)

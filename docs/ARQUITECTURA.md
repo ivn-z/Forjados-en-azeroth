@@ -7,14 +7,16 @@
                         la sesión en una cookie       API: solo las funciones de public
       │                                               PostgreSQL: tablas y reglas
       └──► Wowhead: íconos y fichas de los ítems                 │
-      └──► wowfguides.com y softres.it: links                    └──► Discord, si el GM lo conecta
+      ▲ └──► wowfguides.com y softres.it: links                  └──► Discord, si el GM lo conecta
+      │
+ ForjadosSync, en el juego: el texto que se copia y se pega en Banco, Actualizar
 ```
 
 ## Cómo se reparte el trabajo
 
 **La base decide.** Quién puede qué, y qué queda guardado, está en PostgreSQL. La web muestra y pide; no controla nada por su cuenta. Un botón que falta en la pantalla es comodidad, no seguridad.
 
-**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 70 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
+**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 73 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
 
 **Una página, una llamada.** Cada pantalla pide todo lo suyo con una sola función (`pagina_raid`, `pagina_banco`...). Así responde rápido aunque la base esté lejos de quien mira.
 
@@ -28,6 +30,7 @@
 | Lo que cambia algo | `acciones/` | Acciones de servidor: llaman a una puerta y devuelven qué pasó |
 | Sesión | `proxy.ts`, `lib/supabase.ts` | La renueva antes de cada página y manda al ingreso a quien no entró |
 | Reglas | `supabase/migrations/*_cuentas.sql`, `*_raids.sql`, `*_miembros_banco.sql` | |
+| El banco del juego | `addon/ForjadosSync`, `*_banco_del_juego.sql` | [Cómo funciona](ADDON_FORJADOSSYNC.md) |
 | Qué ve cada uno | `*_vistas.sql`, `*_paginas.sql` | |
 | Permisos de la API | `*_api.sql`, `*_rls.sql` | |
 
@@ -41,6 +44,10 @@
 | Sin `service_role` | No hace falta en ningún lado. Lo que no existe no se filtra |
 | Usuario en lugar de correo | Así entraba la guild. Por dentro cada cuenta tiene una dirección de relleno, `usuario@forjados.invalid`, que no puede ser de nadie |
 | São Paulo | La guild juega desde Argentina, y la web y la base tienen que estar juntas |
+
+## Pasar de una página a otra
+
+Al acercar el puntero o apoyar el dedo en un link, la página de destino ya se empieza a pedir (`componentes/enlace.tsx`). El cambio se anima con las transiciones del navegador (`componentes/pasos.tsx`; los tiempos, al final de `estilos/base.css`): menos de tres décimas, y nada si la persona pidió menos movimiento.
 
 ## Idiomas
 

@@ -3,7 +3,7 @@
 La web de la guild Forjados en Azeroth, de World of Warcraft: Forever.
 
 - **Raids**: cada uno se anota con el personaje que quiera, los officers arman los grupos arrastrando y la guild ve lo que se publica. También van los links de SoftReserve, la asistencia y el loot.
-- **Banco de la guild**: lo que hay, los pedidos de cada uno y el registro de todo lo que entra y sale. Se actualiza en una planilla o pegando la lista de un addon.
+- **Banco de la guild**: lo que hay, los pedidos de cada uno y el registro de todo lo que entra y sale. Se actualiza en una planilla, pegando una lista o trayéndolo del juego con el addon ForjadosSync.
 - **Miembros**: altas, bajas, personajes, invitaciones con código, rangos y qué puede hacer cada officer.
 - **Historial** de raids y loot, y **guías**.
 
@@ -36,6 +36,7 @@ Con ese código, entrá a `http://localhost:3000/primer-gm`.
 ```bash
 npm run tipos && npm run lint && npm test    # el código
 npm run test:base                            # las reglas y los permisos de la base
+npm run test:addon                           # el addon, contra un cliente simulado; hace falta Lua 5.1
 npm run build && PRUEBA_LOCAL=1 npm run test:web    # la app entera, en computadora y teléfono
 ```
 
@@ -50,6 +51,7 @@ Las pruebas crean gente, raids y movimientos: solo aceptan una base que esté en
 | `componentes/`, `estilos/` | Las piezas de la pantalla y su diseño |
 | `lib/` | Sesión, idioma, fechas, ítems y la conexión con la base |
 | `supabase/migrations/` | La base: tablas, reglas y permisos |
+| `addon/` | ForjadosSync, el addon que lee el banco en el juego, y sus pruebas |
 | `supabase/tests/`, `pruebas/` | Las pruebas |
 | `docs/` | La documentación |
 
@@ -59,6 +61,7 @@ Las pruebas crean gente, raids y movimientos: solo aceptan una base que esté en
 - [Base de datos](docs/BASE_DATOS.md): el modelo
 - [Seguridad](docs/SEGURIDAD.md): quién puede qué y dónde se controla
 - [Puesta en marcha](docs/DEPLOYMENT.md): publicarla, actualizarla, volver atrás y hacer copias
+- [ForjadosSync](docs/ADDON_FORJADOSSYNC.md): cómo se usa el addon, qué lee y qué hace la web con eso
 - [Migración de los datos](docs/MIGRACION_DATOS.md): cómo traer lo que había en Oracle
 - [Auditoría](docs/AUDITORIA_PROYECTO.md): cómo era la app anterior
 - [Lo que sigue](docs/ROADMAP.md)

@@ -144,6 +144,19 @@ export const frases: Record<string, string> = {
   "Esta página no existe": "This page doesn't exist", "Puede que el link esté mal escrito o que ya no esté.": "The link may be misspelled, or the page may be gone.",
   "No se pudo abrir": "It couldn't be opened", "Puede ser algo de un momento. Probá de nuevo.": "It may be a passing problem. Try again.", "Probar de nuevo": "Try again", "Acá no podés pasar": "You can't go in here",
   "Esa solicitud no existe.": "That request doesn't exist.", "El código no es válido o ya venció.": "The code isn't valid or has expired.",
+  /* El banco del juego, con el addon */
+  "Traer el banco del juego": "Bring in the in-game bank", "Pegar la captura": "Paste the capture", "Sin leer": "Not read", "Leída": "Read", "Queda como estaba": "Stays as it was", "Cómo se usa el addon": "How to use the addon", "Bajar el addon": "Download the addon",
+  "Con el addon ForjadosSync no hace falta contar: abrís el banco en el juego, copiás el texto y lo pegás acá.": "With the ForjadosSync addon there's no need to count: open the bank in the game, copy the text and paste it here.",
+  "Bajá el addon y descomprimilo en esta carpeta del juego:": "Download the addon and unzip it into this game folder:", "Entrá al juego, abrí el banco de la guild y esperá el aviso en el chat. Solo mira: no mueve nada.": "Log in, open the guild bank and wait for the message in chat. It only looks: it doesn't move anything.",
+  "Tocá «Copiar para la web» en la ventana del banco, o escribí /forjados. Apretá Ctrl+C.": "Press the addon's button in the bank window, or type /forjados. Then press Ctrl+C.", "Volvé acá, tocá «Pegar la captura» y revisá qué cambia antes de importar.": "Come back here, press “Paste the capture” and check what changes before importing.",
+  "Lo que copiaste del addon": "What you copied from the addon", "También sirve el archivo ForjadosSync.lua que el juego guarda al salir, en WTF, Account, tu cuenta, SavedVariables.": "The ForjadosSync.lua file the game saves when you leave works too: it's in WTF, Account, your account, SavedVariables.", "Elegir el archivo": "Choose the file", "Revisar": "Check it", "Revisando…": "Checking…",
+  "El texto está cortado. Copialo entero: en la ventana del addon ya viene todo marcado.": "The text is cut off. Copy all of it: the addon window opens with everything selected.", "Eso no es lo que copia el addon. Empieza con «ForjadosSync:».": "That isn't what the addon copies. It starts with “ForjadosSync:”.",
+  "Esta captura no trae nada más nuevo que lo que ya está. Abrí el banco en el juego y copiala de nuevo.": "This capture has nothing newer than what's already here. Open the bank in the game and copy it again.", "Es nuestra guild: en el juego se llama así": "It's our guild: that's its name in the game",
+  "Falta leer una pestaña. Lo que no está en las otras queda como estaba.": "One tab hasn't been read. Whatever isn't in the others stays as it was.", "El banco de la web ya está igual al del juego.": "The bank here already matches the game.", "Bajan": "Going down", "Suben": "Going up", "Sacale la tilde a lo que quieras dejar como está.": "Untick anything you want to leave as it is.",
+  "Puede haber más en lo que falta leer.": "There may be more in what hasn't been read.", "Anotar la lectura": "Record the reading", "Importar 1 cambio": "Import 1 change", "Listo: el banco ya estaba igual al del juego.": "Done: the bank already matched the game.", "Listo: cambió 1 ítem.": "Done: 1 item changed.",
+  "Pestaña en el juego": "Tab in the game", "Todas": "All", "Esa pestaña está vacía.": "That tab is empty.", "Falta leer:": "Not read yet:",
+  "Eso no es una captura de ForjadosSync.": "That isn't a ForjadosSync capture.", "La captura es de otra versión del addon. Bajá la última y volvé a leer el banco.": "The capture is from another version of the addon. Download the latest one and read the bank again.", "La captura está incompleta o dañada. Volvé a leer el banco y copiala entera.": "The capture is incomplete or damaged. Read the bank again and copy all of it.",
+  "Esa captura es de otra guild.": "That capture is from another guild.", "Esa captura no trae nada más nuevo que lo que ya está.": "That capture has nothing newer than what's already here.", "Mientras la revisabas cambió el banco. Volvé a revisarla.": "The bank changed while you were checking it. Check it again.",
   ...clases,
 };
 
@@ -166,6 +179,22 @@ const reglas: Regla[] = [
   [new RegExp("^(.+), " + cClase + ", (tanque|healer|DPS)$"), (todo: string, nombre: string, clase: string, rol: string) => {
     return nombre + ", " + clases[clase] + ", " + (rol === "tanque" ? "tank" : rol);
   }],
+  [new RegExp("^Leído en el juego el " + cDia + " (\\d+/\\d+) a las (\\d+:\\d+) con (.+)\\.$"), (todo: string, dia: string, fecha: string, hora: string, quien: string) => {
+    return "Read in the game on " + traducirDia(dia) + " " + fecha + " at " + hora + " with " + quien + ".";
+  }],
+  [/^(\d+\/\d+) a las (\d+:\d+), con (.+)$/, "$1 at $2, with $3"],
+  [/^Pestaña (\d+)$/, "Tab $1"],
+  [/^pestaña (.+)$/, "tab $1"],
+  [/^pestañas (.+)$/, "tabs $1"],
+  [/^Esta captura es de «(.+)», no de Forjados en Azeroth\.$/, "This capture is from “$1”, not from Forjados en Azeroth."],
+  [/^Faltan leer (\d+) pestañas\. Lo que no está en las otras queda como estaba\.$/, "$1 tabs haven't been read. Whatever isn't in the others stays as it was."],
+  [/^Después de esa lectura se anotó 1 entrega o depósito en la web\. Si ya los moviste en el juego, leé el banco de nuevo\.$/, "After that reading, 1 handover or deposit was recorded here. If you've already moved it in the game, read the bank again."],
+  [/^Después de esa lectura se anotaron (\d+) entregas o depósitos en la web\. Si ya los moviste en el juego, leé el banco de nuevo\.$/, "After that reading, $1 handovers or deposits were recorded here. If you've already moved them in the game, read the bank again."],
+  [/^Nuevo: (\d+)$/, "New: $1"],
+  [/^Había (\d+), no queda ninguno$/, "There were $1, none left"],
+  [/^Había (\d+), hay (\d+)$/, "There were $1, there are $2"],
+  [/^Importar (\d+) cambios$/, "Import $1 changes"],
+  [/^Listo: cambiaron (\d+) ítems\.$/, "Done: $1 items changed."],
   [/^faltan (\d+) días$/, "$1 days to go"],
   [/^(\d+) de (\d+)$/, "$1 of $2"],
   [/^(\d+) de 1 jefe$/, "$1 of 1 boss"],

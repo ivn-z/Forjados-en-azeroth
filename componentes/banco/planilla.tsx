@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { actualizarBanco, reconocerItems, type Reconocido } from "@/acciones/banco";
 import { useTextos } from "@/lib/idioma/cliente";
+import { esDelAddon } from "@/lib/captura";
 import { leerItem, leerLista, nombreDeIcono } from "@/lib/items";
 import { tipos } from "@/lib/textos";
 import type { ItemHallado } from "@/lib/tipos";
@@ -12,6 +13,7 @@ import { Lista, Parrafo, Tilde } from "../campos";
 import { Casilla, NombreDeItem, Panel } from "../muestras";
 import { Ventana } from "../ventana";
 import { Buscador } from "./buscador";
+import { PegarCaptura } from "./traer";
 
 const TOPE = 1000000;
 
@@ -36,7 +38,7 @@ function anotar(borrador: Borrador, delBanco: ItemHallado[], item: ItemHallado, 
 }
 
 /** Se cambian las cantidades de muchos ítems y se guarda todo junto. */
-export function Planilla({ items, miembros }: { items: ItemHallado[]; miembros: { id: number; nombre: string }[] }) {
+export function Planilla({ items, miembros, gm }: { items: ItemHallado[]; miembros: { id: number; nombre: string }[]; gm: boolean }) {
   const { t, items: idioma } = useTextos();
   const avisos = useAvisos();
   const [borrador, setBorrador] = useState(VACIO);
@@ -146,7 +148,7 @@ export function Planilla({ items, miembros }: { items: ItemHallado[]; miembros: 
           <button type="button" className="boton caliente" disabled={yendo} onClick={guardar}>{t("Guardar")}</button>
         </div>
       )}
-      {pegando && <PegarLista alCerrar={() => setPegando(false)} alPasar={pasar} />}
+      {pegando && <PegarLista gm={gm} alCerrar={() => setPegando(false)} alPasar={pasar} />}
     </Panel>
   );
 }
@@ -173,14 +175,21 @@ function Renglon({ item, queda, idioma, alPoner }: { item: ItemHallado; queda: n
   );
 }
 
-function PegarLista({ alCerrar, alPasar }: { alCerrar: () => void; alPasar: (reconocidos: Reconocido[], leidos: (ItemHallado | null)[], todo: boolean) => void }) {
+function PegarLista({ gm, alCerrar, alPasar }: { gm: boolean; alCerrar: () => void; alPasar: (reconocidos: Reconocido[], leidos: (ItemHallado | null)[], todo: boolean) => void }) {
   const { t } = useTextos();
   const avisos = useAvisos();
   const [yendo, setYendo] = useState(false);
+  const [delAddon, setDelAddon] = useState<string | null>(null);
 
   async function pasar(evento: React.FormEvent<HTMLFormElement>) {
     const datos = new FormData(evento.currentTarget);
-    const renglones = leerLista(String(datos.get("lista")));
+    const texto = String(datos.get("lista"));
+    // Lo que copia ForjadosSync no es una lista: tiene su propio repaso.
+    if (esDelAddon(texto)) {
+      setDelAddon(texto);
+      return;
+    }
+    const renglones = leerLista(texto);
     if (!renglones.length) {
       avisos.falla("No reconocí ningún ítem. Va uno por renglón, con el nombre o el número y la cantidad.");
       return;
@@ -198,6 +207,9 @@ function PegarLista({ alCerrar, alPasar }: { alCerrar: () => void; alPasar: (rec
     }
   }
 
+  if (delAddon) {
+    return <PegarCaptura gm={gm} pegado={delAddon} alCerrar={alCerrar} />;
+  }
   return (
     <Ventana titulo="Pegar una lista" ancho={600} alCerrar={alCerrar} alMandar={pasar} pie={
       <>

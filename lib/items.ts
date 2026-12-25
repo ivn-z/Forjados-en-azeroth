@@ -33,7 +33,7 @@ interface FichaDeWowhead {
 export async function leerItem(numero: number): Promise<ItemHallado | null> {
   const [mx, en] = await Promise.all(["mx/", ""].map(async (lugar): Promise<FichaDeWowhead | null> => {
     try {
-      const respuesta = await fetch(`${FICHAS}${lugar}tooltip/item/${numero}`);
+      const respuesta = await fetch(`${FICHAS}${lugar}tooltip/item/${numero}`, { signal: AbortSignal.timeout(8000) });
       return respuesta.ok ? await respuesta.json() : null;
     } catch {
       return null;
@@ -54,6 +54,16 @@ export async function leerItem(numero: number): Promise<ItemHallado | null> {
     icono: suya.icon ? `${ICONOS}${suya.icon}.jpg` : null,
     hay: 0,
   };
+}
+
+/** Lee varios en Wowhead, de a ocho por vez. Los que no encuentra no vienen. */
+export async function leerItems(numeros: number[]): Promise<ItemHallado[]> {
+  const leidos: ItemHallado[] = [];
+  for (let desde = 0; desde < numeros.length; desde += 8) {
+    const estos = await Promise.all(numeros.slice(desde, desde + 8).map(leerItem));
+    leidos.push(...estos.filter((uno) => uno !== null));
+  }
+  return leidos;
 }
 
 /** El número de un ítem, si lo que se escribió es un número o un link de Wowhead. */

@@ -136,6 +136,37 @@ export interface ItemDelBanco {
   cantidad: number;
 }
 
+/** Una pestaña del banco del juego: cuándo se leyó y cuánto tenía de cada ítem, por su id. Sin leer, no hay fecha. */
+export interface Pestania {
+  numero: number;
+  nombre: string | null;
+  leida_el: string | null;
+  personaje: string | null;
+  items: Record<string, number>;
+}
+
+/** Qué cambia en el banco de la web si se importa una captura del juego. */
+export interface Revision {
+  hermandad: string;
+  nuestra: boolean;
+  /** Ya se leyeron todas las pestañas alguna vez. */
+  completa: boolean;
+  /** Identifica lo que se está mostrando: al importar, la base controla que siga igual. */
+  vista: string;
+  pestanias: { numero: number; nombre: string | null; leida_el: string | null; personaje: string; antes: string | null; nueva: boolean }[];
+  cambios: CambioLeido[];
+  /** Entregas y depósitos anotados en la web después de que se leyó. */
+  movidos: number;
+}
+
+export interface CambioLeido extends Omit<ItemDelBanco, "id"> {
+  /** Null si no está en el catálogo. */
+  id: number | null;
+  habia: number;
+  /** Baja, pero lo que falta puede estar en una pestaña que nadie leyó. */
+  dudoso: boolean;
+}
+
 export interface Pedido extends Item {
   id: number;
   miembro: string;

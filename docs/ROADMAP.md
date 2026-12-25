@@ -11,24 +11,24 @@ Las fases son las de la especificación.
 | 4. Vercel | Listo. Falta conectarlo con GitHub para que publique solo |
 | 5. Migración de los datos | La herramienta está lista y probada. Los datos se traen cuando se decida: [MIGRACION_DATOS.md](MIGRACION_DATOS.md) |
 | 6. Validación | Las pruebas corren con cada cambio |
-| 7. ForjadosSync, el addon | Pendiente |
+| 7. ForjadosSync, el addon | El banco está hecho: [ADDON_FORJADOSSYNC.md](ADDON_FORJADOSSYNC.md). Falta probarlo en el juego. La lista de la guild y las profesiones, pendientes |
 | 8. Sincronizador para Windows | Pendiente |
-| 9. Gestión de la guild: profesiones, anuncios, pestañas del banco | Pendiente |
+| 9. Gestión de la guild: profesiones, anuncios | Pendiente. Las pestañas del banco ya se ven |
 | 10. Optimización | Pendiente |
 
-## Antes de empezar la fase 7
+## Para las fases 7 y 8
 
-El addon depende de qué deja leer el cliente de World of Warcraft: Forever, y eso hay que comprobarlo en el juego antes de prometer nada: roster, profesiones, pestañas del banco y qué se guarda en SavedVariables. El resultado va en `ADDON_FORJADOSSYNC.md`.
+Qué deja leer el cliente de World of Warcraft: Forever hay que comprobarlo antes de prometer nada, como se hizo con el banco. Falta la lista de la guild y las profesiones.
 
-Lo que ya está preparado para esas fases:
+Lo que ya está preparado:
 
-- Las reglas viven en la base, así el sincronizador va a usar las mismas que la web.
-- `gld_items` tiene el número de cada ítem del juego, que es lo que informa un addon.
-- La planilla del banco ya acepta la lista que copian los addons de hoy.
+- Las reglas viven en la base, así el sincronizador va a usar las mismas que la web: revisar una captura e importarla.
+- La captura tiene número de esquema, y el archivo que lee el sincronizador ya lo escribe el addon.
 - `app.columnas_comunes` es el molde para las tablas nuevas.
 
 ## Otras ideas pendientes
 
+- El oro del banco y quién dejó o sacó cada cosa, leídos del registro del juego.
 - DKP: quedó para más adelante.
 - Avatares.
 - Una base aparte para las versiones previas de Vercel.

@@ -41,17 +41,23 @@ export function explicar(funcion: string, error: PostgrestError): string {
   return "No se pudo completar. Revisá tu conexión y probá de nuevo.";
 }
 
-/** Llama a una función que cambia algo y actualiza la página con cómo quedó. */
-export async function hacer<T = undefined>(funcion: string, datos: Datos = {}, mensaje?: string | ((resultado: T) => string | undefined)): Promise<Resultado<T>> {
+/** Llama a una función y, si algo no estaba bien, dice qué. */
+export async function consultar<T>(funcion: string, datos: Datos = {}): Promise<Resultado<T>> {
   const { data, error, status } = await (await supabase()).rpc(funcion, datos);
   if (status === 401) {
     redirect("/ingresar");
   }
-  if (error) {
-    return { bien: false, error: explicar(funcion, error) };
+  return error ? { bien: false, error: explicar(funcion, error) } : { bien: true, datos: data as T };
+}
+
+/** Llama a una función que cambia algo y actualiza la página con cómo quedó. */
+export async function hacer<T = undefined>(funcion: string, datos: Datos = {}, mensaje?: string | ((resultado: T) => string | undefined)): Promise<Resultado<T>> {
+  const resultado = await consultar<T>(funcion, datos);
+  if (resultado.bien) {
+    revalidatePath("/", "layout");
+    resultado.mensaje = typeof mensaje === "function" ? mensaje(resultado.datos) : mensaje;
   }
-  revalidatePath("/", "layout");
-  return { bien: true, mensaje: typeof mensaje === "function" ? mensaje(data as T) : mensaje, datos: data as T };
+  return resultado;
 }
 
 function anotar(funcion: string, error: PostgrestError) {

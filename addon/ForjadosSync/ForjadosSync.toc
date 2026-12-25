@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: ForjadosSync
+## Notes: Lee el banco de la guild y lo deja listo para pegar en la web de Forjados en Azeroth. No mueve nada.
+## Author: Forjados en Azeroth
+## Version: 1.0.0
+## IconTexture: Interface\Icons\INV_Hammer_20
+## SavedVariables: ForjadosSyncDB
+
+Texto.lua
+Banco.lua
+Ventana.lua

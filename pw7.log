@@ -1,0 +1,25 @@
+
+Running 19 tests using 1 worker
+
+  ✓   1 [preparar] › pruebas/web/preparar.ts:4:1 › el primer GM se crea con el código de instalación (274ms)
+  ✓   2 [computadora] › pruebas/web/captura.spec.ts:33:1 › el banco del juego se trae con lo que copia el addon (7.8s)
+  ✓   3 [computadora] › pruebas/web/captura.spec.ts:104:1 › si alguien mueve el banco mientras se revisa, se muestra de nuevo (10.0s)
+  ✓   4 [computadora] › pruebas/web/captura.spec.ts:121:1 › una captura de otra guild la acepta solo el GM (5.8s)
+  ✓   5 [computadora] › pruebas/web/cuenta.spec.ts:3:1 › cada uno maneja sus personajes (4.3s)
+  ✓   6 [computadora] › pruebas/web/cuenta.spec.ts:28:1 › cambiar la contraseña cierra las otras sesiones y deja esta (5.1s)
+  ✓   7 [computadora] › pruebas/web/cuenta.spec.ts:50:1 › en inglés no queda nada en español, y los ítems tienen su propio idioma (8.5s)
+  ✓   8 [computadora] › pruebas/web/cuenta.spec.ts:86:1 › nada se sale de la pantalla, de 320 a 1440 de ancho (22.0s)
+  ✓   9 [computadora] › pruebas/web/navegar.spec.ts:5:1 › se recorre toda la app desde el menú sin recargar la página, y se puede volver (12.5s)
+  -  10 [computadora] › pruebas/web/navegar.spec.ts:40:1 › en el teléfono, el menú queda abajo y a mano mientras se baja por la página
+  ✓  11 [teléfono] › pruebas/web/captura.spec.ts:33:1 › el banco del juego se trae con lo que copia el addon (7.7s)
+  ✓  12 [teléfono] › pruebas/web/captura.spec.ts:104:1 › si alguien mueve el banco mientras se revisa, se muestra de nuevo (3.1s)
+  ✓  13 [teléfono] › pruebas/web/captura.spec.ts:121:1 › una captura de otra guild la acepta solo el GM (4.9s)
+  ✓  14 [teléfono] › pruebas/web/cuenta.spec.ts:3:1 › cada uno maneja sus personajes (3.6s)
+  ✓  15 [teléfono] › pruebas/web/cuenta.spec.ts:28:1 › cambiar la contraseña cierra las otras sesiones y deja esta (5.1s)
+  ✓  16 [teléfono] › pruebas/web/cuenta.spec.ts:50:1 › en inglés no queda nada en español, y los ítems tienen su propio idioma (7.8s)
+  ✓  17 [teléfono] › pruebas/web/cuenta.spec.ts:86:1 › nada se sale de la pantalla, de 320 a 1440 de ancho (20.5s)
+  ✓  18 [teléfono] › pruebas/web/navegar.spec.ts:5:1 › se recorre toda la app desde el menú sin recargar la página, y se puede volver (10.5s)
+  ✓  19 [teléfono] › pruebas/web/navegar.spec.ts:40:1 › en el teléfono, el menú queda abajo y a mano mientras se baja por la página (2.0s)
+
+  1 skipped
+  18 passed (2.4m)
