@@ -70,7 +70,7 @@ export function SinReservar({ raid, t }: { raid: RaidAbierta; t: Traducir }) {
         <BotonAccion accion={reservasHechas.bind(null, raid.id)}>Ya los hice</BotonAccion>
       </>
     }>
-      <p>{t("Reservá los ítems que querés antes de la raid.")}</p>
+      <p>{t("Elegí los ítems que querés y poné el nombre de tu personaje: al volver se marca solo.")}</p>
     </Hoja>
   );
 }

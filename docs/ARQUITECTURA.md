@@ -7,7 +7,8 @@
                         la sesión en una cookie       API: solo las funciones de public
       │                                               PostgreSQL: tablas y reglas
       └──► Wowhead: íconos y fichas de los ítems                 │
-      ▲ └──► wowfguides.com y softres.it: links                  └──► Discord, si el GM lo conecta
+      ▲ └──► wowfguides.com y softres.it: links                  ├──► softres.it: quién reservó y qué
+      │                                                          └──► Discord, si el GM lo conecta
       │
  ForjadosSync, en el juego: el texto que se copia y se pega en Banco, Actualizar
 ```
@@ -16,7 +17,7 @@
 
 **La base decide.** Quién puede qué, y qué queda guardado, está en PostgreSQL. La web muestra y pide; no controla nada por su cuenta. Un botón que falta en la pantalla es comodidad, no seguridad.
 
-**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 75 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
+**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 76 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
 
 **Una página, una llamada.** Cada pantalla pide todo lo suyo con una sola función (`pagina_raid`, `pagina_banco`...). Así responde rápido aunque la base esté lejos de quien mira.
 
@@ -51,6 +52,20 @@
 
 Al acercar el puntero o apoyar el dedo en un link, la página de destino ya se empieza a pedir (`componentes/enlace.tsx`). El cambio se anima con las transiciones del navegador (`componentes/pasos.tsx`; los tiempos, al final de `estilos/base.css`): menos de tres décimas, y nada si la persona pidió menos movimiento.
 
+## Las reservas de softres.it
+
+Cada lista de softres.it se puede pedir como datos con solo tener su link: con qué nombre se anotó cada uno y qué ítems eligió. La base la lee y guarda la última lectura en `gld_reservas`; las páginas muestran esa, así que no esperan a softres.it.
+
+- **Cuándo se lee**: al abrir la raid, al volver a la pestaña después de reservar, al guardar el link y al tocar "Ya los hice" (`componentes/raid/al-dia.tsx`). Cada lista, como mucho cada dos minutos, la mire quien la mire. Quien vuelve de reservar espera cinco segundos.
+- **Quién es cada uno**: se compara el nombre sin tildes, mayúsculas ni reino. Si falta el apellido de un lado o del otro alcanza con el nombre, salvo que haya dos iguales. También vale otro personaje de la misma persona.
+- **Lo que no se puede saber**: si la lista está escondida se ve quién reservó, pero no qué. A quien usó un nombre que no es el de su personaje no se lo reconoce: le aparece a quien arma la raid y siempre queda "Ya los hice".
+
+softres.it no publica esto como una API, así que puede cambiar sin aviso. Si pasa, queda lo último que se leyó y lo demás sigue igual. Para dejar de leer:
+
+```sql
+update public.seg_parametros set valor = 0 where codigo = 'SOFTRES_SEGUNDOS';
+```
+
 ## Idiomas
 
 La página y los ítems tienen cada uno su idioma, guardado en una cookie. Los textos se escriben en español en el código y `lib/idioma/ingles.ts` tiene la traducción. Una prueba falla si a algún texto, de la web o de la base, le falta la suya.
@@ -65,5 +80,5 @@ La base guarda todo en UTC. La guild se maneja con la hora de Argentina, y la co
 |---|---|---|
 | Wowhead | Íconos y fichas de los ítems | Quedan los nombres |
 | wowfguides.com | Las guías | La sección de guías |
-| softres.it | Las reservas: la app guarda el link | Nada más que eso |
+| softres.it | Las reservas: la app guarda el link y lee quién reservó y qué | Queda lo último que se leyó |
 | Discord | Publicar los grupos en un canal | Avisa y sigue: los avisos de la app salen igual |

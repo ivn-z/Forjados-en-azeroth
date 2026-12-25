@@ -2,22 +2,23 @@ import { leerAviso } from "@/acciones/raid";
 import { BotonAccion } from "@/componentes/accion";
 import { Enlace } from "@/componentes/enlace";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
+import { AlDia } from "@/componentes/raid/al-dia";
 import { NuevaRaid, Responder } from "@/componentes/raid/botones";
 import { Raids } from "@/componentes/raid/piezas";
-import { Reservas } from "@/componentes/raid/reservas";
+import { Quienes } from "@/componentes/raid/quienes";
+import { leFaltan, Reservas } from "@/componentes/raid/reservas";
 import { Tablero } from "@/componentes/raid/tablero";
 import { leer } from "@/lib/base";
 import { cuando, dia, falta, proximaNoche } from "@/lib/fechas";
-import { titulo, traductor } from "@/lib/idioma/servidor";
+import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { sesion } from "@/lib/sesion";
 import { lugarDado, respuestaDada, roles } from "@/lib/textos";
-import type { PaginaRaid, RaidAbierta, Respuesta, Rol } from "@/lib/tipos";
+import type { PaginaRaid, RaidAbierta, Respuesta } from "@/lib/tipos";
 
 export const generateMetadata = titulo("Raids");
 
 const RESPUESTAS: Record<Respuesta, string> = { VOY: "vas", TARDE: "llegás tarde", DUDA: "no sabés", NO: "no vas" };
-const COLUMNAS: [Rol, string][] = [["TANQUE", "Tanques"], ["HEALER", "Healers"], ["DPS", "DPS"]];
 
 function detallar(raid: RaidAbierta): string {
   const { respuesta, clase, rol } = raid;
@@ -32,14 +33,15 @@ function detallar(raid: RaidAbierta): string {
 
 export default async function Pagina({ searchParams }: PageProps<"/raid">) {
   const ver = numero((await searchParams).ver);
-  const [datos, { permisos }, t] = await Promise.all([leer<PaginaRaid>("pagina_raid", { p_evento: ver }), sesion(), traductor()]);
+  const [datos, { permisos }, t, { items: idioma }] = await Promise.all([leer<PaginaRaid>("pagina_raid", { p_evento: ver }), sesion(), traductor(), idiomas()]);
   const raid = datos.raids.find(({ id }) => id === datos.elegida);
   const principal = datos.personajes.find((uno) => uno.principal);
+  const arma = permisos.includes("GRUPOS");
   return (
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={raid?.raid ?? t("Raid")}
         bajada={t(raid ? `${cuando(raid.inicio)}${falta(raid.inicio)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")}>
-        {raid && permisos.includes("GRUPOS") && <Enlace className="boton" href={`/raid/grupos?ver=${raid.id}`}>{t("Armar grupos")}</Enlace>}
+        {raid && arma && <Enlace className="boton" href={`/raid/grupos?ver=${raid.id}`}>{t("Armar grupos")}</Enlace>}
         {permisos.includes("ASISTENCIA") && <Enlace className="boton" href="/raid/asistencia">{t("Asistencia y loot")}</Enlace>}
         {datos.opciones && <NuevaRaid opciones={datos.opciones} inicio={proximaNoche()} />}
       </Titulo>
@@ -76,7 +78,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
                 <div className="botones"><Responder raid={raid} personajes={datos.personajes} /></div>
               </div>
             </Panel>
-            <Reservas raid={raid} reservas={datos.reservas} arma={permisos.includes("GRUPOS")} t={t} />
+            <Reservas raid={raid} reservas={datos.reservas} sr={datos.sr} arma={arma} idioma={idioma} t={t} />
           </div>
         )}
         {raid && datos.tablero && (
@@ -84,26 +86,8 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
             <Tablero evento={raid.id} datos={datos.tablero} />
           </Panel>
         )}
-        {raid && (
-          <Panel titulo={t("Quiénes van")}>
-            <div className="cuadro">
-              {COLUMNAS.map(([rol, nombre]) => {
-                const suyos = datos.anotados.filter((uno) => uno.rol === rol);
-                const cupo = datos.cupos[rol];
-                return (
-                  <section key={rol}>
-                    <header className="rotulo" data-icono={rol}><h3>{t(nombre)}</h3><span>{cupo === null ? suyos.length : t(`${suyos.length} de ${cupo}`)}</span></header>
-                    <ul>
-                      {suyos.map(({ id, nombre: personaje, clase, tarde }) => (
-                        <li key={id} className="ficha" data-clase={clase}><span><b>{personaje}</b></span>{tarde && <small>{t("Llega tarde")}</small>}</li>
-                      ))}
-                    </ul>
-                  </section>
-                );
-              })}
-            </div>
-          </Panel>
-        )}
+        {raid && <Quienes anotados={datos.anotados} cupos={datos.cupos} sr={datos.sr} arma={arma} idioma={idioma} t={t} />}
+        {raid && datos.reservas.some(({ softres }) => softres) && <AlDia evento={raid.id} lectura={datos.sr.lectura} faltan={leFaltan(raid) ? 1 : 0} />}
       </div>
     </>
   );

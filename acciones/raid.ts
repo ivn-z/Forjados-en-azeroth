@@ -1,6 +1,6 @@
 "use server";
 
-import { hacer, leer, type Resultado } from "@/lib/base";
+import { consultar, hacer, leer, type Resultado } from "@/lib/base";
 import { desdeCampo } from "@/lib/fechas";
 import type { EstadoAsistencia, ItemHallado } from "@/lib/tipos";
 import { nombreDeIcono } from "@/lib/items";
@@ -73,12 +73,19 @@ export async function enviarGrupos(evento: number, mensaje: string, aDiscord: bo
 
 /* SoftReserve */
 
-export async function guardarReservas(core: number, url: string) {
-  return hacer("reservas_guardar", { p_core: core, p_url: url.trim() || null }, url.trim() ? "Link guardado: la guild ya puede reservar." : "Link quitado.");
+/** Al guardar el link se lee la lista enseguida: si está mal, se ve ahí mismo. */
+export async function guardarReservas(evento: number, core: number, url: string) {
+  const link = url.trim() || null;
+  const guardado = await hacer("reservas_guardar", { p_core: core, p_url: link }, link ? "Link guardado: la guild ya puede reservar." : "Link quitado.");
+  if (guardado.bien && link) {
+    await consultar("reservas_revisar", { p_evento: evento, p_ya: true });
+  }
+  return guardado;
 }
 
-/** softres.it no cuenta quién reservó: lo dice cada uno, y así se le deja de recordar. */
+/** Alguien avisa que ya reservó. Antes se mira la lista, por si ya está ahí; si no, queda lo que dijo y se le deja de recordar. */
 export async function reservasHechas(evento: number) {
+  await consultar("reservas_revisar", { p_evento: evento, p_ya: true });
   return hacer("reservas_hechas", { p_evento: evento }, "Listo, tus SR quedan como hechos.");
 }
 

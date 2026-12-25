@@ -1,4 +1,4 @@
-import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
+import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, leerGm, leerLista, panel, sql, tarjeta, test, valor, ventana, volver } from "./util";
 
 test("un officer abre una raid y cada uno responde con quien quiere", async ({ page, otra }) => {
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS"] }));
@@ -195,6 +195,60 @@ test("el SoftReserve está en cada raid: un officer pone el link y cada uno dice
   await ventana(suya).getByRole("button", { name: "Guardar" }).click();
   await avisa(suya, "Link quitado.");
   await expect(lista).toContainText("Todavía no hay lista");
+});
+
+test("lo que cada uno reservó en softres.it se ve solo, sin que avise nada", async ({ page, otra }) => {
+  const [raider, callado] = [await crearPersona(), await crearPersona({ clase: "PICARO" })];
+  const raid = await abrirRaid("Hyjal Summit");
+  await anotar(raid, raider);
+  await anotar(raid, callado);
+  await sql("update gld_eventos_cores set softres_url = 'https://softres.it/raid/Prueba3' where gldeve_id = $1", [raid]);
+  const espada = `Espada ${raider.nombre}`;
+  const numero = 910000 + raider.miembro;
+  await sql("select app.gldite_obtener_id($1, $2, 'EQUIPO', 'EPICO', 'inv_sword_39', $3)", [espada, numero, `Sword ${raider.nombre}`]);
+  await entrar(page, raider);
+  await page.goto(`/raid?ver=${raid}`);
+  const reservas = panel(page, "SoftReserve");
+  const van = panel(page, "Quiénes van");
+  await expect(reservas).toContainText("Te faltan tus SR");
+  await expect(van).not.toContainText("Ya reservaron");
+
+  // Va a reservar, y al volver ya se ve. Escribió su nombre con el apellido, que en la app no está.
+  const nueva = page.context().waitForEvent("page");
+  await reservas.getByRole("link", { name: "Hacer mis SR" }).click();
+  await (await nueva).close();
+  await leerLista(raid, [[`${raider.nombre} Yunque`, [numero, 7654321, numero]], ["Desconocido Total", [numero]]]);
+  const pedido = page.waitForRequest("**/revisar-reservas");
+  await volver(page);
+  expect((await pedido).postDataJSON()).toEqual({ evento: raid, ya: true });
+  await avisa(page, "Vimos tus SR en la lista.");
+  await expect(reservas).toContainText("Ya hiciste tus SR");
+  await expect(reservas.locator(".mis-sr li")).toHaveText([`2${espada}`, "Ítem 7654321"]);
+  await expect(reservas.getByRole("link", { name: espada })).toHaveAttribute("href", `https://www.wowhead.com/forever/mx/item=${numero}`);
+  await expect(reservas.getByRole("button", { name: "Ya los hice" })).toHaveCount(0);
+  await expect(van).toContainText("Ya reservaron 1 de 2.");
+  await expect(van.locator(".ficha", { hasText: raider.nombre }).getByRole("link", { name: espada })).toBeVisible();
+  // A quién le falta y quién está de más lo ve quien arma la raid.
+  await expect(van).not.toContainText("Sin SR");
+  await expect(van).not.toContainText("Desconocido Total");
+  const suya = await otra();
+  await entrar(suya, leerGm());
+  await suya.goto(`/raid?ver=${raid}`);
+  const visto = panel(suya, "Quiénes van");
+  await expect(visto).toContainText("Están en la lista sin anotarse a la raid: Desconocido Total.");
+  await expect(visto.locator(".ficha", { hasText: callado.nombre })).toContainText("Sin SR");
+  await expect(visto.locator(".ficha", { hasText: raider.nombre })).not.toContainText("Sin SR");
+
+  // Si avisa y no está en la lista, se le dice. Y si el link está mal, no hay nada para reservar.
+  await leerLista(raid, []);
+  await volver(page);
+  await expect(reservas).toContainText("Te faltan tus SR");
+  await reservas.getByRole("button", { name: "Ya los hice" }).click();
+  await expect(reservas).toContainText(`En la lista no está ${raider.nombre}. Fijate con qué nombre reservaste.`);
+  await leerLista(raid, [], "NO_EXISTE");
+  await volver(suya);
+  await expect(panel(suya, "SoftReserve")).toContainText("softres.it no la encuentra. Revisá el link.");
+  await expect(panel(suya, "SoftReserve").getByRole("link", { name: "Hacer mis SR" })).toHaveCount(0);
 });
 
 test("si la guild va en varios cores, cada uno tiene su lista, y desde el inicio se llega a todas", async ({ page }) => {

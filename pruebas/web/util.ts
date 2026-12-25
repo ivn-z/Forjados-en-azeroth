@@ -73,6 +73,17 @@ export async function anotar(evento: number, persona: Persona, respuesta = "VOY"
   return Number(personaje);
 }
 
+/** Como si la base acabara de leer esto en softres.it, en la lista de esa raid. */
+export async function leerLista(evento: number, reservas: [nombre: string, items: number[]][], estado = "LEIDA") {
+  await sql(`insert into gld_reservas (gldeco_id, softres_url, estado, gente, leida_el)
+    select id, softres_url, $3, app.gldrsv_reconocer($2), now() from gld_eventos_cores where gldeve_id = $1
+    on conflict (gldeco_id) do update set softres_url = excluded.softres_url, estado = excluded.estado, gente = excluded.gente`,
+  [evento, JSON.stringify(reservas.map(([name, items]) => ({ name, items }))), estado]);
+}
+
+/** Vuelve a la app después de haber estado en otra ventana. */
+export const volver = (pagina: Page) => pagina.evaluate(() => window.dispatchEvent(new Event("focus")));
+
 /** Pone en el banco un ítem que no hay, con un nombre que no se repite. */
 export async function llenarBanco(cantidad: number): Promise<{ id: number; nombre: string }> {
   const nombre = `Ítem ${inventarNombre()}`;

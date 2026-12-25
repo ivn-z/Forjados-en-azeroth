@@ -38,10 +38,10 @@ export interface RaidAbierta {
   clase: string | null;
   rol: Rol | null;
   lugar: string | null;
-  /** Cuántos cores tienen su lista de SoftReserve, y el link de una. */
+  /** Cuántos cores tienen una lista de SoftReserve que exista, y el link de una. */
   reservas: number;
   softres: string | null;
-  /** Avisó que ya hizo sus SR. */
+  /** Ya hizo sus SR: está en la lista, o lo avisó. */
   reservo: boolean;
 }
 
@@ -80,8 +80,19 @@ export interface PaginaRaid {
   tablero: DatosTablero | null;
   /** Null si para esa raid no se definió cuántos van de cada rol. */
   cupos: Record<Rol, number | null>;
-  anotados: { id: number; nombre: string; rol: Rol; clase: string; tarde: boolean }[];
+  /** Con lo que reservó cada uno. Null si no está en la lista; sin ítems si no se pueden ver. */
+  anotados: { id: number; nombre: string; rol: Rol; clase: string; tarde: boolean; sr: Reservado[] | null }[];
   reservas: Reserva[];
+  /** Lo último que se leyó de softres.it para esta raid. */
+  sr: {
+    /** Cambia cuando cambia algo de lo leído. */
+    lectura: string | null;
+    /** Todas las listas se pudieron leer: quien no está, no reservó. */
+    leidas: boolean;
+    mios: Reservado[] | null;
+    /** Los nombres que están en la lista y no van a la raid. Solo para quien la arma. */
+    sin_anotarse: string[] | null;
+  };
   personajes: Personaje[];
   opciones: { id: number; nombre: string; lugares: number }[] | null;
 }
@@ -101,6 +112,8 @@ export interface Reserva {
   id: number;
   nombre: string;
   softres: string | null;
+  /** softres.it contestó que ese link no es de ninguna lista. */
+  no_existe: boolean;
 }
 
 export type EstadoAsistencia = "PRESENTE" | "TARDE" | "BANCA" | "AUSENTE";
@@ -121,6 +134,9 @@ export interface Item {
   calidad: Calidad;
   icono: string | null;
 }
+
+/** Un ítem reservado en softres.it, y cuántas veces. */
+export type Reservado = Item & { cantidad: number };
 
 export interface LootCargado extends Item {
   id: number;
@@ -312,6 +328,8 @@ export interface PaginaInicio {
   personajes: Personaje[];
   /** Primero las respuestas que no vio y después los que esperan. */
   mios: PedidoPropio[];
+  /** Lo que se leyó de softres.it para las raids que vienen, en una clave. */
+  lectura: string | null;
   /** Lo que espera a alguien con un permiso. Cada parte viene solo si quien mira lo tiene. */
   guild: {
     pedidos?: { cuantos: number; primeros: (Item & { id: number; miembro: string; cantidad: number })[] };

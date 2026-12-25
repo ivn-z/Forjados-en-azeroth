@@ -227,6 +227,9 @@ a.item:hover { text-decoration: underline; text-underline-offset: 3px; }
 .respuesta h2 { font: 700 2.125rem/1.05 var(--titulos); }
 .respuesta p { margin-top: 2px; color: var(--suave); line-height: 1.3; }
 .respuesta + .lista, .lista + .botones { margin-top: 14px; }
+.mis-sr { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-top: 10px; }
+.mis-sr li { display: flex; align-items: center; gap: 11px; min-width: 0; line-height: 1.15; }
+.mis-sr .casilla { width: 46px; height: 46px; border-radius: 11px; }
 .respuesta .dicho { width: fit-content; margin-top: 9px; padding: 6px 15px; border-radius: 4px 15px 15px 15px; background: var(--vidrio-alto); color: var(--hueso); overflow-wrap: anywhere; }
 
 /* Opciones grandes: se elige una y recién después se confirma */
@@ -254,6 +257,11 @@ a.item:hover { text-decoration: underline; text-underline-offset: 3px; }
 .cuadro .ficha span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cuadro .ficha b { font-weight: 800; }
 .cuadro .ficha small { font-size: .9375rem; font-weight: 700; }
+.cuadro .ficha span small { display: block; }
+.sr { display: flex; flex-wrap: wrap; gap: 6px; }
+.sr .casilla { width: 34px; height: 34px; border-radius: 9px; }
+.sr .casilla b { right: 1px; bottom: -3px; font-size: 1rem; }
+.sobre-el-cuadro { margin-bottom: 12px; line-height: 1.35; overflow-wrap: anywhere; }
 
 /* Tablero de los grupos */
 .tablero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
@@ -555,8 +563,13 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
   .respuesta > .botones > :first-child:nth-last-child(3) { grid-column: 1 / -1; }
   .cuadro { grid-template-columns: minmax(0, 1fr); gap: 15px; }
   .cuadro ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cuadro .ficha { flex-wrap: wrap; align-content: center; gap: 0 10px; }
-  .cuadro .ficha small { flex-basis: 100%; margin: -9px 0 5px 46px; font-size: .875rem; }
+  .cuadro .ficha:has(> small, > .sr) { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-content: center; gap: 0 10px; padding-block: 6px 8px; }
+  .cuadro .ficha:has(> small, > .sr)::before { grid-row: 1 / span 2; }
+  .cuadro .ficha > * { grid-column: 2; }
+  .cuadro .ficha small { font-size: .875rem; }
+  .cuadro .ficha:has(.sr) { padding-right: 6px; }
+  .sr { gap: 5px; margin-top: 5px; }
+  .sr .casilla { width: 30px; height: 30px; }
   .grupos, .tablero:not(.quieto) .grupos:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .grupo, .sueltos { padding: 10px; border-radius: 16px; }
   .grupo h3, .sueltos h3 { font-size: 1.1875rem; }

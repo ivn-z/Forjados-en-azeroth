@@ -55,8 +55,8 @@ create function auth.jwt() returns jsonb language sql stable as $$
 $$;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
 
--- La extensión http, de mentira: anota lo que se quiso mandar y contesta lo que diga
--- prueba.http. Con un código negativo, falla como si no hubiera conexión.
+-- La extensión http, de mentira: anota lo que se quiso mandar y contesta lo que digan
+-- prueba.http y prueba.http_contenido. Con un código negativo, falla como sin conexión.
 create type extensions.http_header as (field varchar, value varchar);
 create type extensions.http_response as (status integer, content_type varchar, headers extensions.http_header[], content varchar);
 create type extensions.http_request as (method varchar, uri varchar, headers extensions.http_header[], content_type varchar, content varchar);
@@ -73,5 +73,5 @@ begin
     raise exception 'Couldn''t resolve host name';
   end if;
   insert into extensions.enviados (uri, content) values (request.uri, request.content::jsonb);
-  return (v_codigo, 'application/json', null, '')::extensions.http_response;
+  return (v_codigo, 'application/json', null, coalesce(current_setting('prueba.http_contenido', true), ''))::extensions.http_response;
 end $$;

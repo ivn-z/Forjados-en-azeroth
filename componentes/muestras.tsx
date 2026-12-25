@@ -49,8 +49,16 @@ export function Cara({ clase, icono }: { clase?: string | null; icono?: string }
   return <span className="cara" data-clase={clase ?? undefined} data-icono={icono} />;
 }
 
+interface DatosDeCasilla {
+  item: Pick<Item, "id_juego" | "calidad" | "icono">;
+  idioma: Idioma;
+  cantidad?: number;
+  /** Hace falta cuando va sola. Si no, el nombre ya está escrito al lado. */
+  nombre?: string;
+}
+
 /** El cuadrito de un ítem, con su ícono, el color de su calidad y, si hace falta, cuántos hay. */
-export function Casilla({ item, idioma, cantidad }: { item: Pick<Item, "id_juego" | "calidad" | "icono">; idioma: Idioma; cantidad?: number }) {
+export function Casilla({ item, idioma, cantidad, nombre }: DatosDeCasilla) {
   const datos = { className: "casilla", "data-calidad": item.calidad };
   const contenido = (
     <>
@@ -58,7 +66,8 @@ export function Casilla({ item, idioma, cantidad }: { item: Pick<Item, "id_juego
       {cantidad !== undefined && <b>{cantidad}</b>}
     </>
   );
-  return item.id_juego ? <a {...datos} {...ficha(item.id_juego, idioma)} tabIndex={-1} aria-hidden="true">{contenido}</a> : <span {...datos}>{contenido}</span>;
+  const paraQuienNoVe = nombre ? { "aria-label": nombre } : { tabIndex: -1, "aria-hidden": true };
+  return item.id_juego ? <a {...datos} {...ficha(item.id_juego, idioma)} {...paraQuienNoVe}>{contenido}</a> : <span {...datos}>{contenido}</span>;
 }
 
 /** El nombre de un ítem en el idioma elegido. Al pasar por encima se ve su ficha de Wowhead. */

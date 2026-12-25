@@ -1,5 +1,7 @@
 import { AsistenciaPorTomar, Aviso, Cartel, GruposPorArmar, Hoja, OtraRaid, PorResolver, QuierenEntrar, sinDefinir, SinReservar } from "@/componentes/inicio/hojas";
 import { Solicitudes } from "@/componentes/inicio/solicitudes";
+import { AlDia } from "@/componentes/raid/al-dia";
+import { leFaltan } from "@/componentes/raid/reservas";
 import { leer } from "@/lib/base";
 import { queDiaEs } from "@/lib/fechas";
 import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
@@ -12,13 +14,13 @@ export const generateMetadata = titulo("Inicio");
 const resumen = (cuantas: number) => (cuantas === 0 ? "No te queda nada pendiente." : cuantas === 1 ? "Te queda 1 cosa pendiente." : `Te quedan ${cuantas} cosas pendientes.`);
 
 export default async function Pagina() {
-  const [{ raids, social, avisos, personajes, mios, guild }, t, { items: idioma }] = await Promise.all([leer<PaginaInicio>("pagina_inicio"), traductor(), idiomas()]);
+  const [{ raids, social, avisos, personajes, mios, lectura, guild }, t, { items: idioma }] = await Promise.all([leer<PaginaInicio>("pagina_inicio"), traductor(), idiomas()]);
   const { pedidos, grupos = [], asistencia = [], ingresos = [] } = guild;
 
   // La próxima que le importa: si ya avisó que no va, la que sigue.
   const proxima = raids.find(({ respuesta }) => respuesta !== "NO") ?? raids[0];
   const sinResponder = social ? [] : raids.filter(sinDefinir);
-  const sinReservar = raids.filter(({ respuesta, reservas, reservo }) => (respuesta === "VOY" || respuesta === "TARDE") && reservas > 0 && !reservo);
+  const sinReservar = raids.filter(leFaltan);
 
   // Una hoja por cada cosa que espera algo de quien mira. Las de los officers vienen solo si tiene el permiso.
   const tareas = [
@@ -58,6 +60,7 @@ export default async function Pagina() {
           </ul>
         </div>
       </section>
+      <AlDia lectura={lectura} faltan={sinReservar.length} />
     </div>
   );
 }

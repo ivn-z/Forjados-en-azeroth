@@ -85,6 +85,7 @@ test("en inglés no queda nada en español, y los ítems tienen su propio idioma
 });
 
 test("nada se sale de la pantalla, de 320 a 1440 de ancho", async ({ page }) => {
+  test.slow(); // son 54 páginas
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS", "BANCO", "ASISTENCIA", "MIEMBROS", "NOTAS", "CUENTAS"] }));
   for (const ancho of [320, 390, 600, 860, 1024, 1440]) {
     await page.setViewportSize({ width: ancho, height: 800 });

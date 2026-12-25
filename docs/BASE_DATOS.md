@@ -1,6 +1,6 @@
 # Base de datos
 
-PostgreSQL 17 en Supabase. Son 27 tablas en `public`: las 24 de Oracle, con los mismos nombres, y las tres del banco del juego.
+PostgreSQL 17 en Supabase. Son 28 tablas en `public`: las 24 de Oracle, con los mismos nombres, las tres del banco del juego y la de las reservas.
 
 ## Tablas
 
@@ -12,6 +12,7 @@ PostgreSQL 17 en Supabase. Son 27 tablas en `public`: las 24 de Oracle, con los 
 | `gld_items` | Los ítems del juego, en español y en inglés |
 | `gld_eventos`, `gld_eventos_cores` | Cada raid con fecha, y lo propio de cada core: SoftReserve, jefes caídos y log |
 | `gld_respuestas` | Quién se anotó, con quién y si avisó que ya hizo sus SR |
+| `gld_reservas` | La última lectura de cada lista de softres.it: quién reservó y qué |
 | `gld_grupos` | El armado. El borrador y lo publicado son filas distintas |
 | `gld_avisos` | A quién se le avisó su lugar, y si lo leyó |
 | `gld_asistencias`, `gld_loots` | Quién fue y qué ganó |
@@ -25,11 +26,11 @@ PostgreSQL 17 en Supabase. Son 27 tablas en `public`: las 24 de Oracle, con los 
 | `seg_codigos` | Invitaciones y códigos para cambiar la contraseña. Se guarda solo su huella |
 | `seg_permisos`, `seg_permisos_usuarios` | Qué puede hacer cada officer |
 | `seg_auditorias` | Quién hizo cada operación administrativa |
-| `seg_parametros` | Ajustes, entre ellos la beta abierta |
+| `seg_parametros` | Ajustes, entre ellos la beta abierta y cada cuánto se lee softres.it |
 
 En `app` hay tres más, internas: `instalacion` (el código del primer GM), `migracion_ids` (qué fila de Oracle es cada una) y `columnas_comunes`, el molde de lo que llevan todas: `situacion`, y quién la creó y la cambió, y cuándo.
 
-**Nada se borra.** Lo que se quita queda en `ANULADO` o `INACTIVO`. Las excepciones son la cuenta de alguien a quien se le rechaza el ingreso y las casillas del banco del juego, que se reemplazan con cada lectura: la anterior queda en su captura.
+**Nada se borra.** Lo que se quita queda en `ANULADO` o `INACTIVO`. Las excepciones son la cuenta de alguien a quien se le rechaza el ingreso y las casillas del banco del juego, que se reemplazan con cada lectura: la anterior queda en su captura. De las reservas queda solo la última lectura.
 
 ## Relación con la especificación
 
@@ -58,7 +59,7 @@ La especificación propone nombres en inglés para una base nueva. Se dejaron lo
 | `SEG_LOG_ERRORES` | Los registros de Vercel y de Supabase |
 | Sesión de APEX | Sesión de Supabase Auth |
 | `DATE` | `timestamptz` en UTC. Las altas y bajas siguen siendo `date` |
-| `APEX_WEB_SERVICE` | Extensión `http`, para Discord |
+| `APEX_WEB_SERVICE` | Extensión `http`, para Discord y softres.it |
 
 ## Sumar algo
 

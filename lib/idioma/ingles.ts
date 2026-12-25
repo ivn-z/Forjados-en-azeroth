@@ -35,7 +35,7 @@ export const frases: Record<string, string> = {
   /* Inicio */
   "Inicio": "Home", "Tu tablón": "Your board", "No te queda nada pendiente.": "You're all caught up.", "Te queda 1 cosa pendiente.": "You have 1 thing left to do.",
   "No hay raids abiertas": "There are no open raids", "Cuando un officer abra una, la vas a ver acá.": "When an officer opens one, you'll see it here.", "Todavía no se anotó nadie.": "No one has signed up yet.",
-  "Tus SR de": "Your SRs for", "Reservá los ítems que querés antes de la raid.": "Reserve the items you want before the raid.", "Ya los hice": "Already done", "Primero anotate a esa raid.": "Sign up for that raid first.", "Listo, tus SR quedan como hechos.": "Done, your SRs are marked as made.",
+  "Tus SR de": "Your SRs for", "Ya los hice": "Already done", "Primero anotate a esa raid.": "Sign up for that raid first.", "Listo, tus SR quedan como hechos.": "Done, your SRs are marked as made.",
   "1 pedido por resolver": "1 request to resolve", "Resolver": "Resolve", "Grupos de": "Groups for", "Está todo publicado y falta enviarlo.": "Everything is published but not sent yet.", "Queda 1 persona sin ubicar.": "1 person still has no group.",
   "Asistencia de": "Attendance for", "Tomar asistencia": "Take attendance", "Cargá quiénes fueron y qué ganaron, y cerrá la raid.": "Record who went and what they won, then close the raid.", "1 persona quiere entrar": "1 person wants to join", "Ver los pedidos": "See the requests",
   "Solicitudes al Banco": "Bank Requests", "No tenés nada esperando.": "You have nothing waiting.", "Pedir algo al banco": "Request something from the bank", "Ver todos mis pedidos": "See all my requests", "Entregado": "Delivered", "Volver al inicio": "Back to home",
@@ -67,6 +67,11 @@ export const frases: Record<string, string> = {
   "Te faltan tus SR": "You haven't made your SRs", "Ya hiciste tus SR": "You've made your SRs", "La lista está abierta": "The list is open", "Todavía no hay lista": "No list yet", "Todavía no hay lista.": "No list yet.",
   "Reservá los ítems que querés: si caen, los tiran solo quienes los reservaron.": "Reserve the items you want: if they drop, only whoever reserved them rolls.", "Para verlos o cambiarlos, abrí la lista.": "Open the list to see or change them.", "Abrir la lista": "Open the list",
   "Cuando un officer ponga el link, la vas a ver acá.": "When an officer adds the link, you'll see it here.", "Poné el link y la guild reserva desde acá.": "Add the link and the guild can reserve from here.",
+  "Elegí los ítems que querés y poné el nombre de tu personaje: al volver se marca solo.": "Pick the items you want and enter your character's name: it's marked automatically when you come back.",
+  "Estás en la lista. Para ver o cambiar tus ítems, abrila.": "You're on the list. Open it to see or change your items.", "Vimos tus SR en la lista.": "We found your SRs on the list.",
+  "Avisaste que ya los hiciste": "You said you've made them", "Esa lista no existe": "That list doesn't exist", "softres.it no la encuentra. Revisá el link.": "softres.it can't find it. Check the link.",
+  "softres.it no la encuentra. Avisale a un officer.": "softres.it can't find it. Let an officer know.", "softres.it no encuentra esta lista.": "softres.it can't find this list.",
+  "Están en la lista sin anotarse a la raid:": "On the list without signing up for the raid:", "Ya reservó": "Reserved", "Sin SR": "No SR",
   "Hacer mis SR": "Make my SRs", "Copiar link": "Copy link", "Cambiar el link": "Change the link", "Poner el link": "Add the link", "Link copiado.": "Link copied.",
   "Link de SoftReserve": "SoftReserve link", "Link de la raid en softres.it": "Raid link on softres.it", "Creá la lista en": "Create the list on", ", con la edición Forever, y pegá acá su link. Si lo dejás vacío, se quita.": ", with the Forever edition, and paste its link here. Leave it empty to remove it.",
   "Link guardado: la guild ya puede reservar.": "Link saved: the guild can reserve now.", "Link quitado.": "Link removed.", "El navegador no dejó copiar el link. Abrí la lista y copialo de ahí.": "The browser didn't allow copying the link. Open the list and copy it from there.",
@@ -171,6 +176,8 @@ export const frases: Record<string, string> = {
 
 const reglas: Regla[] = [
   [/^La contraseña es demasiado larga: usá hasta (\d+) caracteres\.$/, "The password is too long: use up to $1 characters."],
+  [/^En la lista no está (.+)\. Fijate con qué nombre reservaste\.$/, "$1 isn't on the list. Check which name you reserved with."],
+  [/^Ya reservaron (\d+) de (\d+)\.$/, "$1 of $2 have reserved."],
   [/^Entre todos los cores no pueden ser más de (\d+) lugares\.$/, "All the cores together can't have more than $1 spots."],
   [new RegExp("^" + cDia + " (\\d+/\\d+)(?:/(\\d{4}))?(?: a las (\\d+:\\d+))?(.*)$", "i"), (todo: string, dia: string, fecha: string, anio: string, hora: string, resto: string) => {
     return traducirDia(dia) + " " + fecha + (anio ? "/" + anio : "") + (hora ? " at " + hora : "") + resto.replace(/^([,.] ?)(.+)$/, (igual: string, signo: string, texto: string) => {

@@ -42,6 +42,10 @@ No hay `service_role` ni claves secretas en ningún lado.
 
 ForjadosSync no tiene claves ni se conecta a nada: escribe un texto que alguien con el permiso Banco pega en la web. La base lo trata como a cualquier dato de afuera. Revisa la forma, el tamaño y las fechas, y toma solo qué hay en cada casilla: permisos, personas y pedidos no salen nunca de una captura. Lo que se importa es lo que se mostró al revisarla, y cada cambio queda en el registro con el nombre de quien lo hizo.
 
+## softres.it
+
+La base pide solo la lista cuyo link cargó un officer, siempre a softres.it, y no manda nada de la guild. De la respuesta guarda el nombre del personaje y sus ítems; las cuentas de Discord que vienen con ella se descartan. Lo que contesta se trata como cualquier dato de afuera: si no tiene la forma esperada, no se guarda. No cambia nada más que lo que se muestra: ni permisos, ni personas, ni loot.
+
 ## La web
 
 La política de contenido deja correr solo los scripts de la app y el de las fichas de Wowhead, que lo carga ella. No se puede mostrar adentro de otro sitio. Los errores técnicos van al registro, no a la pantalla.

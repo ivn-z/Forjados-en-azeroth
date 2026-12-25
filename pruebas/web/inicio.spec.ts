@@ -1,4 +1,4 @@
-import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, INICIO, leerGm, llenarBanco, sql, test, valor, ventana, type Persona } from "./util";
+import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, INICIO, leerGm, leerLista, llenarBanco, sql, test, valor, ventana, volver, type Persona } from "./util";
 import type { Locator, Page } from "@playwright/test";
 
 /* La raid de cada prueba empieza enseguida, así es la del cartel aunque haya otras abiertas. Al terminar se cancela. */
@@ -69,6 +69,23 @@ test("los SR y los avisos se recuerdan hasta que cada uno dice que ya está", as
   await expect(reservas.getByRole("link", { name: "Hacer mis SR" })).toHaveAttribute("href", "https://softres.it/raid/Prueba2");
   await reservas.getByRole("button", { name: "Ya los hice" }).click();
   await avisa(page, "Listo, tus SR quedan como hechos.");
+  await expect(reservas).toHaveCount(0);
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas - 1));
+});
+
+test("cuando sus SR aparecen en la lista de softres.it, no hay nada que recordarle", async ({ page }) => {
+  const raider = await crearPersona();
+  const raid = await abrirLaProxima("Hyjal Summit");
+  await anotar(raid, raider);
+  await sql("update gld_eventos_cores set softres_url = 'https://softres.it/raid/Prueba4' where gldeve_id = $1", [raid]);
+  await leerLista(raid, []);
+  const cuantas = await abiertas();
+  await entrar(page, raider);
+  const reservas = hoja(page, "Tus SR de Hyjal Summit");
+  await expect(reservas).toBeVisible();
+  await leerLista(raid, [[raider.nombre, [19019]]]);
+  await volver(page);
+  await avisa(page, "Vimos tus SR en la lista.");
   await expect(reservas).toHaveCount(0);
   await expect(page.locator(".letrero")).toContainText(resumen(cuantas - 1));
 });

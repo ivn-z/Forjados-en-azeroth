@@ -195,7 +195,7 @@ export function HacerReservas({ link, hechas = false, clase }: { link: string; h
   return <a className={`boton ${clase}`} href={link} target="_blank" rel="noopener" onClick={abrir}>{t(hechas ? "Abrir la lista" : "Hacer mis SR")}</a>;
 }
 
-export function PonerLink({ reserva, inicio }: { reserva: Reserva; inicio: string }) {
+export function PonerLink({ evento, reserva, inicio }: { evento: number; reserva: Reserva; inicio: string }) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
   const [hacer, yendo] = useAccion();
@@ -205,9 +205,9 @@ export function PonerLink({ reserva, inicio }: { reserva: Reserva; inicio: strin
       <button type="button" className="boton chico" onClick={() => setAbierta(true)}>{t(reserva.softres ? "Cambiar el link" : "Poner el link")}</button>
       {abierta && (
         <Ventana titulo="Link de SoftReserve" alCerrar={cerrar} pie={<Pie boton="Guardar" yendo={yendo} alCerrar={cerrar} />}
-          alMandar={(evento) => {
-            const link = String(new FormData(evento.currentTarget).get("link"));
-            hacer(() => guardarReservas(reserva.id, link), cerrar);
+          alMandar={({ currentTarget }) => {
+            const link = String(new FormData(currentTarget).get("link"));
+            hacer(() => guardarReservas(evento, reserva.id, link), cerrar);
           }}>
           <div>
             <h3 className="pregunta">{reserva.nombre}</h3>

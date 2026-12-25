@@ -19,6 +19,8 @@ begin
     return;
   end if;
   perform set_config('search_path', 'app, public, extensions', true);
+  -- Las listas de ejemplo no existen: a softres.it no se le pregunta por ellas.
+  update public.seg_parametros set valor = 0 where codigo = 'SOFTRES_SEGUNDOS';
 
   -- La gente y sus personajes. El primero de cada uno es su main.
   for f in

@@ -7,6 +7,8 @@ test("el primer GM se crea con el código de instalación", async ({ page }) => 
   const clave = inventarClave();
   // Las pruebas registran más gente que la que se suma en un día de verdad.
   await sql("update seg_parametros set valor = '100000' where codigo = 'INGRESOS_MAXIMO'");
+  // A softres.it no se le pregunta nada: lo que contesta lo pone cada prueba.
+  await sql("update seg_parametros set valor = 0 where codigo = 'SOFTRES_SEGUNDOS'");
   if (previo) {
     await sql("select app.segcre_guardar($1, $2)", [previo.cuenta, clave]);
     guardarGm({ usuario: previo.usuario, nombre: previo.nombre, miembro: Number(previo.miembro), clave });
