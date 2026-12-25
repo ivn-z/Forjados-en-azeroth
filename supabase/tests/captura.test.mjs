@@ -99,7 +99,8 @@ test("los ítems que no estaban en el catálogo entran con lo que se sabe de ell
   const nuevos = [{ idJuego: deWowhead, nombre: "De Wowhead", ingles: "From Wowhead", calidad: "RARO", tipo: "EQUIPO", icono: "inv_misc_gem_01" }];
   assert.equal(await importar(base, officer, suya, { p_nuevos: nuevos }), 4);
   assert.deepEqual(await base.filas("select nombre, nombre_en, calidad, tipo, icono_url is not null as icono from gld_items where id_juego between 990000001 and 990000003 order by id_juego"), [
-    { nombre: "De Wowhead", nombre_en: "From Wowhead", calidad: "RARO", tipo: "EQUIPO", icono: true },
+    // La calidad es la del juego, aunque Wowhead diga otra.
+    { nombre: "De Wowhead", nombre_en: "From Wowhead", calidad: "POCO_COMUN", tipo: "EQUIPO", icono: true },
     { nombre: "Solo del juego", nombre_en: null, calidad: "EPICO", tipo: "OTROS", icono: false },
     { nombre: `Ítem ${sinNombre}`, nombre_en: null, calidad: "COMUN", tipo: "OTROS", icono: false },
   ]);
@@ -186,6 +187,22 @@ test("las pestañas las ve la guild, las capturas nadie, y no las escribe nadie 
   await base.falla(() => base.como(null, () => base.filas("select cantidad from public.gld_banco_casillas")), "42501");
   await base.filas("update gld_miembros set situacion = 'INACTIVO', fecha_baja = current_date where id = $1", [raider.miembro]);
   assert.equal((await base.como(raider, () => base.filas("select cantidad from public.gld_banco_casillas"))).length, 0);
+}));
+
+test("el color de cada ítem queda como lo muestra el juego", enLaBase(async (base) => {
+  const officer = await base.crear({ rango: "OFFICER", permisos: ["BANCO"] });
+  // En el catálogo todos son raros. El último no está en ninguna casilla.
+  const [epico, igual, sinCargar, raro, ajeno] = [await item(base), await item(base), await item(base), await item(base), await item(base)];
+  const calidad = ({ id }) => base.valor("select calidad from gld_items where id = $1", [id]);
+  const leida = captura([["Pociones", [[epico.numero, 1], [igual.numero, 1], [sinCargar.numero, 1], [raro.numero, 1]]]], {
+    items: { [epico.numero]: ["Uno", 4, 1], [igual.numero]: ["Otro", 3, 1], [sinCargar.numero]: ["", 1, 1], [raro.numero]: ["Con otra calidad", 9, 1], [ajeno.numero]: ["De más", 0, 1] },
+  });
+  const revision = await revisar(base, officer, leida);
+  const vista = (cual) => revision.cambios.find(({ id }) => id === cual.id).calidad;
+  assert.deepEqual([vista(epico), vista(igual), vista(sinCargar), vista(raro)], ["EPICO", "RARO", "RARO", "RARO"]);
+  assert.equal(await calidad(epico), "RARO"); // revisar no guarda nada
+  await importar(base, officer, leida);
+  assert.deepEqual(await Promise.all([epico, igual, sinCargar, raro, ajeno].map(calidad)), ["EPICO", "RARO", "RARO", "RARO", "RARO"]);
 }));
 
 test("un banco lleno se revisa y se importa rápido", enLaBase(async (base) => {

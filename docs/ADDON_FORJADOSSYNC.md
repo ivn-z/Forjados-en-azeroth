@@ -72,7 +72,7 @@ Un texto que empieza con `ForjadosSync:` y sigue en JSON:
 | `total` | Cuántas pestañas tiene el banco. Están todas en la lista |
 | `pestanias` | Una sin `hora` es una que nadie leyó: no es una vacía |
 | `casillas` | Lugar, número del ítem y cantidad |
-| `items` | Nombre en el idioma del juego, calidad e ícono. Se usa solo para los que no están en el catálogo ni en Wowhead |
+| `items` | Nombre en el idioma del juego, calidad e ícono. La calidad corrige la del catálogo; lo demás se usa solo para los que no están ahí ni en Wowhead. Uno sin nombre es uno que el juego todavía no había cargado, y su calidad no se toma |
 
 El reino puede venir vacío: Forever a veces no lo informa.
 
@@ -84,6 +84,7 @@ Al revisar no se guarda nada. Al importar, la base (`*_banco_del_juego.sql`):
 - cambia **solo las pestañas leídas**, y solo si la lectura es más nueva que la guardada. Repetir una captura no hace nada;
 - con **todas las pestañas leídas** alguna vez, deja el banco igual al del juego;
 - si **falta alguna**, lo que no está en las leídas queda como estaba, y lo que baja se importa solo si se tilda: lo que falta puede estar en la que nadie leyó;
+- deja los ítems leídos con el color que tienen en el juego;
 - anota cada diferencia en Movimientos como un recuento de quien la importó;
 - guarda la captura entera en `gld_banco_capturas`, completa o no. Lo de ahora está en `gld_banco_pestanias` y `gld_banco_casillas`.
 

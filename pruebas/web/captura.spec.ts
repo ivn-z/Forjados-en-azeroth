@@ -67,7 +67,7 @@ test("el banco del juego se trae con lo que copia el addon", async ({ page }) =>
 
   // El archivo que deja el juego sirve igual. Ya están todas: el banco queda como en el juego, salvo lo que se deje.
   const desconocido = 700000000 + loto.id;
-  const segunda = captura([["Pociones", [[pocion.numero, 12]]], ["Officers", [[loto.numero, 3], [desconocido, 7]]]], { items: { [desconocido]: ["Algo que solo está en el juego", 4, 1] } });
+  const segunda = captura([["Pociones", [[pocion.numero, 12]]], ["Officers", [[loto.numero, 3], [desconocido, 7]]]], { items: { [desconocido]: ["Algo que solo está en el juego", 4, 1], [loto.numero]: [loto.nombre, 4, 1] } });
   await suyo.getByRole("button", { name: "Pegar la captura" }).click();
   await ventana(page).locator("input[type=file]").setInputFiles({ name: "ForjadosSync.lua", mimeType: "text/plain", buffer: Buffer.from(`\nForjadosSyncDB = {\n\t["texto"] = ${JSON.stringify(segunda)},\n}\n`) });
   await expect(ventana(page).getByRole("button", { name: "Importar 3 cambios" })).toBeVisible();
@@ -78,6 +78,8 @@ test("el banco del juego se trae con lo que copia el addon", async ({ page }) =>
   await ventana(page).getByRole("button", { name: "Importar 2 cambios" }).click();
   await avisa(page, "Listo: cambiaron 2 ítems.");
   expect([await hay(pocion.id), await hay(loto.id), await hay(vieja.id)]).toEqual([12, 3, 5]);
+  // De ese no cambió la cantidad, pero en el juego es épico y en el catálogo figuraba raro.
+  await expect(page.locator(".renglon", { hasText: loto.nombre }).locator(".item")).toHaveAttribute("data-calidad", "EPICO");
 
   // Repetirla no hace nada, y pegarla en la ventana de las listas lleva al mismo lugar.
   await page.getByRole("button", { name: "Pegar una lista" }).click();
