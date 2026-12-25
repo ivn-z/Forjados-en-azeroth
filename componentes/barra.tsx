@@ -7,8 +7,9 @@ import { useTextos } from "@/lib/idioma/cliente";
 import { Enlace } from "./enlace";
 import { useIdioma } from "./idioma";
 
-/* Cada sección con sus páginas. Las que están entre paréntesis en el menú del teléfono van por otro lado. */
+/* Las secciones. En el teléfono no entran todas: a las guías se llega desde el inicio y al historial, desde Mi cuenta. */
 const SECCIONES: { texto: string; ruta: string; clase: string; suyas?: string[] }[] = [
+  { texto: "Inicio", ruta: "/", clase: "es-inicio" },
   { texto: "Raid", ruta: "/raid", clase: "es-raid" },
   { texto: "SoftReserve", ruta: "/softreserve", clase: "es-softreserve" },
   { texto: "Banco", ruta: "/banco", clase: "es-banco" },
@@ -26,7 +27,7 @@ export function Barra({ nombre, clase }: { nombre: string; clase: string | null 
   const esta = (una: string) => ruta === una || ruta.startsWith(`${una}/`);
   return (
     <header className="barra">
-      <Enlace className="barra-logo" href="/raid">Forjados en Azeroth</Enlace>
+      <Enlace className="barra-logo" href="/">Forjados en Azeroth</Enlace>
       <nav className="menu" aria-label={t("Secciones")}>
         <ul>
           {SECCIONES.map(({ texto, ruta: suya, clase: propia, suyas = [] }) => {

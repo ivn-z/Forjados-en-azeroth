@@ -1,4 +1,4 @@
-import { avisa, crearPersona, entrar, expect, inventarClave, inventarNombre, leerGm, tarjeta, test, valor, ventana, sql } from "./util";
+import { avisa, crearPersona, entrar, expect, INICIO, inventarClave, inventarNombre, leerGm, tarjeta, test, valor, ventana, sql } from "./util";
 
 test("sin entrar no se ve nada, y después de entrar vuelve a donde iba", async ({ page }) => {
   const persona = await crearPersona();
@@ -9,7 +9,7 @@ test("sin entrar no se ve nada, y después de entrar vuelve a donde iba", async 
 
   // Ya adentro, el ingreso no se muestra. Un link de afuera no puede mandar a otro sitio.
   await page.goto("/ingresar?volver=https://example.com");
-  await expect(page).toHaveURL(/\/raid$/);
+  await expect(page).toHaveURL(INICIO);
 });
 
 test("un usuario o una contraseña mal dan siempre el mismo mensaje, y después de cinco la cuenta espera", async ({ page }) => {
@@ -67,7 +67,7 @@ test("en la beta, quien se registra entra en el momento y como officer", async (
   await expect(page.locator(".falla")).toHaveText("Las dos contraseñas no son iguales.");
   await page.getByLabel("Repetila").fill(clave);
   await page.getByRole("button", { name: "Crear la cuenta y entrar" }).click();
-  await expect(page).toHaveURL(/\/raid$/);
+  await expect(page).toHaveURL(INICIO);
   await avisa(page, "Ya sos parte de la guild. Probá todo lo que quieras.");
   await page.goto("/miembros/cuentas");
   await expect(tarjeta(page, nombre)).toContainText("Officer por la beta");

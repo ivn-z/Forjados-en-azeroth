@@ -6,46 +6,71 @@ import { abrirRaid, enviarGrupos, guardarReservas, leerMensaje, responder, sumar
 import { cuando } from "@/lib/fechas";
 import { useTextos } from "@/lib/idioma/cliente";
 import { opcionesDeRespuesta, roles } from "@/lib/textos";
-import type { PaginaRaid, Personaje, RaidAbierta, Reserva } from "@/lib/tipos";
+import type { PaginaRaid, Personaje, RaidAbierta, Reserva, Respuesta } from "@/lib/tipos";
 import { Pie, useAccion } from "../accion";
 import { SIN_CONEXION, useAvisos } from "../avisos";
 import { ConFallas, Entrada, Lista, Opciones, OpcionesDeClase, OpcionesDeRol, Parrafo, Tilde, useFormulario } from "../campos";
 import { Ventana } from "../ventana";
 
-/** Se elige la respuesta y con qué personaje, y se guarda recién al confirmar. */
-export function Responder({ raid, personajes }: { raid: RaidAbierta; personajes: Personaje[] }) {
+interface DatosDeRespuesta {
+  raid: RaidAbierta;
+  personajes: Personaje[];
+}
+
+export function Responder({ raid, personajes }: DatosDeRespuesta) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
-  const [hacer, yendo] = useAccion();
-  const formulario = useFormulario(["respuesta", "personaje"]);
-  const cerrar = () => setAbierta(false);
-  const principal = personajes.find((uno) => uno.principal)?.id;
   return (
     <>
       <button type="button" className={`boton ${raid.respuesta ? "" : "caliente"}`} onClick={() => setAbierta(true)}>{t(raid.respuesta ? "Cambiar mi respuesta" : "Responder")}</button>
-      {abierta && (
-        <Ventana titulo="Tu respuesta" ancho={680} alCerrar={cerrar} pie={<Pie boton="Confirmar" yendo={yendo} alCerrar={cerrar} />}
-          alMandar={(evento) => {
-            const datos = formulario.leer(evento);
-            if (datos) {
-              hacer(() => responder(raid.id, datos), cerrar);
-            }
-          }}>
-          <div>
-            <h3 className="pregunta">{t("¿Vas a")} {raid.raid}?</h3>
-            <p className="suave">{t(cuando(raid.inicio))}{t(". Se guarda recién cuando confirmás.")}</p>
-          </div>
-          <ConFallas formulario={formulario}>
-            <div className="campos">
-              <Opciones nombre="respuesta" etiqueta="Tu respuesta" sinEtiqueta elegida={raid.respuesta} opciones={opcionesDeRespuesta.map(([valor, texto]) => ({ valor, texto, icono: valor }))} />
-              <Opciones nombre="personaje" etiqueta="¿Con qué personaje?" elegida={raid.personaje_id ?? principal}
-                opciones={personajes.map((uno) => ({ valor: uno.id, texto: uno.nombre, detalle: `${uno.clase}, ${roles[uno.rol]}`, clase: uno.clase, propio: true }))} />
-              <Entrada nombre="comentario" etiqueta="Comentario para los officers" maxLength={200} placeholder="Opcional" defaultValue={raid.comentario ?? ""} />
-            </div>
-          </ConFallas>
-        </Ventana>
-      )}
+      {abierta && <TuRespuesta raid={raid} personajes={personajes} elegida={raid.respuesta} alCerrar={() => setAbierta(false)} />}
     </>
+  );
+}
+
+/** Las cuatro respuestas a mano. Tocar una no guarda nada: abre la ventana con esa ya elegida. */
+export function RespuestasAMano({ raid, personajes }: DatosDeRespuesta) {
+  const { t } = useTextos();
+  const [elegida, setElegida] = useState<Respuesta | null>(null);
+  return (
+    <>
+      <div className="a-mano" role="group" aria-label={t("Tu respuesta")}>
+        {opcionesDeRespuesta.map(([valor, texto]) => (
+          <button key={valor} type="button" className={raid.respuesta === valor ? "es-dada" : ""} data-icono={valor} onClick={() => setElegida(valor)}>{t(texto)}</button>
+        ))}
+      </div>
+      {elegida && <TuRespuesta raid={raid} personajes={personajes} elegida={elegida} alCerrar={() => setElegida(null)} />}
+    </>
+  );
+}
+
+/** Se elige la respuesta y con qué personaje, y se guarda recién al confirmar. */
+function TuRespuesta({ raid, personajes, elegida, alCerrar }: DatosDeRespuesta & { elegida: Respuesta | null; alCerrar: () => void }) {
+  const { t } = useTextos();
+  const [hacer, yendo] = useAccion();
+  const formulario = useFormulario(["respuesta", "personaje"]);
+  const principal = personajes.find((uno) => uno.principal)?.id;
+  return (
+    <Ventana titulo="Tu respuesta" ancho={680} alCerrar={alCerrar} pie={<Pie boton="Confirmar" yendo={yendo} alCerrar={alCerrar} />}
+      alMandar={(evento) => {
+        const datos = formulario.leer(evento);
+        if (datos) {
+          hacer(() => responder(raid.id, datos), alCerrar);
+        }
+      }}>
+      <div>
+        <h3 className="pregunta">{t("¿Vas a")} {raid.raid}?</h3>
+        <p className="suave">{t(cuando(raid.inicio))}{t(". Se guarda recién cuando confirmás.")}</p>
+      </div>
+      <ConFallas formulario={formulario}>
+        <div className="campos">
+          <Opciones nombre="respuesta" etiqueta="Tu respuesta" sinEtiqueta elegida={elegida} opciones={opcionesDeRespuesta.map(([valor, texto]) => ({ valor, texto, icono: valor }))} />
+          <Opciones nombre="personaje" etiqueta="¿Con qué personaje?" elegida={raid.personaje_id ?? principal}
+            opciones={personajes.map((uno) => ({ valor: uno.id, texto: uno.nombre, detalle: `${uno.clase}, ${roles[uno.rol]}`, clase: uno.clase, propio: true }))} />
+          <Entrada nombre="comentario" etiqueta="Comentario para los officers" maxLength={200} placeholder="Opcional" defaultValue={raid.comentario ?? ""} />
+        </div>
+      </ConFallas>
+    </Ventana>
   );
 }
 

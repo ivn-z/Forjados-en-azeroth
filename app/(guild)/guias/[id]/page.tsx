@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Enlace } from "@/componentes/enlace";
 import { Panel, Titulo } from "@/componentes/muestras";
+import { RecordarGuia } from "@/componentes/recordar-guia";
 import { leer } from "@/lib/base";
 import { titulo, traductor } from "@/lib/idioma/servidor";
 import type { Guia } from "@/lib/tipos";
@@ -19,6 +20,7 @@ export default async function Pagina({ params }: PageProps<"/guias/[id]">) {
   const [anterior, siguiente] = [suyas[lugar - 1], suyas[lugar + 1]];
   return (
     <>
+      <RecordarGuia id={guia.id} />
       <Titulo escena="guarida" titulo={t(guia.nombre)} bajada={t(guia.seccion)}>
         {anterior && <Enlace className="boton" href={`/guias/${anterior.id}`}>{t("Anterior")}</Enlace>}
         {siguiente && <Enlace className="boton" href={`/guias/${siguiente.id}`}>{t("Siguiente")}</Enlace>}

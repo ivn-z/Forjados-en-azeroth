@@ -2,6 +2,7 @@ import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, leerGm, panel, 
 
 test("un officer abre una raid y cada uno responde con quien quiere", async ({ page, otra }) => {
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS"] }));
+  await page.goto("/raid");
   await page.getByRole("button", { name: "Nueva raid" }).click();
   await ventana(page).getByRole("button", { name: "Abrir la anotación" }).click();
   await expect(ventana(page).locator(".falla")).toHaveText("Falta completar: Raid.");

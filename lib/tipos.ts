@@ -295,3 +295,42 @@ export interface Codigo {
   codigo: string;
   vence_el: string;
 }
+
+/** Una raid abierta, con si la persona avisó que ya hizo sus reservas. */
+export interface RaidPropia extends RaidAbierta {
+  reservo: boolean;
+}
+
+type EnRaid = Pick<RaidAbierta, "id" | "raid" | "icono" | "inicio">;
+
+/** Algo que hizo quien mira, con lo que hace falta para volver ahí. */
+export type Reciente = { cuando: string } & (
+  | EnRaid & { tipo: "RESPUESTA"; respuesta: Respuesta }
+  | EnRaid & { tipo: "FUISTE"; loot: number }
+  | EnRaid & { tipo: "RESERVAS" | "ABRISTE" | "GRUPOS" | "ASISTENCIA" }
+  | Item & { tipo: "PEDIDO"; id: number; cantidad: number; entregado: number | null; estado: Pedido["estado"] }
+  | Item & { tipo: "RESOLVISTE"; id: number; miembro: string; entregado: number | null; estado: Pedido["estado"] }
+  | { tipo: "PERSONAJE"; id: number; nombre: string; clase: string }
+  | { tipo: "BANCO"; cuantos: number }
+  | { tipo: "GENTE"; nombre: string; accion: "ALTA" | "BAJA" | "REINGRESO" }
+);
+
+export interface PaginaInicio {
+  /** De quien es social no se espera que vaya a las raids. */
+  social: boolean;
+  raids: RaidPropia[];
+  avisos: PaginaRaid["avisos"];
+  personajes: Personaje[];
+  /** Los que hizo al banco y todavía esperan respuesta. */
+  pedidos: number;
+  asistencia: number | null;
+  recientes: Reciente[];
+  guias: Pick<Guia, "id" | "nombre" | "seccion" | "icono">[];
+  /** Lo que la guild espera de quien mira. Cada parte viene solo si tiene el permiso. */
+  guild: {
+    pedidos?: { cuantos: number; primeros: (Item & { id: number; miembro: string; cantidad: number })[] };
+    grupos?: { id: number; raid: string; inicio: string; sin_ubicar: number; por_enviar: boolean }[];
+    asistencia?: { id: number; raid: string; inicio: string }[];
+    ingresos?: string[];
+  };
+}

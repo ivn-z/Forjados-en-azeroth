@@ -38,7 +38,7 @@ Todas siguen estando. Esta es la correspondencia entre las páginas.
 | Mi cuenta, Personaje, Cambiar la contraseña | `/cuenta` |
 | Ingreso, Pedir ingreso, Invitación, Primer GM | `/ingresar`, `/pedir-ingreso`, `/invitacion`, `/primer-gm` |
 
-Las que eran ventanas en APEX siguen siendo ventanas.
+Las que eran ventanas en APEX siguen siendo ventanas. El inicio, `/`, es nuevo.
 
 ## Dependencias de Oracle
 

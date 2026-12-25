@@ -9,6 +9,25 @@ export const IDIOMA_ITEMS = "items";
 /** Un mensaje para mostrar en la página que viene. */
 export const AVISO = "aviso";
 
+/** Las últimas guías que se vieron en este dispositivo: "12.1766678400-8.1766590000", cada una con su hora. */
+export const GUIAS = "guias";
+
+export interface GuiaVista {
+  id: number;
+  cuando: number;
+}
+
+export function leerGuias(galleta: string | undefined): GuiaVista[] {
+  return (galleta ?? "").split("-").map((una) => /^(\d{1,9})\.(\d{1,10})$/.exec(una)).filter((una) => una !== null)
+    .map(([, id, segundos]) => ({ id: Number(id), cuando: Number(segundos) * 1000 }));
+}
+
+/** La galleta con una guía más, adelante de todo. Quedan las tres últimas. */
+export function sumarGuia(galleta: string | undefined, id: number, ahora: number): string {
+  return [{ id, cuando: ahora }, ...leerGuias(galleta).filter((una) => una.id !== id)].slice(0, 3)
+    .map((una) => `${una.id}.${Math.floor(una.cuando / 1000)}`).join("-");
+}
+
 const UN_MES = 60 * 60 * 24 * 30;
 
 /**

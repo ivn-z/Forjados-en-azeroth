@@ -1,4 +1,4 @@
-import { expect, guardarGm, inventarClave, inventarNombre, test, valor, sql } from "./util";
+import { expect, guardarGm, INICIO, inventarClave, inventarNombre, test, valor, sql } from "./util";
 
 /* Crea al primer GM desde su página o, si la base ya tenía uno, le pone una contraseña de prueba. */
 test("el primer GM se crea con el código de instalación", async ({ page }) => {
@@ -31,11 +31,11 @@ test("el primer GM se crea con el código de instalación", async ({ page }) => 
 
   await page.getByLabel("Código de instalación").fill((await valor<string>("select app.instalacion_codigo()")).toLowerCase());
   await page.getByRole("button", { name: "Crear la cuenta y entrar" }).click();
-  await expect(page).toHaveURL(/\/raid/);
+  await expect(page).toHaveURL(INICIO);
   guardarGm({ usuario: nombre.toUpperCase(), nombre, clave, miembro: Number(await valor("select id from gld_miembros where rango = 'GM'")) });
 
   // Con un GM, esa página ya no existe para nadie.
   await page.goto("/primer-gm");
-  await expect(page).toHaveURL(/\/raid/);
+  await expect(page).toHaveURL(INICIO);
 });
 

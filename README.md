@@ -2,6 +2,7 @@
 
 La web de la guild Forjados en Azeroth, de World of Warcraft: Forever.
 
+- **Inicio**: el tablón de cada uno, con lo que le falta hacer y lo último que hizo. A los officers se les suma lo que la guild espera de ellos.
 - **Raids**: cada uno se anota con el personaje que quiera, los officers arman los grupos arrastrando y la guild ve lo que se publica. También van los links de SoftReserve, la asistencia y el loot.
 - **Banco de la guild**: lo que hay, los pedidos de cada uno y el registro de todo lo que entra y sale. Se actualiza en una planilla, pegando una lista o trayéndolo del juego con el addon ForjadosSync.
 - **Miembros**: altas, bajas, personajes, invitaciones con código, rangos y qué puede hacer cada officer.

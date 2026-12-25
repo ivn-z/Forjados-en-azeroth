@@ -11,7 +11,7 @@ PostgreSQL 17 en Supabase. Son 27 tablas en `public`: las 24 de Oracle, con los 
 | `gld_clases`, `gld_raids`, `gld_guias` | Catálogos |
 | `gld_items` | Los ítems del juego, en español y en inglés |
 | `gld_eventos`, `gld_eventos_cores` | Cada raid con fecha, y lo propio de cada core: SoftReserve, jefes caídos y log |
-| `gld_respuestas` | Quién se anotó y con quién |
+| `gld_respuestas` | Quién se anotó, con quién y si avisó que ya hizo sus SR |
 | `gld_grupos` | El armado. El borrador y lo publicado son filas distintas |
 | `gld_avisos` | A quién se le avisó su lugar, y si lo leyó |
 | `gld_asistencias`, `gld_loots` | Quién fue y qué ganó |

@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { explicar, type Resultado } from "@/lib/base";
-import { AVISO, RECORDAR } from "@/lib/galletas";
+import { AVISO, GUIAS, RECORDAR } from "@/lib/galletas";
 import { supabase } from "@/lib/supabase";
 import type { CodigoAbierto } from "@/lib/tipos";
 
@@ -41,7 +41,7 @@ async function abrirSesion(usuario: string, clave: string, recordar: boolean): P
 
 /** Solo páginas de acá: el link lo pudo armar cualquiera. */
 function destino(volver?: string): string {
-  return volver && /^\/[a-z][a-z/-]*(\?[\w=&-]*)?$/.test(volver) ? volver : "/raid";
+  return volver && /^\/[a-z][a-z/-]*(\?[\w=&-]*)?$/.test(volver) ? volver : "/";
 }
 
 async function dejarAviso(texto: string) {
@@ -76,7 +76,7 @@ export async function registrar(datos: Datos): Promise<Resultado> {
     return { bien: false, error: falla };
   }
   await dejarAviso("Ya sos parte de la guild. Probá todo lo que quieras.");
-  redirect("/raid");
+  redirect("/");
 }
 
 /** De quién es un código, y qué personajes tiene, para que elija su main. */
@@ -96,7 +96,7 @@ export async function usarCodigo(datos: Datos): Promise<Resultado> {
   if (falla) {
     return { bien: false, error: falla };
   }
-  redirect("/raid");
+  redirect("/");
 }
 
 export async function crearGm(datos: Datos): Promise<Resultado> {
@@ -111,12 +111,14 @@ export async function crearGm(datos: Datos): Promise<Resultado> {
   if (falla) {
     return { bien: false, error: falla };
   }
-  redirect("/raid");
+  redirect("/");
 }
 
 /** Cierra la sesión de este dispositivo y lo olvida. */
 export async function salir(): Promise<void> {
   await (await supabase()).auth.signOut({ scope: "local" });
-  (await cookies()).delete(RECORDAR);
+  const galletas = await cookies();
+  galletas.delete(RECORDAR);
+  galletas.delete(GUIAS);
   redirect("/ingresar");
 }

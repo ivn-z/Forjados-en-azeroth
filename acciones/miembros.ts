@@ -84,7 +84,7 @@ export async function probarDiscord() {
 export async function verComo(cuenta: number | null): Promise<Resultado> {
   const resultado = await hacer("ver_como", { p_cuenta: cuenta });
   if (resultado.bien) {
-    redirect("/raid");
+    redirect("/");
   }
   return resultado;
 }

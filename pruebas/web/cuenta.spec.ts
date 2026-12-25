@@ -57,7 +57,7 @@ test("en inglés no queda nada en español, y los ítems tienen su propio idioma
   const escrito = new Set((await sql<{ texto: string }>("select motivo_baja as texto from gld_miembros union select mensaje_ingreso from gld_miembros union select comentario from gld_respuestas union select motivo from gld_banco_pedidos")).map(({ texto }) => texto));
   // Si quedara algo sin traducir, tendría alguna de estas palabras.
   const enEspanol = /(^|[^\p{L}])(el|la|los|las|un|una|de|del|que|y|en|con|para|por|no hay|todavía|tu|su|se|quién|cuando|más)([^\p{L}]|$)/iu;
-  for (const ruta of ["/raid", "/raid/grupos", "/raid/asistencia", "/softreserve", "/banco", "/banco/pedidos", "/banco/movimientos", "/banco/resolver", "/banco/actualizar", "/miembros", "/miembros/altas", "/miembros/cuentas", "/historial", "/guias", "/cuenta"]) {
+  for (const ruta of ["/", "/raid", "/raid/grupos", "/raid/asistencia", "/softreserve", "/banco", "/banco/pedidos", "/banco/movimientos", "/banco/resolver", "/banco/actualizar", "/miembros", "/miembros/altas", "/miembros/cuentas", "/historial", "/guias", "/cuenta"]) {
     await page.goto(ruta);
     const textos = await page.evaluate(() => {
       const propios = ".nombre, .item, .dicho, .persona b, .ficha b, .indice .pieza b, option, .desplegable > button, .barra-logo, .suave b, .mensaje";
@@ -88,7 +88,7 @@ test("nada se sale de la pantalla, de 320 a 1440 de ancho", async ({ page }) => 
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS", "BANCO", "ASISTENCIA", "MIEMBROS", "NOTAS", "CUENTAS"] }));
   for (const ancho of [320, 390, 600, 860, 1024, 1440]) {
     await page.setViewportSize({ width: ancho, height: 800 });
-    for (const ruta of ["/raid", "/raid/grupos", "/raid/asistencia", "/banco", "/banco/actualizar", "/miembros", "/miembros/cuentas", "/cuenta"]) {
+    for (const ruta of ["/", "/raid", "/raid/grupos", "/raid/asistencia", "/banco", "/banco/actualizar", "/miembros", "/miembros/cuentas", "/cuenta"]) {
       await page.goto(ruta);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${ruta} a ${ancho}`).toBeLessThanOrEqual(0);
     }

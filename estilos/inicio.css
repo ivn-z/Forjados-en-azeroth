@@ -1,0 +1,117 @@
+/* Inicio: el tablón de cada uno, con lo que le falta hacer clavado en hojas. Al lado, lo último que hizo. */
+.inicio { display: grid; grid-template-columns: minmax(0, 1fr) 346px; align-items: start; gap: 34px; padding-top: 34px; }
+
+/* El tablón: el techito, las patas, el letrero y las tablas */
+.tablon { --hoja: #EBDAB4; --pluma: #3A1E42; position: relative; isolation: isolate; margin: 0 12px 56px 14px; padding-top: 50px; }
+.tablon::before { content: ""; position: absolute; z-index: 2; inset: 0 -18px auto; height: 68px; background: url("./img/techo.webp") 50% 0 / auto 100% repeat-x, linear-gradient(#5B2C3C 0 0) 0 0 / 100% 74% no-repeat; clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 72%, 100% 100%, 0 100%, 0 72%); }
+.tablon::after { content: ""; position: absolute; z-index: -1; inset: calc(100% - 6px) 7% auto; height: 58px; background: linear-gradient(180deg, rgba(24, 10, 34, .75), transparent 60%), linear-gradient(90deg, #4C2A33, #7A4A41 16px, #6A3F3C 34px, #43252F 48px, transparent 0) 0 0 / 50% 100% no-repeat, linear-gradient(270deg, #43252F, #6A3F3C 16px, #7A4A41 34px, #4C2A33 48px, transparent 0) 100% 0 / 50% 100% no-repeat; -webkit-mask: linear-gradient(90deg, #000 48px, transparent 0 calc(100% - 48px), #000 0); mask: linear-gradient(90deg, #000 48px, transparent 0 calc(100% - 48px), #000 0); }
+.letrero { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin: 0 -8px; padding: 34px 38px 18px; background: linear-gradient(180deg, rgba(24, 10, 34, .7), transparent 34px), linear-gradient(180deg, rgba(255, 206, 160, .1), rgba(40, 12, 36, .2)), #7A4A41 url("./img/madera.webp") -428px -400px / 1200px 600px; box-shadow: inset 0 -3px 0 rgba(24, 10, 34, .55), 0 8px 16px -4px rgba(18, 6, 30, .8); }
+.letrero h1 { color: #FFEBC4; font: 700 clamp(2.25rem, 4.2vw, 3.125rem)/1 var(--titulos); text-shadow: 0 2px 0 rgba(46, 16, 34, .75), 0 0 14px rgba(46, 16, 34, .7); }
+.letrero p { color: #FFF3DD; font-size: 1.1875rem; font-weight: 700; text-shadow: 0 1px 2px #2E1022, 0 0 9px #2E1022; }
+.tablas { position: relative; min-height: 330px; padding: 48px 36px 32px; background: #6F423D url("./img/madera.webp") 50% 0 / 1200px 600px; box-shadow: 0 18px 34px -6px rgba(18, 6, 30, .85); }
+.tablas::before, .tablas::after { content: ""; position: absolute; inset: 12px 12px auto; height: 32px; background: url("./img/herraje.webp") 0 0 / 70px 32px no-repeat, url("./img/herraje.webp") 100% 0 / 70px 32px no-repeat; }
+.tablas::after { inset: auto 12px 8px; }
+.corte { position: relative; margin: 14px 0 26px; color: #FFEBC4; font: 700 1.875rem/1 var(--titulos); text-align: center; text-shadow: 0 2px 0 rgba(46, 16, 34, .75), 0 0 12px #2E1022; }
+
+/* Las hojas. Adelante, la raid que viene y al lado lo que falta; las demás van en dos columnas que se emparejan solas */
+.frente { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 0 22px; }
+.frente.sola { grid-template-columns: minmax(0, 1fr); }
+.sola > ul { justify-self: center; width: min(430px, 100%); }
+.de-a-dos { columns: 2; column-gap: 22px; }
+.de-a-dos:has(> :only-child) { columns: 1; }
+.clavada { break-inside: avoid; padding: 10px 4px 24px; }
+.hoja { position: relative; padding: 30px 24px 24px; color: var(--pluma); box-shadow: 0 14px 18px -5px rgba(26, 8, 28, .65), 0 2px 5px -2px rgba(40, 14, 32, .7); transform: rotate(var(--giro, .6deg)); }
+.hoja::before { content: ""; position: absolute; z-index: -1; inset: -3px; background: var(--hoja) url("./img/papel.webp") 50% / 100% 100%; clip-path: polygon(0% 0.4%, 7.1% 0.2%, 14.3% 0.6%, 21.4% 0.2%, 28.6% 0.1%, 35.7% 0.6%, 42.9% 1.4%, 50% 1.2%, 57.1% 1.1%, 64.3% 0.3%, 71.4% 0.8%, 78.6% 0.4%, 85.7% 0.3%, 92.9% 0.2%, 100% 0.3%, 99.3% 14.3%, 99.3% 28.6%, 99.4% 42.9%, 99.4% 57.1%, 99.8% 71.4%, 99.8% 85.7%, 99.5% 100%, 92.9% 98.9%, 85.7% 98.7%, 78.6% 98.7%, 71.4% 99.9%, 64.3% 99.1%, 57.1% 99%, 50% 99.2%, 42.9% 99.7%, 35.7% 99.3%, 28.6% 99.9%, 21.4% 98.6%, 14.3% 98.7%, 7.1% 99.2%, 0% 99.5%, 0.7% 85.7%, 0.5% 71.4%, 0.7% 57.1%, 0.7% 42.9%, 0.4% 28.6%, 0.3% 14.3%); }
+.hoja::after { content: ""; position: absolute; top: -9px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #F6EFFA 0 9%, #A99CBA 30%, #5E4F78 66%, #33264A); box-shadow: 0 5px 5px rgba(26, 8, 30, .55); }
+.clavada:nth-child(2n) .hoja { --giro: -.55deg; }
+.clavada:nth-child(2n) .hoja::before { clip-path: polygon(0% 0.7%, 7.1% 0.6%, 14.3% 0.2%, 21.4% 1.3%, 28.6% 0%, 35.7% 0.8%, 42.9% 1.3%, 50% 0.1%, 57.1% 0.8%, 64.3% 0.9%, 71.4% 0.1%, 78.6% 0.6%, 85.7% 1.1%, 92.9% 0.7%, 100% 1.1%, 99.9% 14.3%, 99.8% 28.6%, 99.9% 42.9%, 99.6% 57.1%, 99.3% 71.4%, 99.5% 85.7%, 99.4% 100%, 92.9% 99.4%, 85.7% 98.9%, 78.6% 99.8%, 71.4% 99.6%, 64.3% 99%, 57.1% 98.9%, 50% 99.4%, 42.9% 99.9%, 35.7% 99.6%, 28.6% 99.7%, 21.4% 99.6%, 14.3% 98.8%, 7.1% 99.7%, 0% 98.7%, 0.7% 85.7%, 0% 71.4%, 0.3% 57.1%, 0.4% 42.9%, 0% 28.6%, 0.3% 14.3%); }
+.clavada:nth-child(3n) .hoja { --giro: .3deg; }
+.hoja h3 { font: 700 1.75rem/1.06 var(--titulos); text-wrap: balance; }
+.hoja p { margin-top: 7px; font-size: 1.125rem; line-height: 1.32; text-wrap: pretty; overflow-wrap: anywhere; }
+.hoja p + p { margin-top: 3px; }
+.hoja b { font-weight: 800; }
+.hoja .botones { justify-content: flex-start; margin-top: 16px; }
+.hoja .boton { padding: 0 18px; }
+.hoja .boton:not(.caliente) { background: rgba(58, 30, 66, .1); color: var(--pluma); text-shadow: none; box-shadow: inset 0 0 0 1.6px rgba(58, 30, 66, .55); }
+.hoja .boton:not(.caliente):hover { box-shadow: inset 0 0 0 1.6px var(--pluma); }
+.hoja :focus-visible { outline-color: #8A2A2C; }
+.encargos { display: grid; gap: 9px; margin-top: 13px; }
+.encargos li { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 1.0625rem; line-height: 1.2; }
+.encargos img { width: 42px; height: 42px; border: 2px solid var(--pluma); border-radius: 10px; }
+.encargos b { display: block; }
+.encargos .item { color: inherit; font-weight: 500; }
+
+/* La raid que viene, con su cuadro impreso en la hoja */
+.clavada .cartel { --giro: -.5deg; }
+.clavada .cartel::before { clip-path: polygon(0% 0.1%, 7.1% 0.3%, 14.3% 0.3%, 21.4% 0.2%, 28.6% 0.1%, 35.7% 0.4%, 42.9% 0.4%, 50% 0.3%, 57.1% 0.3%, 64.3% 0.1%, 71.4% 0%, 78.6% 0.2%, 85.7% 0.3%, 92.9% 0%, 100% 0.4%, 99.8% 6.2%, 99.8% 12.5%, 100% 18.8%, 99.3% 25%, 99.5% 31.2%, 99.4% 37.5%, 99.6% 43.8%, 100% 50%, 99.8% 56.2%, 99.7% 62.5%, 99.9% 68.8%, 99.3% 75%, 99.7% 81.2%, 99.9% 87.5%, 99.4% 93.8%, 99.9% 100%, 92.9% 99.5%, 85.7% 99.8%, 78.6% 99.7%, 71.4% 99.8%, 64.3% 99.8%, 57.1% 99.9%, 50% 100%, 42.9% 99.6%, 35.7% 99.9%, 28.6% 99.6%, 21.4% 99.9%, 14.3% 99.5%, 7.1% 99.6%, 0% 99.6%, 0.5% 93.8%, 0.4% 87.5%, 0.5% 81.2%, 0.1% 75%, 0.3% 68.8%, 0.6% 62.5%, 0.1% 56.2%, 0.6% 50%, 0.6% 43.8%, 0.3% 37.5%, 0.3% 31.2%, 0.3% 25%, 0.3% 18.8%, 0.7% 12.5%, 0.3% 6.2%); }
+.cartel h3 { font-size: clamp(2.25rem, 4vw, 2.875rem); line-height: .95; }
+.grabado { position: relative; isolation: isolate; height: 190px; margin-bottom: 20px; overflow: hidden; mix-blend-mode: multiply; clip-path: polygon(0% 0.8%, 3.8% 0.4%, 7.7% 1.7%, 11.5% 0.2%, 15.4% 1.4%, 19.2% 1%, 23.1% 0.2%, 26.9% 1.3%, 30.8% 0.1%, 34.6% 1.1%, 38.5% 0.2%, 42.3% 0.2%, 46.2% 1.1%, 50% 2.1%, 53.8% 0.3%, 57.7% 0.6%, 61.5% 1.6%, 65.4% 2.5%, 69.2% 1.5%, 73.1% 1%, 76.9% 2.5%, 80.8% 0.1%, 84.6% 2.2%, 88.5% 0.8%, 92.3% 0.4%, 96.2% 0.3%, 100% 0.8%, 98.9% 8.3%, 99.8% 16.7%, 99.2% 25%, 99.2% 33.3%, 99.5% 41.7%, 99.3% 50%, 99.9% 58.3%, 99.9% 66.7%, 99.7% 75%, 99.1% 83.3%, 99.4% 91.7%, 99.6% 100%, 96.2% 98.5%, 92.3% 98.8%, 88.5% 99.2%, 84.6% 97.9%, 80.8% 98.2%, 76.9% 99.4%, 73.1% 98.5%, 69.2% 98.6%, 65.4% 97.7%, 61.5% 98.1%, 57.7% 99.3%, 53.8% 97.5%, 50% 99.7%, 46.2% 98.9%, 42.3% 98%, 38.5% 99.6%, 34.6% 98.7%, 30.8% 99.9%, 26.9% 98.3%, 23.1% 98%, 19.2% 98.5%, 15.4% 97.7%, 11.5% 99.2%, 7.7% 98.2%, 3.8% 98.5%, 0% 98.5%, 0.6% 91.7%, 1.1% 83.3%, 1.2% 75%, 0.6% 66.7%, 0.9% 58.3%, 0.1% 50%, 0.9% 41.7%, 0.8% 33.3%, 1.3% 25%, 1.1% 16.7%, 0.4% 8.3%); }
+.grabado::before, .grabado::after { content: ""; position: absolute; inset: 0; }
+.grabado::before { background: url("./img/fragua.webp") 50% 40% / cover; filter: grayscale(1) contrast(1.45) brightness(1.3) sepia(.55) hue-rotate(295deg) saturate(.9); }
+.grabado::after { background: #452650; mix-blend-mode: lighten; }
+.grabado[data-escena="tumulo"]::before { background-image: url("./img/tumulo.webp"); background-position: 50% 60%; }
+.grabado[data-escena="cumbre"]::before { background-image: url("./img/cumbre.webp"); background-position: 50% 50%; }
+.grabado[data-escena="guarida"]::before { background-image: url("./img/guarida.webp"); background-position: 50% 50%; }
+.grabado[data-escena="boveda"]::before { background-image: url("./img/boveda.webp"); background-position: 50% 50%; }
+.grabado[data-escena="campamento"]::before { background-image: url("./img/campamento.webp"); background-position: 50% 60%; }
+.a-mano { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 17px; }
+.a-mano button { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 6px 10px 6px 7px; border: 0; border-radius: 13px; background: rgba(58, 30, 66, .1); box-shadow: inset 0 0 0 1.6px rgba(58, 30, 66, .55); color: var(--pluma); font: 800 1.0625rem/1.1 var(--texto); text-align: left; cursor: pointer; touch-action: manipulation; transition: background .2s, box-shadow .2s, transform .25s var(--rebote); }
+.a-mano button::before { content: ""; flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; background: var(--pluma) var(--icono) 50% / 112%; }
+.a-mano button:hover { background: rgba(58, 30, 66, .2); box-shadow: inset 0 0 0 1.6px var(--pluma); }
+.a-mano button:active { transform: scale(.97); }
+.a-mano .es-dada { background: rgba(255, 178, 84, .45); box-shadow: inset 0 0 0 2.4px #9A4A1E; }
+
+/* Al lado: lo último que hizo, para volver ahí, y lo suyo */
+.inicio .panel { background: color-mix(in srgb, var(--amb) 96%, transparent); }
+.recientes { display: grid; gap: 2px; margin: -6px -12px -8px; }
+.reciente { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: 0 13px; min-height: 64px; padding: 8px 12px; border-radius: 15px; color: var(--hueso); text-decoration: none; transition: background .2s; }
+.reciente:hover { background: var(--vidrio-alto); }
+.reciente-icono { width: 46px; height: 46px; overflow: hidden; border: 2px solid var(--calidad, var(--clase, var(--marco))); border-radius: 12px; background: var(--hondo) var(--icono, none) 50% / 112%; transition: transform .25s var(--rebote); }
+.reciente:hover .reciente-icono { transform: scale(1.07) rotate(-1.5deg); }
+.reciente-icono img { width: 112%; max-width: none; height: auto; margin: -6%; }
+.reciente b { display: block; line-height: 1.2; text-wrap: pretty; overflow-wrap: anywhere; }
+.reciente small { display: block; margin-top: 1px; color: var(--suave); font-size: 1rem; line-height: 1.25; }
+.reciente time { align-self: start; padding-top: 3px; color: var(--suave); font-size: .9375rem; line-height: 1.2; }
+.mios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; }
+.mios .pieza { grid-template-columns: 48px minmax(0, 1fr); gap: 0 10px; text-shadow: none; }
+.mios .pieza-icono { width: 48px; height: 48px; border-color: var(--clase, var(--marco)); border-radius: 13px; }
+.mios .pieza b { font-size: 1.0625rem; }
+.mios .pieza small { font-size: .9375rem; }
+
+/* Cuando está sola, la raid usa todo el ancho: el cuadro a un lado y el texto al otro */
+@media (min-width: 621px) {
+  .sola .cartel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: 28px; padding: 30px 30px 26px 26px; }
+  .sola .grabado { height: 100%; min-height: 250px; margin: 0; }
+}
+@media (max-width: 1100px) {
+  .inicio { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .al-lado { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 22px; }
+}
+/* En el teléfono el tablón va de borde a borde */
+@media (max-width: 860px) {
+  .inicio { padding-top: 0; }
+  .tablon { margin: 0 -16px 24px; padding-top: 36px; }
+  .tablon::before { inset: 0 0 auto; height: 50px; clip-path: none; }
+  .tablon::after, .tablas::before, .tablas::after { display: none; }
+  .letrero { margin: 0; padding: 28px 18px 14px; background-size: auto, auto, 1320px 660px; background-position: 0 0, 0 0, -490px -440px; }
+  .tablas { min-height: 0; padding: 24px 14px 10px; }
+}
+@media (max-width: 620px) {
+  .letrero { background-position: 0 0, 0 0, -330px -440px; }
+  .letrero h1 { font-size: 2.25rem; }
+  .letrero p { font-size: 1.125rem; }
+  .frente { grid-template-columns: minmax(0, 1fr); }
+  .de-a-dos { columns: 1; }
+  .clavada { padding: 8px 0 20px; }
+  .hoja { --giro: .4deg; padding: 26px 18px 20px; }
+  .clavada:nth-child(2n) .hoja, .clavada .cartel { --giro: -.4deg; }
+  .hoja .botones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .hoja .botones .boton { width: 100%; padding: 0 8px; white-space: normal; }
+  .grabado { height: 118px; margin-bottom: 15px; }
+  .cartel h3 { font-size: 2.375rem; }
+  .corte { margin: 6px 0 18px; font-size: 1.625rem; }
+  .al-lado { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 345px) {
+  .mios { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}

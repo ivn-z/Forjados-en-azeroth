@@ -1,4 +1,4 @@
-import { crearPersona, entrar, expect, test } from "./util";
+import { crearPersona, entrar, expect, INICIO, test } from "./util";
 
 const TODOS = ["GRUPOS", "BANCO", "ASISTENCIA", "MIEMBROS", "NOTAS", "CUENTAS"];
 
@@ -9,13 +9,19 @@ test("se recorre toda la app desde el menú sin recargar la página, y se puede 
   const menu = page.getByRole("navigation", { name: "Secciones" });
   const titulo = page.getByRole("heading", { level: 1 });
 
-  // En el teléfono el historial está adentro de Mi cuenta, y en la computadora Mi cuenta está en el menú del nombre.
-  for (const nombre of ["SoftReserve", "Banco", "Miembros", isMobile ? "Mi cuenta" : "Historial", "Guías"]) {
+  // En el teléfono al historial se llega desde Mi cuenta y a las guías, desde el inicio. En la computadora, Mi cuenta está en el menú del nombre.
+  for (const nombre of ["SoftReserve", "Banco", "Miembros", ...(isMobile ? ["Mi cuenta"] : ["Historial", "Guías"])]) {
     await menu.getByRole("link", { name: nombre }).click();
     await expect(titulo).toHaveText(nombre);
     await expect(page).toHaveTitle(new RegExp(nombre));
     await expect(menu.locator("[aria-current]").filter({ visible: true })).toHaveText(nombre);
     await expect(menu).toBeInViewport({ ratio: 1 });
+  }
+  if (isMobile) {
+    await expect(menu.getByRole("link", { name: "Guías" })).toBeHidden();
+    await menu.getByRole("link", { name: "Inicio" }).click();
+    await page.locator(".mios").getByRole("link", { name: "Guías" }).click();
+    await expect(titulo).toHaveText("Guías");
   }
 
   for (const [seccion, partes] of Object.entries({ Banco: ["Mis pedidos", "Movimientos", "Por resolver", "Actualizar", "Qué hay"], Miembros: ["Altas y bajas", "Cuentas y permisos", "La guild"] })) {
@@ -33,7 +39,8 @@ test("se recorre toda la app desde el menú sin recargar la página, y se puede 
   await page.goForward();
   await expect(page).toHaveURL(/\/miembros$/);
   await page.getByRole("link", { name: "Forjados en Azeroth" }).click();
-  await expect(page).toHaveURL(/\/raid$/);
+  await expect(page).toHaveURL(INICIO);
+  await expect(menu.locator("[aria-current]").filter({ visible: true })).toHaveText("Inicio");
   await expect(page.locator("html[data-sin-recargar]")).toHaveCount(1);
 });
 

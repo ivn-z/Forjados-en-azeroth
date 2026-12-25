@@ -77,6 +77,11 @@ export async function guardarReservas(core: number, url: string) {
   return hacer("reservas_guardar", { p_core: core, p_url: url.trim() || null }, url.trim() ? "Link guardado: la guild ya puede reservar." : "Link quitado.");
 }
 
+/** softres.it no cuenta quién reservó: lo dice cada uno, y así se le deja de recordar. */
+export async function reservasHechas(evento: number) {
+  return hacer("reservas_hechas", { p_evento: evento }, "Listo, tus SR quedan como hechos.");
+}
+
 /* Asistencia, loot y resultados */
 
 export async function tomarAsistencia(evento: number, personaje: number, estado: EstadoAsistencia) {

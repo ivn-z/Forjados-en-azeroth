@@ -1,5 +1,5 @@
 import { diaMes } from "./fechas.ts";
-import type { Calidad, Cuenta, EstadoAsistencia, Rango, Respuesta, Rol, TipoItem } from "./tipos.ts";
+import type { Calidad, Cuenta, EstadoAsistencia, RaidAbierta, Rango, Respuesta, Rol, TipoItem } from "./tipos.ts";
 
 export const roles: Record<Rol, string> = { TANQUE: "tanque", HEALER: "healer", DPS: "DPS" };
 export const rangos: Record<Rango, string> = { GM: "GM", OFFICER: "Officer", RAIDER: "Raider", PRUEBA: "A prueba", SOCIAL: "Social" };
@@ -17,6 +17,22 @@ export const clases: [string, string][] = [
   ["MAGO", "Mago"], ["PALADIN", "Paladín"], ["PICARO", "Pícaro"], ["SACERDOTE", "Sacerdote"],
 ];
 export const nombreDeClase = (codigo: string) => clases.find(([suyo]) => suyo === codigo)?.[1] ?? codigo;
+
+/** Lo que respondió para una raid. */
+export function respuestaDada({ respuesta, personaje }: Pick<RaidAbierta, "respuesta" | "personaje">): string {
+  switch (respuesta) {
+    case "VOY": return `Vas con ${personaje}`;
+    case "TARDE": return `Llegás tarde con ${personaje}`;
+    case "DUDA": return "No sabés si vas";
+    case "NO": return "Esta vez no vas";
+    default: return "Todavía no respondiste";
+  }
+}
+
+/** En qué grupo quedó, si ya se sabe. */
+export function lugarDado({ publicado, lugar }: Pick<RaidAbierta, "publicado" | "lugar">): string {
+  return !publicado ? "Los grupos todavía no se publicaron." : lugar ? `Estás en el ${lugar}.` : "No tenés lugar en los grupos publicados.";
+}
 
 /** "2 de 3 jefes", o "Sin cargar". */
 export function jefes(muertos: number | null, total: number): string {

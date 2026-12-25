@@ -10,7 +10,7 @@ import { cuando, dia, falta, proximaNoche } from "@/lib/fechas";
 import { titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { sesion } from "@/lib/sesion";
-import { roles } from "@/lib/textos";
+import { lugarDado, respuestaDada, roles } from "@/lib/textos";
 import type { PaginaRaid, RaidAbierta, Respuesta, Rol } from "@/lib/tipos";
 
 export const generateMetadata = titulo("Raids");
@@ -18,25 +18,15 @@ export const generateMetadata = titulo("Raids");
 const RESPUESTAS: Record<Respuesta, string> = { VOY: "vas", TARDE: "llegás tarde", DUDA: "no sabés", NO: "no vas" };
 const COLUMNAS: [Rol, string][] = [["TANQUE", "Tanques"], ["HEALER", "Healers"], ["DPS", "DPS"]];
 
-function titular({ respuesta, personaje }: RaidAbierta): string {
-  switch (respuesta) {
-    case "VOY": return `Vas con ${personaje}`;
-    case "TARDE": return `Llegás tarde con ${personaje}`;
-    case "DUDA": return "No sabés si vas";
-    case "NO": return "Esta vez no vas";
-    default: return "Todavía no respondiste";
-  }
-}
-
-function detallar({ respuesta, clase, rol, publicado, lugar }: RaidAbierta): string {
+function detallar(raid: RaidAbierta): string {
+  const { respuesta, clase, rol } = raid;
   if (!respuesta) {
     return "Los officers arman los grupos con quienes se anotan.";
   }
   if (respuesta === "DUDA" || respuesta === "NO") {
     return "Si cambian tus planes, avisá desde acá.";
   }
-  const grupos = !publicado ? "Los grupos todavía no se publicaron." : lugar ? `Estás en el ${lugar}.` : "No tenés lugar en los grupos publicados.";
-  return `${clase}, ${roles[rol!]}. ${grupos}`;
+  return `${clase}, ${roles[rol!]}. ${lugarDado(raid)}`;
 }
 
 export default async function Pagina({ searchParams }: PageProps<"/raid">) {
@@ -76,7 +66,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
                   <span className="sello" />
                 </div>
                 <div>
-                  <h2>{t(titular(raid))}</h2>
+                  <h2>{t(respuestaDada(raid))}</h2>
                   <p>{t(detallar(raid))}</p>
                   {raid.comentario && <p className="dicho">{raid.comentario}</p>}
                 </div>

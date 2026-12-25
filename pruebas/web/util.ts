@@ -115,7 +115,10 @@ export const test = base.extend<Extras>({
   },
 });
 
-export async function entrar(pagina: Page, { usuario, clave }: Pick<Persona, "usuario" | "clave">, destino = /\/raid/) {
+/** La página de inicio, que es a donde lleva el ingreso. */
+export const INICIO = /^https?:\/\/[^/]+\/$/;
+
+export async function entrar(pagina: Page, { usuario, clave }: Pick<Persona, "usuario" | "clave">, destino = INICIO) {
   if (!pagina.url().includes("/ingresar")) {
     await pagina.goto("/ingresar");
   }

@@ -193,6 +193,8 @@ small.suave { font-size: 1rem; }
 [data-icono="movimientos"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_scroll_03.jpg"); }
 [data-icono="resolver"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_coin_02.jpg"); }
 [data-icono="actualizar"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_box_01.jpg"); }
+[data-icono="historial"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_book_09.jpg"); }
+[data-icono="guias"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_map_01.jpg"); }
 [data-icono="guild"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_shirt_guildtabard_01.jpg"); }
 [data-icono="altas"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_groupneedmore.jpg"); }
 [data-icono="cuentas"] { --icono: url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_key_03.jpg"); }
@@ -418,10 +420,21 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
   .ingreso-caja { backdrop-filter: blur(18px) saturate(1.3); }
 }
 
+/* Computadora angosta: para que entren las siete secciones, primero se juntan y después queda solo el logo */
+@media (min-width: 861px) and (max-width: 1130px) {
+  .menu a { padding: 0 11px; }
+  .menu a::before, .aqui { inset: auto 11px 0; }
+}
+@media (min-width: 861px) and (max-width: 1070px) {
+  .barra-logo { font-size: 0; }
+}
+
 /* Teléfono y tableta: el menú va abajo, con iconos. El icono lleno es donde estoy */
 @media (max-width: 860px) {
   :root {
     --barra: calc(62px + env(safe-area-inset-bottom, 0px));
+    --i-casa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M2.8 11.6L12 3.7l9.2 7.9M5.2 9.7V19a1.7 1.7 0 0 0 1.7 1.7h2.6v-5a2.5 2.5 0 0 1 5 0v5h2.6a1.7 1.7 0 0 0 1.7-1.7V9.7'/%3E%3C/svg%3E");
+    --i-casa-llena: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6 1.9 11.1a1 1 0 0 0 .65 1.76H4.4v6.6a2 2 0 0 0 2 2h2.9v-5.1a2.7 2.7 0 0 1 5.4 0v5.1h2.9a2 2 0 0 0 2-2v-6.6h1.85a1 1 0 0 0 .65-1.76l-3-2.52V4.3a.9.9 0 0 0-.9-.9h-1.7a.9.9 0 0 0-.9.9v.93z'/%3E%3C/svg%3E");
     --i-raid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3h3.4l10 10-3.4 3.4-10-10z'/%3E%3Cpath d='M12.7 18.6l5.9-5.9M16.4 16.4l4.1 4.1'/%3E%3Cpath d='M12.9 7.7L17.6 3H21v3.4l-4.7 4.7'/%3E%3Cpath d='M8.1 12.5l-.5.5 3.4 3.4.5-.5M11.3 18.6l-5.9-5.9M7.6 16.4l-4.1 4.1'/%3E%3C/g%3E%3C/svg%3E");
     --i-raid-lleno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23000' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath stroke-width='1.4' d='M3 3h3.6l10 10-3.6 3.6-10-10z'/%3E%3Cpath fill='none' stroke-width='2.7' d='M12.6 19l6.4-6.4M16.6 16.6l3.9 3.9'/%3E%3Cpath stroke-width='1.4' d='M13.4 7.4L17.4 3H21v3.6l-4.4 4z'/%3E%3Cpath fill='none' stroke-width='2.7' d='M11.4 19L5 12.6M7.4 16.6l-3.9 3.9'/%3E%3C/g%3E%3C/svg%3E");
     --i-sr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M6.7 3h10.6A1.7 1.7 0 0 1 19 4.7V21l-7-5-7 5V4.7A1.7 1.7 0 0 1 6.7 3z'/%3E%3C/svg%3E");
@@ -430,28 +443,29 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
     --i-banco-lleno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3.6h8a5.9 5.9 0 0 1 5.9 5.9v.7h-6.8V8.4H8.9v1.8H2.1v-.7A5.9 5.9 0 0 1 8 3.6z'/%3E%3Cpath d='M2.1 11.9h6.8v1a3.1 3.1 0 0 0 6.2 0v-1h6.8V18a2.6 2.6 0 0 1-2.6 2.6H4.7A2.6 2.6 0 0 1 2.1 18z'/%3E%3Cpath d='M10.6 10h2.8v2.9a1.4 1.4 0 0 1-2.8 0z'/%3E%3C/svg%3E");
     --i-gente: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.9'/%3E%3Cpath d='M2.3 20c.5-3.9 3.1-5.9 6.7-5.9s6.2 2 6.7 5.9z'/%3E%3Cpath d='M15.8 4.3a3.9 3.9 0 0 1 0 7.4M18.3 14.7c2 .9 3.1 2.7 3.4 5.3'/%3E%3C/g%3E%3C/svg%3E");
     --i-gente-lleno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23000' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='3.9'/%3E%3Cpath d='M2.3 20c.5-3.9 3.1-5.9 6.7-5.9s6.2 2 6.7 5.9z'/%3E%3Cpath fill='none' stroke-width='2.8' d='M15.8 4.3a3.9 3.9 0 0 1 0 7.4M18.3 14.7c2 .9 3.1 2.7 3.4 5.3'/%3E%3C/g%3E%3C/svg%3E");
-    --i-libro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.8C10 5.1 7 4.4 2.8 4.5v13.7c4.2-.1 7.2.6 9.2 2.3 2-1.7 5-2.4 9.2-2.3V4.5C17 4.4 14 5.1 12 6.8z'/%3E%3Cpath d='M12 6.8v13.7'/%3E%3C/g%3E%3C/svg%3E");
-    --i-libro-lleno: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg stroke='%23000' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M10.7 7.3C8.7 5.5 6.5 4.5 2.8 4.5v13.7c3.5 0 5.9.5 7.9 1.9zM13.3 7.3c2-1.8 4.2-2.8 7.9-2.8v13.7c-3.5 0-5.9.5-7.9 1.9z'/%3E%3C/g%3E%3C/svg%3E");
   }
   body { overflow-x: clip; }
   .barra { min-height: 58px; padding: 0 16px; }
   .barra-logo { gap: 10px; font-size: 1.3125rem; }
   .barra-logo::before { width: 40px; height: 40px; }
   .barra-mano { display: none; }
-  .menu { position: fixed; inset: auto 0 0; z-index: 30; flex: none; height: var(--barra); padding: 0 6px env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--linea); background: color-mix(in srgb, var(--hondo) 96%, transparent); transition: transform .2s; }
+  .menu { position: fixed; inset: auto 0 0; z-index: 30; flex: none; height: var(--barra); padding: 0 6px env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--linea); background: var(--hondo); transition: transform .2s; }
   .menu ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
   .menu li, .menu .es-yo { display: block; }
-  .menu .es-historial { display: none; }
+  .menu .es-historial, .menu .es-guias { display: none; }
   .menu a { flex-direction: column; gap: 4px; height: 61px; min-height: 0; padding: 0; font-size: clamp(.6875rem, 3.1vw, .8125rem); line-height: 1; letter-spacing: -.005em; -webkit-tap-highlight-color: transparent; }
   .menu a::before, .aqui { inset: 0 50% auto; width: 34px; height: 3px; margin-left: -17px; border-radius: 0 0 4px 4px; }
   .menu i { display: block; width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--linea-de) center/contain no-repeat; mask: var(--linea-de) center/contain no-repeat; transition: transform .25s var(--rebote); }
   .menu a:active i { transform: scale(.82); }
-  .menu .es-actual i { background: var(--metal); -webkit-mask-image: var(--lleno-de); mask-image: var(--lleno-de); }
+  .menu .es-actual i, .menu:has(.es-guias.es-actual) .es-inicio i { background: var(--metal); -webkit-mask-image: var(--lleno-de); mask-image: var(--lleno-de); }
+  .es-inicio { --linea-de: var(--i-casa); --lleno-de: var(--i-casa-llena); }
   .es-raid { --linea-de: var(--i-raid); --lleno-de: var(--i-raid-lleno); }
   .es-softreserve { --linea-de: var(--i-sr); --lleno-de: var(--i-sr-lleno); }
   .es-banco { --linea-de: var(--i-banco); --lleno-de: var(--i-banco-lleno); }
   .es-miembros { --linea-de: var(--i-gente); --lleno-de: var(--i-gente-lleno); }
-  .es-guias { --linea-de: var(--i-libro); --lleno-de: var(--i-libro-lleno); }
+  /* A las guías se llega desde el inicio: mientras se miran, es el que queda prendido */
+  .menu:has(.es-guias.es-actual) .es-inicio a { color: var(--hueso); }
+  .menu:has(.es-guias.es-actual) .es-inicio a::before { transform: none; }
   .menu .es-yo i { border: 2px solid var(--clase, var(--marco)); border-radius: 9px; background: var(--hondo) var(--icono, url("https://wow.zamimg.com/images/wow/icons/large/inv_misc_grouplooking.jpg")) center/116%; -webkit-mask: none; mask: none; }
   .menu .es-yo.es-actual i { border-color: var(--paja); box-shadow: 0 0 0 2px color-mix(in srgb, var(--paja) 40%, transparent); }
   body:has(.esta-arrastrando) .menu { transform: translateY(100%); }

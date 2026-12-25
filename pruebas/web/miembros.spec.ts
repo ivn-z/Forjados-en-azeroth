@@ -1,4 +1,4 @@
-import { avisa, crearPersona, entrar, expect, inventarClave, inventarNombre, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
+import { avisa, crearPersona, entrar, expect, INICIO, inventarClave, inventarNombre, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
 
 test("la invitación lleva todos los personajes, y quien entra elige su main", async ({ page, otra }) => {
   const nombre = inventarNombre();
@@ -33,7 +33,7 @@ test("la invitación lleva todos los personajes, y quien entra elige su main", a
   await nueva.getByLabel("Contraseña", { exact: true }).fill(clave);
   await nueva.getByLabel("Repetila").fill(clave);
   await nueva.getByRole("button", { name: "Entrar" }).click();
-  await expect(nueva).toHaveURL(/\/raid$/);
+  await expect(nueva).toHaveURL(INICIO);
   await nueva.goto("/cuenta");
   await expect(nueva.locator(".tarjeta", { has: nueva.locator(".es-principal") })).toContainText(`${nombre}dos`);
 
@@ -65,7 +65,7 @@ test("un código también se puede escribir a mano, y sirve para elegir otra con
   await suya.getByLabel("Contraseña", { exact: true }).fill(clave);
   await suya.getByLabel("Repetila").fill(clave);
   await suya.getByRole("button", { name: "Entrar" }).click();
-  await expect(suya).toHaveURL(/\/raid$/);
+  await expect(suya).toHaveURL(INICIO);
 });
 
 test("las notas las ven solo los officers con permiso", async ({ page, otra }) => {
@@ -99,7 +99,7 @@ test("una baja corta el acceso en el momento, y se puede volver", async ({ page,
   await ventana(page).getByRole("button", { name: "Dar de baja" }).click();
   await avisa(page, /^Baja registrada/);
   await expect(tarjeta(panel(page, "Bajas"), persona.nombre)).toContainText("Dejó de jugar");
-  await suya.getByRole("link", { name: "Banco" }).click();
+  await suya.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: "Banco" }).click();
   await expect(suya).toHaveURL(/\/ingresar/);
   await tarjeta(panel(page, "Bajas"), persona.nombre).getByRole("button", { name: "Reincorporar" }).click();
   await avisa(page, "De vuelta en la guild.");
