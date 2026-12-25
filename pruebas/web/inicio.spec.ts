@@ -105,7 +105,7 @@ test("sus solicitudes al banco: lo que espera y las respuestas que no vio", asyn
   await responder(1, "RECHAZADO", null, "Queda para el tanque");
   await page.reload();
   await expect(page.locator(".letrero")).toContainText(resumen(cuantas + 2));
-  await expect(pedido("Rechazado")).toContainText(`${item.nombre}Rechazado Lo respondió ${officer.nombre}Queda para el tanque`);
+  await expect(pedido("Rechazado")).toContainText(`${item.nombre}Rechazado por ${officer.nombre}Queda para el tanque`);
   await expect(pedido("Entregado")).toContainText(`${officer.nombre} te dio 2`);
   await expect(solicitudes.getByRole("listitem").last()).toContainText("Esperando respuesta");
 

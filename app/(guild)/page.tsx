@@ -40,8 +40,8 @@ export default async function Pagina() {
     ...tareas,
   ];
   // Lo que mide cada una en la computadora, más o menos: alcanza para repartirlas.
-  const altos = [proxima ? 510 : 130, ...tareas.map(({ key }) => (key === "pedidos" ? 155 + 77 * pedidos!.primeros.length : 215))];
-  const primeras = repartir(altos, 155 + 145 * respuestas + 77 * (mios.length - respuestas));
+  const altos = [proxima ? 530 : 130, ...tareas.map(({ key }) => (key === "pedidos" ? 155 + 77 * pedidos!.primeros.length : key?.startsWith("aviso") ? 150 : 235))];
+  const primeras = repartir(altos, 155 + 95 * respuestas + 77 * (mios.length - respuestas));
 
   return (
     <div className="cuerpo inicio es-campamento">

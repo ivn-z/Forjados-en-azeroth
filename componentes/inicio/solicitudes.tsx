@@ -1,9 +1,9 @@
 import { verRespuesta } from "@/acciones/banco";
 import type { Idioma } from "@/lib/items";
 import type { PedidoPropio } from "@/lib/tipos";
-import { BotonAccion } from "../accion";
 import { Enlace } from "../enlace";
 import { Casilla, NombreDeItem } from "../muestras";
+import { Visto } from "./visto";
 
 type Traducir = (texto: string) => string;
 
@@ -25,12 +25,12 @@ export function Solicitudes({ pedidos, idioma, t }: { pedidos: PedidoPropio[]; i
                   <b><NombreDeItem item={pedido} idioma={idioma} /></b>
                   {pedido.estado === "PENDIENTE" ? <p>{t("Esperando respuesta")}</p> : (
                     <>
-                      <p><span className="cunio" data-estado={pedido.estado}>{t(pedido.estado === "ENTREGADO" ? "Entregado" : "Rechazado")}</span> <span>{t(pedido.estado === "ENTREGADO" ? `${pedido.resuelto_por} te dio ${pedido.entregado}` : `Lo respondió ${pedido.resuelto_por}`)}</span></p>
+                      <p><span className="cunio" data-estado={pedido.estado}>{t(pedido.estado === "ENTREGADO" ? "Entregado" : "Rechazado")}</span> <span>{t(pedido.estado === "ENTREGADO" ? `${pedido.resuelto_por} te dio ${pedido.entregado}` : `por ${pedido.resuelto_por}`)}</span></p>
                       {pedido.motivo && <p>{pedido.motivo}</p>}
-                      <BotonAccion clase="chico" accion={verRespuesta.bind(null, pedido.id)}>Entendido</BotonAccion>
                     </>
                   )}
                 </div>
+                {pedido.estado !== "PENDIENTE" && <Visto accion={verRespuesta.bind(null, pedido.id)} />}
               </li>
             ))}
           </ul>

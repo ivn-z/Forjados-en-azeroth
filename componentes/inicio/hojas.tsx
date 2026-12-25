@@ -8,6 +8,7 @@ import { BotonAccion } from "../accion";
 import { Enlace } from "../enlace";
 import { Casilla, NombreDeItem } from "../muestras";
 import { HacerReservas, Responder, RespuestasAMano } from "../raid/botones";
+import { Visto } from "./visto";
 
 type Traducir = (texto: string) => string;
 
@@ -76,9 +77,15 @@ export function SinReservar({ raid, t }: { raid: RaidPropia; t: Traducir }) {
 
 export function Aviso({ aviso, t }: { aviso: PaginaInicio["avisos"][number]; t: Traducir }) {
   return (
-    <Hoja titulo={t(aviso.texto)} botones={<BotonAccion accion={leerAviso.bind(null, aviso.id)}>Entendido</BotonAccion>}>
-      <p>{t(`${aviso.raid}, ${dia(aviso.inicio)}`)}</p>
-    </Hoja>
+    <li className="clavada">
+      <article className="hoja novedad">
+        <div>
+          <h2>{t(aviso.texto)}</h2>
+          <p>{t(`${aviso.raid}, ${dia(aviso.inicio)}`)}</p>
+        </div>
+        <Visto accion={leerAviso.bind(null, aviso.id)} />
+      </article>
+    </li>
   );
 }
 

@@ -213,7 +213,7 @@ const reglas: Regla[] = [
   [/^(\d+) pedidos por resolver$/, "$1 requests to resolve"],
   [/^Para (.+)$/, "For $1"],
   [/^(.+) te dio (\d+)$/, "$1 gave you $2"],
-  [/^Lo respondió (.+)$/, "$1 answered it"],
+  [/^por (.+)$/, "by $1"],
   [/^Quedan (\d+) personas sin ubicar\.$/, "$1 people still have no group."],
   [/^(\d+) personas quieren entrar$/, "$1 people want to join"],
   [/^(.+) \((\d+) lugares\)$/, "$1 ($2 spots)"],

@@ -46,11 +46,13 @@ interface DatosDeBoton<T> {
   /** Lo que se pregunta antes, y qué dice el botón que lo confirma. */
   pregunta?: [string, string];
   clase?: string;
+  /** Con un ícono, el botón es solo eso, y el texto queda como su nombre. */
+  icono?: ReactNode;
   alTerminar?: (datos: T) => void;
 }
 
 /** Un botón que hace algo en el servidor, con su pregunta si hace falta. */
-export function BotonAccion<T>({ accion, children, pregunta, clase = "", alTerminar }: DatosDeBoton<T>) {
+export function BotonAccion<T>({ accion, children, pregunta, clase = "", icono, alTerminar }: DatosDeBoton<T>) {
   const { t } = useTextos();
   const avisos = useAvisos();
   const [hacer, yendo] = useAccion();
@@ -61,6 +63,9 @@ export function BotonAccion<T>({ accion, children, pregunta, clase = "", alTermi
     }
   }
 
+  if (icono) {
+    return <button type="button" className={clase} title={t(children)} aria-label={t(children)} disabled={yendo} onClick={apretar}>{icono}</button>;
+  }
   return <button type="button" className={`boton ${clase}`} disabled={yendo} onClick={apretar}>{t(children)}</button>;
 }
 

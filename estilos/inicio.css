@@ -42,13 +42,26 @@
 .encargos li { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: start; gap: 13px; padding: 12px 0; border-top: 1.5px dashed rgba(58, 30, 66, .32); }
 .encargos p { margin-top: 2px; font-size: 1.0625rem; line-height: 1.3; }
 .encargos p > span { display: inline-block; }
-.encargos .boton { margin-top: 9px; }
+.encargos li:has(.visto) { grid-template-columns: 48px minmax(0, 1fr) auto; }
 .encargos + .botones { margin-top: 4px; }
 .hoja .casilla { width: 48px; height: 48px; margin: 2px; box-shadow: 0 0 0 2px var(--calidad, var(--pluma)), 0 0 0 3.5px var(--pluma), 0 7px 10px -3px rgba(26, 8, 28, .6); }
 .hoja .item { color: inherit; font-weight: 800; line-height: 1.2; }
 .cunio { margin: 2px 4px 2px 0; padding: 0 8px 2px; border: 2px solid; border-radius: 7px; font: 700 1.125rem/1.15 var(--titulos); transform: rotate(-3deg); }
 .cunio[data-estado="ENTREGADO"] { color: #2D6222; }
 .cunio[data-estado="RECHAZADO"] { color: #982828; }
+
+/* El casillero de «Entendido», a la derecha de lo que se vio y dibujado con la misma tinta */
+.visto { display: grid; place-items: center; width: 48px; height: 48px; margin: 2px -4px 0 -10px; padding: 0; border: 0; background: none; color: var(--pluma); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .25s var(--rebote); }
+.visto svg { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.visto path { fill: rgba(58, 30, 66, .07); transition: fill .2s, stroke .2s; }
+.visto .tilde { fill: none; stroke-width: 2.9; }
+.visto:hover path:not(.tilde) { fill: rgba(255, 178, 84, .55); }
+.visto:active { transform: scale(.88); }
+.visto:disabled path:not(.tilde) { fill: var(--pluma); }
+.visto:disabled .tilde { stroke: #FFEBC4; }
+.encargos li, .novedad { transition: opacity .25s; }
+.encargos li:has(.visto:disabled), .novedad:has(.visto:disabled) { opacity: .5; }
+.novedad { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
 
 /* La raid que viene, con su cuadro impreso en la hoja */
 .clavada .cartel { --giro: -.5deg; }
