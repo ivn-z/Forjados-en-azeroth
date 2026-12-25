@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { cambiarClave, guardarPersonaje } from "@/acciones/cuenta";
+import { cambiarClave, completarApellidos, guardarPersonaje } from "@/acciones/cuenta";
 import { useTextos } from "@/lib/idioma/cliente";
 import type { Idioma } from "@/lib/items";
 import type { Personaje } from "@/lib/tipos";
@@ -16,7 +16,7 @@ export function EditarPersonaje({ personaje }: { personaje?: Personaje }) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
   const [hacer, yendo] = useAccion();
-  const formulario = useFormulario(["nombre", "clase", "rol"]);
+  const formulario = useFormulario(["nombre", "apellido", "clase", "rol"]);
   const cerrar = () => setAbierta(false);
   return (
     <>
@@ -32,9 +32,38 @@ export function EditarPersonaje({ personaje }: { personaje?: Personaje }) {
           <ConFallas formulario={formulario}>
             <div className="campos">
               <Entrada nombre="nombre" etiqueta="Nombre" medida="medio" maxLength={40} defaultValue={personaje?.nombre} />
-              <Entrada nombre="apellido" etiqueta="Apellido" medida="medio" maxLength={40} placeholder="Opcional" defaultValue={personaje?.apellido ?? ""} />
+              <Entrada nombre="apellido" etiqueta="Apellido" medida="medio" maxLength={40} defaultValue={personaje?.apellido ?? ""} />
               <OpcionesDeClase elegida={personaje?.clase_codigo} />
               <OpcionesDeRol elegida={personaje?.rol} />
+            </div>
+          </ConFallas>
+        </Ventana>
+      )}
+    </>
+  );
+}
+
+/** A quien cargó sus personajes cuando el apellido no hacía falta se le pide solo eso, todos juntos. */
+export function CompletarApellidos({ personajes }: { personajes: Personaje[] }) {
+  const { t } = useTextos();
+  const [abierta, setAbierta] = useState(false);
+  const [hacer, yendo] = useAccion();
+  const formulario = useFormulario(personajes.map(({ id }) => String(id)));
+  const cerrar = () => setAbierta(false);
+  return (
+    <>
+      <button type="button" className="boton caliente" onClick={() => setAbierta(true)}>{t("Completar")}</button>
+      {abierta && (
+        <Ventana titulo="Apellido" ancho={520} alCerrar={cerrar} pie={<Pie boton="Guardar" yendo={yendo} alCerrar={cerrar} />}
+          alMandar={(evento) => {
+            const datos = formulario.leer(evento);
+            if (datos) {
+              hacer(() => completarApellidos(personajes, datos), cerrar);
+            }
+          }}>
+          <ConFallas formulario={formulario}>
+            <div className="campos">
+              {personajes.map(({ id, nombre }) => <Entrada key={id} nombre={String(id)} etiqueta={`Apellido de ${nombre}`} maxLength={40} />)}
             </div>
           </ConFallas>
         </Ventana>

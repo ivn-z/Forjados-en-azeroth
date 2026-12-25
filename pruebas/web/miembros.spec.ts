@@ -1,4 +1,4 @@
-import { avisa, crearPersona, entrar, expect, INICIO, inventarClave, inventarNombre, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
+import { APELLIDO, avisa, crearPersona, entrar, expect, INICIO, inventarClave, inventarNombre, leerGm, panel, sql, tarjeta, test, valor, ventana } from "./util";
 
 test("la invitación lleva todos los personajes, y quien entra elige su main", async ({ page, otra }) => {
   const nombre = inventarNombre();
@@ -6,13 +6,15 @@ test("la invitación lleva todos los personajes, y quien entra elige su main", a
   await page.goto("/miembros/altas");
   await page.getByRole("button", { name: "Invitar a alguien" }).click();
   await ventana(page).getByRole("button", { name: "Crear la invitación" }).click();
-  await expect(ventana(page).locator(".falla")).toHaveCount(3);
-  await ventana(page).getByLabel("Personaje").fill(nombre.toLowerCase());
+  await expect(ventana(page).locator(".falla")).toHaveCount(4);
+  await ventana(page).getByLabel("Nombre del personaje").fill(nombre.toLowerCase());
+  await ventana(page).getByLabel("Apellido del personaje").fill(APELLIDO.toLowerCase());
   await ventana(page).getByText("Mago").click();
   await ventana(page).getByText("DPS").click();
   await ventana(page).getByRole("button", { name: "Agregar otro personaje" }).click();
-  await expect(ventana(page).locator(".sumado")).toHaveText(new RegExp(`${nombre}Mago, DPS`));
-  await ventana(page).getByLabel("Personaje").fill(`${nombre}dos`);
+  await expect(ventana(page).locator(".sumado")).toHaveText(new RegExp(`${nombre} ${APELLIDO}Mago, DPS`));
+  await ventana(page).getByLabel("Nombre del personaje").fill(`${nombre}dos`);
+  await ventana(page).getByLabel("Apellido del personaje").fill(APELLIDO);
   await ventana(page).getByText("Paladín").click();
   await ventana(page).getByText("Healer").click();
   await ventana(page).getByRole("button", { name: "Crear la invitación" }).click();
@@ -140,6 +142,7 @@ test("bloquear, cambiar el rango, dar permisos y mirar como otro", async ({ page
   await page.goto("/cuenta");
   await page.getByRole("button", { name: "Agregar un personaje" }).click();
   await ventana(page).getByLabel("Nombre").fill(inventarNombre());
+  await ventana(page).getByLabel("Apellido").fill(APELLIDO);
   await ventana(page).getByText("Mago").click();
   await ventana(page).getByText("DPS").click();
   await ventana(page).getByRole("button", { name: "Guardar" }).click();

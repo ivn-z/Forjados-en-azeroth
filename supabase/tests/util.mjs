@@ -11,6 +11,7 @@ if (!["127.0.0.1", "localhost"].includes(new URL(direccion).hostname)) {
 const conexiones = new pg.Pool({ connectionString: direccion, max: 4 });
 after(() => conexiones.end());
 
+export const APELLIDO = "Martillo";
 export const inventarNombre = () => `Prueba${Array.from({ length: 8 }, () => String.fromCharCode(97 + randomInt(26))).join("")}`;
 export const inventarClave = () => randomBytes(12).toString("base64url");
 

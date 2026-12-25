@@ -1,4 +1,4 @@
-import { AsistenciaPorTomar, Aviso, Cartel, GruposPorArmar, Hoja, OtraRaid, PorResolver, QuierenEntrar, sinDefinir, SinReservar } from "@/componentes/inicio/hojas";
+import { AsistenciaPorTomar, Aviso, Cartel, GruposPorArmar, Hoja, OtraRaid, PorResolver, QuierenEntrar, SinApellido, sinDefinir, SinReservar } from "@/componentes/inicio/hojas";
 import { Solicitudes } from "@/componentes/inicio/solicitudes";
 import { AlDia } from "@/componentes/raid/al-dia";
 import { leFaltan } from "@/componentes/raid/reservas";
@@ -21,9 +21,11 @@ export default async function Pagina() {
   const proxima = raids.find(({ respuesta }) => respuesta !== "NO") ?? raids[0];
   const sinResponder = social ? [] : raids.filter(sinDefinir);
   const sinReservar = raids.filter(leFaltan);
+  const sinApellido = personajes.filter(({ apellido }) => !apellido);
 
   // Una hoja por cada cosa que espera algo de quien mira. Las de los officers vienen solo si tiene el permiso.
   const tareas = [
+    ...(sinApellido.length > 0 ? [<SinApellido key="apellido" personajes={sinApellido} t={t} />] : []),
     ...avisos.map((aviso) => <Aviso key={`aviso-${aviso.id}`} aviso={aviso} t={t} />),
     ...sinResponder.filter((raid) => raid !== proxima).map((raid) => <OtraRaid key={`raid-${raid.id}`} raid={raid} personajes={personajes} t={t} />),
     ...sinReservar.map((raid) => <SinReservar key={`sr-${raid.id}`} raid={raid} t={t} />),

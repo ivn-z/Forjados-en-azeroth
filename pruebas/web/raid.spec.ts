@@ -1,4 +1,4 @@
-import { abrirRaid, anotar, avisa, crearPersona, entrar, expect, leerGm, leerLista, panel, sql, tarjeta, test, valor, ventana, volver } from "./util";
+import { abrirRaid, anotar, APELLIDO, avisa, crearPersona, entrar, expect, leerGm, leerLista, panel, sql, tarjeta, test, valor, ventana, volver } from "./util";
 
 test("un officer abre una raid y cada uno responde con quien quiere", async ({ page, otra }) => {
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS"] }));
@@ -131,7 +131,8 @@ test("se puede sumar a alguien de afuera, anotar a quien no respondió y cancela
   await expect(panel(page, "Quiénes van").locator(".rotulo span")).toHaveText(["0", "0", "1"]);
   await page.goto(`/raid/grupos?ver=${raid}`);
   await page.getByRole("button", { name: "Sumar a alguien de afuera" }).click();
-  await ventana(page).getByLabel("Personaje").fill(`${callado.nombre}ext`);
+  await ventana(page).getByLabel("Nombre del personaje").fill(`${callado.nombre}ext`);
+  await ventana(page).getByLabel("Apellido del personaje").fill(APELLIDO);
   await ventana(page).getByText("Brujo").click();
   await ventana(page).getByText("DPS").click();
   await ventana(page).getByRole("button", { name: "Sumar", exact: true }).click();
@@ -213,11 +214,11 @@ test("lo que cada uno reservó en softres.it se ve solo, sin que avise nada", as
   await expect(reservas).toContainText("Te faltan tus SR");
   await expect(van).not.toContainText("Ya reservaron");
 
-  // Va a reservar, y al volver ya se ve. Escribió su nombre con el apellido, que en la app no está.
+  // Va a reservar, y al volver ya se ve.
   const nueva = page.context().waitForEvent("page");
   await reservas.getByRole("link", { name: "Hacer mis SR" }).click();
   await (await nueva).close();
-  await leerLista(raid, [[`${raider.nombre} Yunque`, [numero, 7654321, numero]], ["Desconocido Total", [numero]]]);
+  await leerLista(raid, [[`${raider.nombre} ${APELLIDO}`, [numero, 7654321, numero]], ["Desconocido Total", [numero]]]);
   const pedido = page.waitForRequest("**/revisar-reservas");
   await volver(page);
   expect((await pedido).postDataJSON()).toEqual({ evento: raid, ya: true });

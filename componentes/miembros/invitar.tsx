@@ -42,7 +42,7 @@ function VentanaDeInvitar({ conocido, alCerrar }: { conocido?: Conocido; alCerra
   const [rango, setRango] = useState<Rango>("RAIDER");
   const [creada, setCreada] = useState<Invitacion | null>(null);
   const [hacer, yendo] = useAccion();
-  const formulario = useFormulario(["personaje", "clase", "rol"]);
+  const formulario = useFormulario(["personaje", "apellido", "clase", "rol"]);
   const crear = useRef(false);
 
   const armar = (datos: Valores): PersonajeNuevo => ({ nombre: nombrePropio(datos.personaje), apellido: nombrePropio(datos.apellido), clase: datos.clase, rol: datos.rol as Rol });
@@ -86,7 +86,7 @@ function VentanaDeInvitar({ conocido, alCerrar }: { conocido?: Conocido; alCerra
           {sumados.map((uno, indice) => (
             <div key={`${uno.nombre} ${uno.apellido}`} className="sumado" data-clase={nombreDeClase(uno.clase)}>
               <Cara clase={nombreDeClase(uno.clase)} />
-              <div><b className="nombre">{`${uno.nombre} ${uno.apellido}`.trim()}</b><small>{t(`${nombreDeClase(uno.clase)}, ${roles[uno.rol]}`)}</small></div>
+              <div><b className="nombre">{uno.nombre} {uno.apellido}</b><small>{t(`${nombreDeClase(uno.clase)}, ${roles[uno.rol]}`)}</small></div>
               <button type="button" className="boton chico" onClick={() => setSumados(sumados.toSpliced(indice, 1))}>{t("Quitar")}</button>
             </div>
           ))}
@@ -94,8 +94,8 @@ function VentanaDeInvitar({ conocido, alCerrar }: { conocido?: Conocido; alCerra
       )}
       <ConFallas formulario={formulario}>
         <div className="campos" key={sumados.length}>
-          <Entrada nombre="personaje" etiqueta="Personaje" medida="medio" maxLength={40} />
-          <Entrada nombre="apellido" etiqueta="Apellido" medida="medio" maxLength={40} placeholder="Opcional" />
+          <Entrada nombre="personaje" etiqueta="Nombre del personaje" medida="medio" maxLength={40} />
+          <Entrada nombre="apellido" etiqueta="Apellido del personaje" medida="medio" maxLength={40} />
           <OpcionesDeClase />
           <OpcionesDeRol />
         </div>

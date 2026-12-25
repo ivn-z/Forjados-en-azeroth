@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enLaBase, inventarNombre } from "./util.mjs";
+import { APELLIDO, enLaBase, inventarClave, inventarNombre } from "./util.mjs";
 
 /* Qué puede ver y hacer cada uno. Se prueba contra la base, sin la web en el medio. */
 
@@ -147,4 +147,49 @@ test("la lista de asistencia acepta los nombres con su reino", enLaBase(async (b
   await base.anotar(raid, uno);
   const resultado = await base.llamar(officer, "asistencia_importar", { p_evento: raid, p_nombres: `${uno.nombre}-Reino Lejano\n${otro.nombre.toLowerCase()}, Nadie-Reino` });
   assert.deepEqual(resultado, { cargados: 2, sin_reconocer: "Nadie-Reino" });
+}));
+
+test("ningún personaje se carga ni se corrige sin apellido", enLaBase(async (base) => {
+  const [raider, officer] = [await base.crear(), await base.crear({ rango: "OFFICER", permisos: ["GRUPOS", "MIEMBROS"] })];
+  const raid = await base.abrirRaid();
+  const nombre = inventarNombre();
+  const suyo = { p_clase: "MAGO", p_rol: "DPS" };
+  for (const apellido of [null, "  ", "-"]) {
+    const puertas = [
+      [null, "registrar", { p_usuario: nombre, p_clave: inventarClave(), p_personaje: nombre, p_apellido: apellido, ...suyo }],
+      [raider, "personaje_agregar", { p_nombre: nombre, p_apellido: apellido, ...suyo }],
+      [raider, "personaje_corregir", { p_personaje: raider.personaje, p_nombre: raider.nombre, p_apellido: apellido, ...suyo }],
+      [officer, "miembro_invitar", { p_personajes: [{ nombre, apellido, clase: "MAGO", rol: "DPS" }] }],
+      [officer, "raid_sumar_externo", { p_evento: raid, p_nombre: nombre, p_apellido: apellido, ...suyo }],
+    ];
+    for (const [quien, funcion, datos] of puertas) {
+      await base.falla(() => base.llamar(quien, funcion, datos), /^Falta el apellido del personaje\.$/);
+    }
+  }
+  // Quien ya estaba sin apellido puede usar la app igual, y se lo pone cuando quiere.
+  const personaje = async () => (await base.llamar(raider, "pagina_inicio")).personajes[0];
+  assert.equal((await personaje()).apellido, null);
+  await base.llamar(raider, "raid_responder", { p_evento: raid, p_respuesta: "VOY" });
+  await base.llamar(raider, "personaje_corregir", { p_personaje: raider.personaje, p_nombre: raider.nombre, p_apellido: " de la montaña ", ...suyo });
+  assert.equal((await personaje()).apellido, "De La Montaña");
+}));
+
+test("quien ya vino de afuera es el mismo, aunque entonces se lo haya cargado sin apellido", enLaBase(async (base) => {
+  const officer = await base.crear({ rango: "OFFICER", permisos: ["GRUPOS", "MIEMBROS"] });
+  const raid = await base.abrirRaid();
+  const nombre = inventarNombre();
+  const viejo = Number(await base.valor("insert into gld_personajes (nombre, gldcla_id, rol, es_principal) values ($1, app.gldcla_obtener_id('MAGO'), 'DPS', 'N') returning id", [nombre]));
+  const sumar = (apellido) => base.llamar(officer, "raid_sumar_externo", { p_evento: raid, p_nombre: nombre.toLowerCase(), p_apellido: apellido, p_clase: "MAGO", p_rol: "DPS" });
+  const cargados = async () => (await base.filas("select id, apellido, gldmie_id is not null as de_la_guild from gld_personajes where nombre = $1 order by id", [nombre])).map(({ id, ...demas }) => ({ id: Number(id), ...demas }));
+  await sumar(APELLIDO);
+  await sumar(APELLIDO.toUpperCase());
+  assert.deepEqual(await cargados(), [{ id: viejo, apellido: APELLIDO, de_la_guild: false }]);
+  // Con otro apellido es otra persona.
+  await sumar("Fuelle");
+  assert.deepEqual((await cargados()).map(({ apellido }) => apellido), [APELLIDO, "Fuelle"]);
+  // Si después entra a la guild, lo que jugó es suyo.
+  const invitar = () => base.llamar(officer, "miembro_invitar", { p_personajes: [{ nombre, apellido: APELLIDO, clase: "PALADIN", rol: "HEALER" }] });
+  await invitar();
+  assert.deepEqual((await cargados())[0], { id: viejo, apellido: APELLIDO, de_la_guild: true });
+  await base.falla(invitar, new RegExp(`^${nombre} ${APELLIDO} ya está cargado\\.$`));
 }));

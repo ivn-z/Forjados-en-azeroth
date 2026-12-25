@@ -18,6 +18,8 @@ Las contraseñas no se pueden traer: están cifradas con otro método, y no hay 
 
 Quien ya se haya registrado en la app nueva con el mismo personaje es la misma persona: se le suma lo que tenía y sigue con su contraseña.
 
+En la app anterior el apellido era optativo. Los personajes que vengan sin él entran igual, y a cada uno se lo pide su tablón.
+
 ## Los pasos
 
 1. Hacé una copia de Oracle, con la exportación de la aplicación y del esquema.

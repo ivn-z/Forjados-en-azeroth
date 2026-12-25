@@ -35,6 +35,8 @@ export const frases: Record<string, string> = {
   /* Inicio */
   "Inicio": "Home", "Tu tablón": "Your board", "No te queda nada pendiente.": "You're all caught up.", "Te queda 1 cosa pendiente.": "You have 1 thing left to do.",
   "No hay raids abiertas": "There are no open raids", "Cuando un officer abra una, la vas a ver acá.": "When an officer opens one, you'll see it here.", "Todavía no se anotó nadie.": "No one has signed up yet.",
+  "Es el segundo nombre de tu personaje en el juego. Ahora es obligatorio.": "It's your character's second name in the game. It's now required.", "Completar": "Fill in", "Apellido guardado.": "Last name saved.", "Apellidos guardados.": "Last names saved.",
+  "Nombre del personaje": "Character's first name", "Apellido del personaje": "Character's last name", "Falta el apellido del personaje.": "The character's last name is missing.", "Falta el apellido": "Last name missing",
   "Tus SR de": "Your SRs for", "Ya los hice": "Already done", "Primero anotate a esa raid.": "Sign up for that raid first.", "Listo, tus SR quedan como hechos.": "Done, your SRs are marked as made.",
   "1 pedido por resolver": "1 request to resolve", "Resolver": "Resolve", "Grupos de": "Groups for", "Está todo publicado y falta enviarlo.": "Everything is published but not sent yet.", "Queda 1 persona sin ubicar.": "1 person still has no group.",
   "Asistencia de": "Attendance for", "Tomar asistencia": "Take attendance", "Cargá quiénes fueron y qué ganaron, y cerrá la raid.": "Record who went and what they won, then close the raid.", "1 persona quiere entrar": "1 person wants to join", "Ver los pedidos": "See the requests",
@@ -67,7 +69,7 @@ export const frases: Record<string, string> = {
   "Te faltan tus SR": "You haven't made your SRs", "Ya hiciste tus SR": "You've made your SRs", "La lista está abierta": "The list is open", "Todavía no hay lista": "No list yet", "Todavía no hay lista.": "No list yet.",
   "Reservá los ítems que querés: si caen, los tiran solo quienes los reservaron.": "Reserve the items you want: if they drop, only whoever reserved them rolls.", "Para verlos o cambiarlos, abrí la lista.": "Open the list to see or change them.", "Abrir la lista": "Open the list",
   "Cuando un officer ponga el link, la vas a ver acá.": "When an officer adds the link, you'll see it here.", "Poné el link y la guild reserva desde acá.": "Add the link and the guild can reserve from here.",
-  "Elegí los ítems que querés y poné el nombre de tu personaje: al volver se marca solo.": "Pick the items you want and enter your character's name: it's marked automatically when you come back.",
+  "Elegí los ítems que querés y poné el nombre y apellido de tu personaje: al volver se marca solo.": "Pick the items you want and enter your character's first and last name: it's marked automatically when you come back.",
   "Estás en la lista. Para ver o cambiar tus ítems, abrila.": "You're on the list. Open it to see or change your items.", "Vimos tus SR en la lista.": "We found your SRs on the list.",
   "Avisaste que ya los hiciste": "You said you've made them", "Esa lista no existe": "That list doesn't exist", "softres.it no la encuentra. Revisá el link.": "softres.it can't find it. Check the link.",
   "softres.it no la encuentra. Avisale a un officer.": "softres.it can't find it. Let an officer know.", "softres.it no encuentra esta lista.": "softres.it can't find this list.",
@@ -283,6 +285,10 @@ const reglas: Regla[] = [
   [/^(.+), con este link entrás a la app de Forjados en Azeroth\. La primera vez elegís tu contraseña:$/, "$1, this link gets you into the Forjados en Azeroth app. The first time, you choose your password:"],
   [/^(.+), con este link elegís otra contraseña para la app de Forjados en Azeroth:$/, "$1, this link lets you choose a new password for the Forjados en Azeroth app:"],
   [/^Sirve una sola vez, hasta el (.+) a las (.+)\.$/, "It works only once, until $1 at $2."],
+  [/^Falta el apellido de (.+)$/, "$1 needs a last name"],
+  [/^Faltan (\d+) apellidos$/, "$1 last names missing"],
+  [/^Apellido de (.+)$/, "$1's last name"],
+  [/^(.+) ya está cargado\.$/, "$1 is already here."],
   [/^(.+) ya está cargado\. Si es otro que se llama igual, agregale el apellido\.$/, "$1 is already here. If it's someone else with the same name, add the last name."],
   [/^Cada persona puede tener hasta (\d+) personajes\.$/, "Each person can have up to $1 characters."],
   [/^Puede: (.+)$/, (todo: string, cuales: string) => {

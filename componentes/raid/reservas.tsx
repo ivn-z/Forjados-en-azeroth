@@ -33,7 +33,7 @@ function situacion({ raid, reservas, sr, arma }: Datos): [titulo: string, texto:
     return ["Ya hiciste tus SR", "Para verlos o cambiarlos, abrí la lista.", "HECHO"];
   }
   return leFaltan(raid)
-    ? ["Te faltan tus SR", "Elegí los ítems que querés y poné el nombre de tu personaje: al volver se marca solo.", "DUDA"]
+    ? ["Te faltan tus SR", "Elegí los ítems que querés y poné el nombre y apellido de tu personaje: al volver se marca solo.", "DUDA"]
     : ["La lista está abierta", "Reservá los ítems que querés: si caen, los tiran solo quienes los reservaron."];
 }
 

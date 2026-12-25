@@ -1,4 +1,4 @@
-import { avisa, crearPersona, entrar, expect, INICIO, inventarClave, inventarNombre, leerGm, tarjeta, test, valor, ventana, sql } from "./util";
+import { APELLIDO, avisa, crearPersona, entrar, expect, INICIO, inventarClave, inventarNombre, leerGm, tarjeta, test, valor, ventana, sql } from "./util";
 
 test("sin entrar no se ve nada, y después de entrar vuelve a donde iba", async ({ page }) => {
   const persona = await crearPersona();
@@ -57,7 +57,8 @@ test("en la beta, quien se registra entra en el momento y como officer", async (
   const clave = inventarClave();
   await page.goto("/ingresar");
   await page.getByRole("link", { name: "Crear mi cuenta", exact: true }).click();
-  await page.getByLabel("Personaje").fill(nombre);
+  await page.getByLabel("Nombre del personaje").fill(nombre);
+  await page.getByLabel("Apellido del personaje").fill(APELLIDO);
   await page.getByText("Chamán", { exact: true }).click();
   await page.getByText("Healer", { exact: true }).click();
   await page.getByLabel("Usuario para entrar").fill(nombre);
@@ -78,7 +79,8 @@ test("sin beta, el ingreso espera a que un officer lo acepte", async ({ page, ot
   const nombre = inventarNombre();
   const clave = inventarClave();
   await page.goto("/pedir-ingreso");
-  await page.getByLabel("Personaje").fill(nombre);
+  await page.getByLabel("Nombre del personaje").fill(nombre);
+  await page.getByLabel("Apellido del personaje").fill(APELLIDO);
   await page.getByText("Druida", { exact: true }).click();
   await page.getByText("DPS", { exact: true }).click();
   await page.getByLabel("Usuario para entrar").fill(nombre);

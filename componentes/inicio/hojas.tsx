@@ -6,6 +6,7 @@ import { lugarDado, respuestaDada } from "@/lib/textos";
 import type { PaginaInicio, Personaje, RaidAbierta } from "@/lib/tipos";
 import { BotonAccion } from "../accion";
 import { Enlace } from "../enlace";
+import { CompletarApellidos } from "../miembros/personaje";
 import { Casilla, NombreDeItem } from "../muestras";
 import { HacerReservas, Responder, RespuestasAMano } from "../raid/botones";
 import { Visto } from "./visto";
@@ -62,6 +63,17 @@ export function OtraRaid({ raid, personajes, t }: { raid: RaidAbierta; personaje
   );
 }
 
+/** El apellido es obligatorio, y estos personajes se cargaron cuando no lo era. */
+export function SinApellido({ personajes, t }: { personajes: Personaje[]; t: Traducir }) {
+  const nombres = personajes.map(({ nombre }) => nombre);
+  return (
+    <Hoja titulo={t(nombres.length === 1 ? `Falta el apellido de ${nombres[0]}` : `Faltan ${nombres.length} apellidos`)} botones={<CompletarApellidos personajes={personajes} />}>
+      {nombres.length > 1 && <p><b>{nombres.join(", ")}</b></p>}
+      <p>{t("Es el segundo nombre de tu personaje en el juego. Ahora es obligatorio.")}</p>
+    </Hoja>
+  );
+}
+
 export function SinReservar({ raid, t }: { raid: RaidAbierta; t: Traducir }) {
   return (
     <Hoja titulo={`${t("Tus SR de")} ${raid.raid}`} botones={
@@ -70,7 +82,7 @@ export function SinReservar({ raid, t }: { raid: RaidAbierta; t: Traducir }) {
         <BotonAccion accion={reservasHechas.bind(null, raid.id)}>Ya los hice</BotonAccion>
       </>
     }>
-      <p>{t("Elegí los ítems que querés y poné el nombre de tu personaje: al volver se marca solo.")}</p>
+      <p>{t("Elegí los ítems que querés y poné el nombre y apellido de tu personaje: al volver se marca solo.")}</p>
     </Hoja>
   );
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enLaBase } from "./util.mjs";
+import { APELLIDO, enLaBase } from "./util.mjs";
 
 /* La página de inicio: a cada uno lo suyo. */
 
@@ -51,7 +51,7 @@ test("los SR se marcan hechos, y si cambia de personaje vuelven a faltar", enLaB
   assert.equal((await mia()).reservo, false);
   await base.llamar(raider, "reservas_hechas", { p_evento: raid });
   assert.equal((await mia()).reservo, true);
-  const alt = Number(await base.llamar(raider, "personaje_agregar", { p_nombre: `Alt${raider.nombre}`, p_apellido: null, p_clase: "DRUIDA", p_rol: "HEALER" })
+  const alt = Number(await base.llamar(raider, "personaje_agregar", { p_nombre: `Alt${raider.nombre}`, p_apellido: APELLIDO, p_clase: "DRUIDA", p_rol: "HEALER" })
     || await base.valor("select id from gld_personajes where gldmie_id = $1 and es_principal = 'N'", [raider.miembro]));
   await base.llamar(raider, "raid_responder", { p_evento: raid, p_respuesta: "VOY", p_personaje: alt });
   assert.equal((await mia()).reservo, false);

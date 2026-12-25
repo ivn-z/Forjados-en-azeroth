@@ -49,7 +49,7 @@ export async function anotarA(evento: number, personaje: number) {
 }
 
 export async function sumarExterno(evento: number, datos: Datos) {
-  return hacer("raid_sumar_externo", { p_evento: evento, p_nombre: datos.personaje, p_clase: datos.clase, p_rol: datos.rol }, "Sumado: ya está para ubicar en un grupo.");
+  return hacer("raid_sumar_externo", { p_evento: evento, p_nombre: datos.personaje, p_apellido: datos.apellido, p_clase: datos.clase, p_rol: datos.rol }, "Sumado: ya está para ubicar en un grupo.");
 }
 
 export async function cancelarRaid(evento: number) {

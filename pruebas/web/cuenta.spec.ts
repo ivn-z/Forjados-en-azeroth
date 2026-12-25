@@ -1,4 +1,4 @@
-import { avisa, crearPersona, entrar, expect, inventarClave, panel, sql, tarjeta, test, ventana } from "./util";
+import { APELLIDO, avisa, crearPersona, entrar, expect, inventarClave, panel, sql, tarjeta, test, ventana } from "./util";
 
 test("cada uno maneja sus personajes", async ({ page }) => {
   const persona = await crearPersona();
@@ -7,6 +7,7 @@ test("cada uno maneja sus personajes", async ({ page }) => {
   await page.goto("/cuenta");
   await page.getByRole("button", { name: "Agregar un personaje" }).click();
   await ventana(page).getByLabel("Nombre").fill(otro.toLowerCase());
+  await ventana(page).getByLabel("Apellido").fill(APELLIDO);
   await ventana(page).getByText("Cazador").click();
   await ventana(page).getByText("DPS").click();
   await ventana(page).getByRole("button", { name: "Guardar" }).click();

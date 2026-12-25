@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enLaBase, inventarNombre } from "./util.mjs";
+import { APELLIDO, enLaBase, inventarNombre } from "./util.mjs";
 
 /* Las reservas que se leen de softres.it. Acá contesta uno de mentira: nunca se sale a internet. */
 
@@ -81,7 +81,7 @@ test("reconoce a cada uno por su personaje, aunque lo haya escrito distinto o fa
   await apellidar(gente.corto, "Martillo");
   await apellidar(gente.distinto, "Tenaza");
   const alt = inventarNombre();
-  await base.llamar(gente.alt, "personaje_agregar", { p_nombre: alt, p_apellido: null, p_clase: "DRUIDA", p_rol: "HEALER" });
+  await base.llamar(gente.alt, "personaje_agregar", { p_nombre: alt, p_apellido: APELLIDO, p_clase: "DRUIDA", p_rol: "HEALER" });
   const raid = await raidConLista(base, ...Object.values(gente));
   await contesta(base, 200, lista([
     reserva(`  ${gente.igual.nombre.toLowerCase().replace("prueba", "pruébá")}   yunque-Reino`, [1]), // tildes, espacios y reino

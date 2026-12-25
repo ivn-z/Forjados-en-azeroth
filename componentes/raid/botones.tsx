@@ -109,7 +109,7 @@ export function SumarExterno({ evento }: { evento: number }) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
   const [hacer, yendo] = useAccion();
-  const formulario = useFormulario(["personaje", "clase", "rol"]);
+  const formulario = useFormulario(["personaje", "apellido", "clase", "rol"]);
   const cerrar = () => setAbierta(false);
   return (
     <>
@@ -124,7 +124,8 @@ export function SumarExterno({ evento }: { evento: number }) {
           }}>
           <ConFallas formulario={formulario}>
             <div className="campos">
-              <Entrada nombre="personaje" etiqueta="Personaje" maxLength={40} />
+              <Entrada nombre="personaje" etiqueta="Nombre del personaje" medida="medio" maxLength={40} />
+              <Entrada nombre="apellido" etiqueta="Apellido del personaje" medida="medio" maxLength={40} />
               <OpcionesDeClase />
               <OpcionesDeRol />
             </div>

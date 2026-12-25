@@ -28,6 +28,7 @@ export interface Persona {
 
 /** Contraseñas de un rato, distintas en cada corrida. */
 export const inventarClave = () => randomBytes(12).toString("base64url");
+export const APELLIDO = "Martillo";
 export const inventarNombre = () => `Prueba${Array.from({ length: 7 }, () => String.fromCharCode(97 + randomInt(26))).join("")}`;
 
 interface Datos {
@@ -42,7 +43,7 @@ interface Datos {
 export async function crearPersona({ rango = "RAIDER", clase = "MAGO", rol = "DPS", situacion = "ACTIVO", permisos }: Datos = {}): Promise<Persona> {
   const nombre = inventarNombre();
   const persona = { usuario: nombre.toUpperCase(), clave: inventarClave(), nombre };
-  const miembro = Number(await valor("select app.segusu_crear_persona($1, $2, $3, $4, $5, null, $6, $7)", [rango, situacion, persona.usuario, persona.clave, nombre, clase, rol]));
+  const miembro = Number(await valor("select app.segusu_crear_persona($1, $2, $3, $4, $5, $6, $7, $8)", [rango, situacion, persona.usuario, persona.clave, nombre, APELLIDO, clase, rol]));
   for (const codigo of permisos ?? []) {
     await sql(`insert into seg_permisos_usuarios (segusu_id, segper_id)
       select segusu.id, segper.id from seg_usuarios segusu, seg_permisos segper where segusu.gldmie_id = $1 and segper.codigo = $2

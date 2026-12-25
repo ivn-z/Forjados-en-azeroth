@@ -36,7 +36,7 @@ export default async function Pagina() {
               }>
                 <h3 className="nombre" data-clase={uno.clase}>{`${uno.nombre} ${uno.apellido ?? ""}`.trim()}</h3>
                 <p>{t(`${uno.clase}, ${roles[uno.rol]}`)}</p>
-                <p>{t(jugadas(uno.raids))}</p>
+                <p>{t(uno.apellido ? jugadas(uno.raids) : "Falta el apellido")}</p>
               </Tarjeta>
             ))}
           </ul>

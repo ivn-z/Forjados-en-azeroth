@@ -50,6 +50,28 @@ test("un raider ve lo que le falta a él, y responde la raid desde ahí", async 
   await expect(page).toHaveURL(new RegExp(`/raid\\?ver=${raid}$`));
 });
 
+test("a quien cargó sus personajes sin apellido, el tablón se lo pide", async ({ page }) => {
+  const raider = await crearPersona();
+  const alt = `${raider.nombre}alt`;
+  await sql("update gld_personajes set apellido = null where gldmie_id = $1", [raider.miembro]);
+  await sql("insert into gld_personajes (gldmie_id, gldcla_id, nombre, rol, es_principal) values ($1, app.gldcla_obtener_id('DRUIDA'), $2, 'HEALER', 'N')", [raider.miembro, alt]);
+  const cuantas = await abiertas();
+  await entrar(page, raider);
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas + 1));
+  const faltan = hoja(page, "Faltan 2 apellidos");
+  await faltan.getByRole("button", { name: "Completar" }).click();
+  await ventana(page).getByLabel(`Apellido de ${raider.nombre}`, { exact: true }).fill("de la montaña");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await expect(ventana(page).locator(".falla")).toHaveText(`Falta completar: Apellido de ${alt}.`);
+  await ventana(page).getByLabel(`Apellido de ${alt}`).fill("Rama");
+  await ventana(page).getByRole("button", { name: "Guardar" }).click();
+  await avisa(page, "Apellidos guardados.");
+  await expect(faltan).toHaveCount(0);
+  await expect(page.locator(".letrero")).toContainText(resumen(cuantas));
+  await page.goto("/cuenta");
+  await expect(page.locator(".tarjeta h3")).toHaveText([`${raider.nombre} De La Montaña`, `${alt} Rama`]);
+});
+
 test("los SR y los avisos se recuerdan hasta que cada uno dice que ya está", async ({ page }) => {
   const raider = await crearPersona();
   const raid = await abrirLaProxima("Hyjal Summit");

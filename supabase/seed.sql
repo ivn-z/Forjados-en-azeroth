@@ -22,41 +22,42 @@ begin
   -- Las listas de ejemplo no existen: a softres.it no se le pregunta por ellas.
   update public.seg_parametros set valor = 0 where codigo = 'SOFTRES_SEGUNDOS';
 
-  -- La gente y sus personajes. El primero de cada uno es su main.
+  -- La gente y sus personajes. El primero de cada uno es su main. Morvain se cargó cuando
+  -- el apellido no era obligatorio: a él se lo pide el tablón.
   for f in
     select * from (values
-      ('Elyndra',  'OFFICER', 'SACERDOTE', 'HEALER', 210, 'Elyrel',  'DRUIDA',   'HEALER'),
-      ('Vexa',     'OFFICER', 'MAGO',      'DPS',    205, 'Vexilia',  'BRUJO',    'DPS'),
-      ('Kaelmar',  'RAIDER',  'PALADIN',   'HEALER', 180, null, null, null),
-      ('Sylwen',   'RAIDER',  'DRUIDA',    'TANQUE', 178, 'Sylvara',  'CAZADOR',  'DPS'),
-      ('Narela',   'RAIDER',  'DRUIDA',    'HEALER', 150, null, null, null),
-      ('Rokgar',   'RAIDER',  'PICARO',    'DPS',    149, null, null, null),
-      ('Lunaria',  'RAIDER',  'CAZADOR',   'DPS',    140, null, null, null),
-      ('Orvek',    'RAIDER',  'BRUJO',     'DPS',    122, null, null, null),
-      ('Zarha',    'RAIDER',  'CHAMAN',    'DPS',    121, 'Zarhika',  'SACERDOTE', 'HEALER'),
-      ('Brumdir',  'RAIDER',  'GUERRERO',  'TANQUE', 95, null, null, null),
-      ('Thessa',   'PRUEBA',  'SACERDOTE', 'DPS',    30, null, null, null),
-      ('Morvain',  'PRUEBA',  'MAGO',      'DPS',    12, null, null, null),
-      ('Quillan',  'SOCIAL',  'CAZADOR',   'DPS',    60, null, null, null))
-      gente (nombre, rango, clase, rol, hace, alt, alt_clase, alt_rol)
+      ('Elyndra', 'Alba',    'OFFICER', 'SACERDOTE', 'HEALER', 210, 'Elyrel',  'DRUIDA',    'HEALER'),
+      ('Vexa',    'Ceniza',  'OFFICER', 'MAGO',      'DPS',    205, 'Vexilia', 'BRUJO',     'DPS'),
+      ('Kaelmar', 'Yunque',  'RAIDER',  'PALADIN',   'HEALER', 180, null,      null,        null),
+      ('Sylwen',  'Roble',   'RAIDER',  'DRUIDA',    'TANQUE', 178, 'Sylvara', 'CAZADOR',   'DPS'),
+      ('Narela',  'Rocío',   'RAIDER',  'DRUIDA',    'HEALER', 150, null,      null,        null),
+      ('Rokgar',  'Filo',    'RAIDER',  'PICARO',    'DPS',    149, null,      null,        null),
+      ('Lunaria', 'Vientos', 'RAIDER',  'CAZADOR',   'DPS',    140, null,      null,        null),
+      ('Orvek',   'Sombra',  'RAIDER',  'BRUJO',     'DPS',    122, null,      null,        null),
+      ('Zarha',   'Trueno',  'RAIDER',  'CHAMAN',    'DPS',    121, 'Zarhika', 'SACERDOTE', 'HEALER'),
+      ('Brumdir', 'Escudo',  'RAIDER',  'GUERRERO',  'TANQUE', 95,  null,      null,        null),
+      ('Thessa',  'Niebla',  'PRUEBA',  'SACERDOTE', 'DPS',    30,  null,      null,        null),
+      ('Morvain', null,      'PRUEBA',  'MAGO',      'DPS',    12,  null,      null,        null),
+      ('Quillan', 'Arco',    'SOCIAL',  'CAZADOR',   'DPS',    60,  null,      null,        null))
+      gente (nombre, apellido, rango, clase, rol, hace, alt, alt_clase, alt_rol)
   loop
     insert into public.gld_miembros (nombre, rango, fecha_alta, situacion)
     values (f.nombre, f.rango, v_hoy - f.hace, 'ACTIVO') returning id into v_id;
-    insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, rol, es_principal)
-    values (v_id, gldcla_obtener_id(f.clase), f.nombre, f.rol, 'S');
+    insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, apellido, rol, es_principal)
+    values (v_id, gldcla_obtener_id(f.clase), f.nombre, f.apellido, f.rol, 'S');
     if f.alt is not null then
-      insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, rol, es_principal)
-      values (v_id, gldcla_obtener_id(f.alt_clase), f.alt, f.alt_rol, 'N');
+      insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, apellido, rol, es_principal)
+      values (v_id, gldcla_obtener_id(f.alt_clase), f.alt, f.apellido, f.alt_rol, 'N');
     end if;
     insert into public.seg_usuarios (gldmie_id, usuario, situacion) values (v_id, upper(f.nombre), 'ACTIVO');
   end loop;
 
   insert into public.gld_miembros (nombre, rango, fecha_alta, fecha_baja, motivo_baja, situacion)
   values ('Dornak', 'RAIDER', v_hoy - 190, v_hoy - 20, 'Se mudó y no llega a los horarios.', 'INACTIVO') returning id into v_id;
-  insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, rol, es_principal) values (v_id, gldcla_obtener_id('GUERRERO'), 'Dornak', 'DPS', 'S');
+  insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, apellido, rol, es_principal) values (v_id, gldcla_obtener_id('GUERRERO'), 'Dornak', 'Fuelle', 'DPS', 'S');
   insert into public.gld_miembros (nombre, rango, mensaje_ingreso, situacion)
   values ('Elandra', 'PRUEBA', 'Juego martes y sábados. Vengo de Classic con todo hecho.', 'NUEVO') returning id into v_id;
-  insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, rol, es_principal) values (v_id, gldcla_obtener_id('CHAMAN'), 'Elandra', 'HEALER', 'S');
+  insert into public.gld_personajes (gldmie_id, gldcla_id, nombre, apellido, rol, es_principal) values (v_id, gldcla_obtener_id('CHAMAN'), 'Elandra', 'Marea', 'HEALER', 'S');
 
   -- Raids: tres abiertas y cuatro que ya se jugaron.
   for f in

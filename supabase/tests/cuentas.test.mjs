@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enLaBase, inventarClave, inventarNombre } from "./util.mjs";
+import { APELLIDO, enLaBase, inventarClave, inventarNombre } from "./util.mjs";
 
 const registrar = (base, datos = {}) => {
   const nombre = inventarNombre();
-  const suyos = { p_usuario: nombre, p_clave: inventarClave(), p_personaje: nombre, p_apellido: null, p_clase: "MAGO", p_rol: "DPS", p_mensaje: null, p_discord: null, ...datos };
+  const suyos = { p_usuario: nombre, p_clave: inventarClave(), p_personaje: nombre, p_apellido: APELLIDO, p_clase: "MAGO", p_rol: "DPS", p_mensaje: null, p_discord: null, ...datos };
   return base.llamar(null, "registrar", suyos).then(() => suyos);
 };
 const beta = (base, abierta) => base.filas("update seg_parametros set valor = $1 where codigo = 'BETA_ABIERTA'", [abierta ? "1" : "0"]);
@@ -103,9 +103,10 @@ test("hay un solo GM de instalación, y su código no sirve dos veces", enLaBase
   const codigo = await base.valor("select app.instalacion_codigo()");
   const datos = () => {
     const nombre = inventarNombre();
-    return { p_codigo: codigo, p_usuario: nombre, p_clave: inventarClave(), p_personaje: nombre, p_apellido: null, p_clase: "MAGO", p_rol: "DPS" };
+    return { p_codigo: codigo, p_usuario: nombre, p_clave: inventarClave(), p_personaje: nombre, p_apellido: APELLIDO, p_clase: "MAGO", p_rol: "DPS" };
   };
   await base.falla(() => base.llamar(null, "crear_gm", { ...datos(), p_codigo: "AAAA-AAAA-AAAA" }), /no es válido/);
+  await base.falla(() => base.llamar(null, "crear_gm", { ...datos(), p_apellido: null }), /^Falta el apellido del personaje\.$/);
   await base.llamar(null, "crear_gm", datos());
   await base.falla(() => base.llamar(null, "crear_gm", datos()), /ya tiene GM/);
 }));

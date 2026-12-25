@@ -1,4 +1,4 @@
-import { expect, guardarGm, INICIO, inventarClave, inventarNombre, test, valor, sql } from "./util";
+import { APELLIDO, expect, guardarGm, INICIO, inventarClave, inventarNombre, test, valor, sql } from "./util";
 
 /* Crea al primer GM desde su página o, si la base ya tenía uno, le pone una contraseña de prueba. */
 test("el primer GM se crea con el código de instalación", async ({ page }) => {
@@ -19,9 +19,10 @@ test("el primer GM se crea con el código de instalación", async ({ page }) => 
   await page.goto("/ingresar");
   await page.getByRole("link", { name: "Crear mi cuenta de GM" }).click();
   await page.getByRole("button", { name: "Crear la cuenta y entrar" }).click();
-  await expect(page.locator(".falla")).toHaveCount(7);
+  await expect(page.locator(".falla")).toHaveCount(8);
 
-  await page.getByLabel("Personaje").fill(nombre.toLowerCase());
+  await page.getByLabel("Nombre del personaje").fill(nombre.toLowerCase());
+  await page.getByLabel("Apellido del personaje").fill(APELLIDO.toLowerCase());
   await page.getByText("Guerrero", { exact: true }).click();
   await page.getByText("Tanque", { exact: true }).click();
   await page.getByLabel("Usuario para entrar").fill(nombre);

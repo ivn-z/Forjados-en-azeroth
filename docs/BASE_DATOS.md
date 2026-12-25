@@ -7,7 +7,7 @@ PostgreSQL 17 en Supabase. Son 28 tablas en `public`: las 24 de Oracle, con los 
 | Tabla | Qué guarda |
 |---|---|
 | `gld_miembros` | Las personas: rango, altas y bajas |
-| `gld_personajes` | Sus personajes, el main y los alts. Sin miembro, es alguien de afuera que vino a una raid |
+| `gld_personajes` | Sus personajes, el main y los alts. Sin miembro, es alguien de afuera que vino a una raid. El apellido es obligatorio al cargarlos: a quien no lo tenga de antes se lo pide su tablón |
 | `gld_clases`, `gld_raids`, `gld_guias` | Catálogos |
 | `gld_items` | Los ítems del juego, en español y en inglés |
 | `gld_eventos`, `gld_eventos_cores` | Cada raid con fecha, y lo propio de cada core: SoftReserve, jefes caídos y log |
