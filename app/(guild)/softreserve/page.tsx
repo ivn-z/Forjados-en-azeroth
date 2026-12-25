@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import { Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { CopiarLink, HacerReservas, PonerLink } from "@/componentes/raid/botones";
 import { leer } from "@/lib/base";
 import { cuando } from "@/lib/fechas";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import { sesion } from "@/lib/sesion";
 import type { Reserva } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "SoftReserve" };
+export const generateMetadata = titulo("SoftReserve");
 
 export default async function Pagina() {
   const [reservas, { permisos }, t] = await Promise.all([leer<Reserva[]>("pagina_reservas"), sesion(), traductor()]);

@@ -1,20 +1,19 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { leerAviso } from "@/acciones/raid";
 import { BotonAccion } from "@/componentes/accion";
+import { Enlace } from "@/componentes/enlace";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { HacerReservas, NuevaRaid, Responder } from "@/componentes/raid/botones";
 import { Raids } from "@/componentes/raid/piezas";
 import { Tablero } from "@/componentes/raid/tablero";
 import { leer } from "@/lib/base";
 import { cuando, dia, falta, proximaNoche } from "@/lib/fechas";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { sesion } from "@/lib/sesion";
 import { roles } from "@/lib/textos";
 import type { PaginaRaid, RaidAbierta, Respuesta, Rol } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Raids" };
+export const generateMetadata = titulo("Raids");
 
 const RESPUESTAS: Record<Respuesta, string> = { VOY: "vas", TARDE: "llegás tarde", DUDA: "no sabés", NO: "no vas" };
 const COLUMNAS: [Rol, string][] = [["TANQUE", "Tanques"], ["HEALER", "Healers"], ["DPS", "DPS"]];
@@ -49,8 +48,8 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={raid?.raid ?? t("Raid")}
         bajada={t(raid ? `${cuando(raid.inicio)}${falta(raid.inicio)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")}>
-        {raid && permisos.includes("GRUPOS") && <Link className="boton" href={`/raid/grupos?ver=${raid.id}`}>{t("Armar grupos")}</Link>}
-        {permisos.includes("ASISTENCIA") && <Link className="boton" href="/raid/asistencia">{t("Asistencia y loot")}</Link>}
+        {raid && permisos.includes("GRUPOS") && <Enlace className="boton" href={`/raid/grupos?ver=${raid.id}`}>{t("Armar grupos")}</Enlace>}
+        {permisos.includes("ASISTENCIA") && <Enlace className="boton" href="/raid/asistencia">{t("Asistencia y loot")}</Enlace>}
         {datos.opciones && <NuevaRaid opciones={datos.opciones} inicio={proximaNoche()} />}
       </Titulo>
       <div className="cuerpo">
@@ -85,7 +84,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
               <div className="botones">
                 <Responder raid={raid} personajes={datos.personajes} />
                 {raid.reservas === 1 && raid.softres && <HacerReservas link={raid.softres} clase="" />}
-                {raid.reservas > 1 && <Link className="boton" href="/softreserve">{t("Hacer mis SR")}</Link>}
+                {raid.reservas > 1 && <Enlace className="boton" href="/softreserve">{t("Hacer mis SR")}</Enlace>}
               </div>
             </div>
           </Panel>

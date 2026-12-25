@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { Yendo } from "../barra";
+import { Enlace } from "../enlace";
+import { MISMA_PANTALLA } from "../pasos";
 
 export interface RaidParaElegir {
   id: number;
@@ -15,9 +15,9 @@ export function Raids({ raids, elegida, ruta, titulo }: { raids: RaidParaElegir[
       <ul className="piezas raids">
         {raids.map(({ id, raid, icono, detalle }) => (
           <li key={id}>
-            <Link className={`pieza ${id === elegida ? "es-elegida" : ""}`} href={`${ruta}?ver=${id}`} aria-current={id === elegida ? "page" : undefined} scroll={false}>
-              <span className="pieza-icono"><img src={icono} alt="" width={60} height={60} /></span><b>{raid}</b><small>{detalle}</small><Yendo />
-            </Link>
+            <Enlace className={`pieza ${id === elegida ? "es-elegida" : ""}`} href={`${ruta}?ver=${id}`} aria-current={id === elegida ? "page" : undefined} scroll={false} transitionTypes={MISMA_PANTALLA}>
+              <span className="pieza-icono"><img src={icono} alt="" width={60} height={60} /></span><b>{raid}</b><small>{detalle}</small>
+            </Enlace>
           </li>
         ))}
       </ul>

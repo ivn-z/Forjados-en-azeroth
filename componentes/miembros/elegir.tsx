@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
-import { createPortal } from "react-dom";
 import { Lista } from "../campos";
+import { Yendo } from "../enlace";
+import { MISMA_PANTALLA } from "../pasos";
 
 /** De quién es el historial que se está mirando. */
 export function ElegirMiembro({ miembros, elegido }: { miembros: { id: number; nombre: string }[]; elegido: number }) {
@@ -17,10 +18,10 @@ export function ElegirMiembro({ miembros, elegido }: { miembros: { id: number; n
           const id = Number(evento.target.value);
           empezar(() => {
             ponerYa(id);
-            enrutador.push(`/historial?de=${id}`, { scroll: false });
+            enrutador.push(`/historial?de=${id}`, { scroll: false, transitionTypes: MISMA_PANTALLA });
           });
         }} />
-      {yendo && createPortal(<div className="yendo" aria-hidden="true" />, document.body)}
+      {yendo && <Yendo />}
     </div>
   );
 }

@@ -1,19 +1,18 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { anularLoot, cerrarRaid, completarAsistencia } from "@/acciones/raid";
 import { BotonAccion } from "@/componentes/accion";
+import { Enlace } from "@/componentes/enlace";
 import { Cara, Casilla, NombreDeItem, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { CargarLoot, CargarResultado, Estados, PegarNombres } from "@/componentes/raid/asistencia";
 import { Raids } from "@/componentes/raid/piezas";
 import { leer } from "@/lib/base";
 import { dia } from "@/lib/fechas";
-import { idiomas, traductor } from "@/lib/idioma/servidor";
+import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { exigir } from "@/lib/sesion";
 import { jefes } from "@/lib/textos";
 import type { PaginaAsistencia } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Asistencia y loot" };
+export const generateMetadata = titulo("Asistencia y loot");
 
 export default async function Pagina({ searchParams }: PageProps<"/raid/asistencia">) {
   const ver = numero((await searchParams).ver);
@@ -24,7 +23,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid/asistenc
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={t("Asistencia y loot")}
         bajada={t(raid ? `${raid.raid}, ${dia(raid.inicio)}. ${raid.cerrada ? "Está cerrada: lo que cambies se ve en el historial" : "Sigue abierta"}` : "Todavía no hay raids.")}>
-        <Link className="boton" href="/raid">{t("Volver a las raids")}</Link>
+        <Enlace className="boton" href="/raid">{t("Volver a las raids")}</Enlace>
         {raid && !raid.cerrada && (
           <BotonAccion clase="caliente" accion={cerrarRaid.bind(null, raid.id)}
             pregunta={["¿Cerrar la raid? Pasa al historial de todos y ya no se pueden cambiar los grupos. La asistencia y el loot los podés corregir después.", "Cerrar la raid"]}>Cerrar la raid</BotonAccion>

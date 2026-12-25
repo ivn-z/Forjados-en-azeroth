@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Yendo } from "@/componentes/barra";
+import { Enlace } from "@/componentes/enlace";
 import { Panel, Titulo } from "@/componentes/muestras";
 import { leer } from "@/lib/base";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import type { Guia } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Guía" };
+export const generateMetadata = titulo("Guía");
 
 export default async function Pagina({ params }: PageProps<"/guias/[id]">) {
   const { id } = await params;
@@ -22,9 +20,9 @@ export default async function Pagina({ params }: PageProps<"/guias/[id]">) {
   return (
     <>
       <Titulo escena="guarida" titulo={t(guia.nombre)} bajada={t(guia.seccion)}>
-        {anterior && <Link className="boton" href={`/guias/${anterior.id}`}>{t("Anterior")}<Yendo /></Link>}
-        {siguiente && <Link className="boton" href={`/guias/${siguiente.id}`}>{t("Siguiente")}<Yendo /></Link>}
-        <Link className="boton" href="/guias">{t("Todas las guías")}<Yendo /></Link>
+        {anterior && <Enlace className="boton" href={`/guias/${anterior.id}`}>{t("Anterior")}</Enlace>}
+        {siguiente && <Enlace className="boton" href={`/guias/${siguiente.id}`}>{t("Siguiente")}</Enlace>}
+        <Enlace className="boton" href="/guias">{t("Todas las guías")}</Enlace>
       </Titulo>
       <div className="cuerpo">
         <Panel>

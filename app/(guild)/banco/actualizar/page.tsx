@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import { Planilla } from "@/componentes/banco/planilla";
 import { Titulo } from "@/componentes/muestras";
 import { Partes } from "@/componentes/partes";
 import { leer } from "@/lib/base";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import { exigir } from "@/lib/sesion";
 import type { ItemHallado } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Actualizar el banco" };
+export const generateMetadata = titulo("Actualizar el banco");
 
 export default async function Pagina() {
   await exigir("BANCO");

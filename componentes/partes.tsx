@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { traductor } from "@/lib/idioma/servidor";
 import { sesion } from "@/lib/sesion";
 import type { Permiso } from "@/lib/tipos";
-import { Yendo } from "./barra";
+import { Enlace } from "./enlace";
 
 type Parte = { ruta: string; texto: string; detalle: string; icono: string; permiso?: Permiso };
 
@@ -29,9 +28,9 @@ export async function Partes({ de, actual }: { de: "banco" | "miembros"; actual:
       <ul className="piezas partes">
         {partes.map(({ ruta, texto, detalle, icono }) => (
           <li key={ruta}>
-            <Link className={`pieza ${ruta === actual ? "es-elegida" : ""}`} href={ruta} aria-current={ruta === actual ? "page" : undefined}>
-              <span className="pieza-icono" data-icono={icono} /><b>{t(texto)}</b><small>{t(detalle)}</small><Yendo />
-            </Link>
+            <Enlace className={`pieza ${ruta === actual ? "es-elegida" : ""}`} href={ruta} aria-current={ruta === actual ? "page" : undefined}>
+              <span className="pieza-icono" data-icono={icono} /><b>{t(texto)}</b><small>{t(detalle)}</small>
+            </Enlace>
           </li>
         ))}
       </ul>

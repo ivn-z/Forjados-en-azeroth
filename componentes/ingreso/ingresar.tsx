@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { ingresar } from "@/acciones/ingreso";
 import { useTextos } from "@/lib/idioma/cliente";
 import type { InfoDeIngreso } from "@/lib/ingreso";
 import { Clave, ConFallas, Entrada, Tilde, useFormulario } from "../campos";
+import { Enlace } from "../enlace";
 import { Caja } from "./caja";
 import { useMandar } from "./mandar";
 
@@ -22,9 +22,9 @@ export function Ingresar({ info, volver }: { info: InfoDeIngreso; volver?: strin
       }}
       otras={
         <>
-          <Link className="boton enlace" href="/pedir-ingreso">{t(info.beta ? "Crear mi cuenta" : "Pedir ingreso a la guild")}</Link>
-          <Link className="boton enlace" href="/invitacion">{t("Tengo un código")}</Link>
-          {!info.hay_gm && <Link className="boton enlace" href="/primer-gm">{t("Crear mi cuenta de GM")}</Link>}
+          <Enlace className="boton enlace" href="/pedir-ingreso">{t(info.beta ? "Crear mi cuenta" : "Pedir ingreso a la guild")}</Enlace>
+          <Enlace className="boton enlace" href="/invitacion">{t("Tengo un código")}</Enlace>
+          {!info.hay_gm && <Enlace className="boton enlace" href="/primer-gm">{t("Crear mi cuenta de GM")}</Enlace>}
         </>
       }>
       <ConFallas formulario={formulario}>

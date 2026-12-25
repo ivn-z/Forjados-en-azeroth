@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import { cancelarPedido } from "@/acciones/banco";
 import { BotonAccion } from "@/componentes/accion";
 import { Casilla, NombreDeItem, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { Partes } from "@/componentes/partes";
 import { leer } from "@/lib/base";
 import { fecha } from "@/lib/fechas";
-import { idiomas, traductor } from "@/lib/idioma/servidor";
+import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import type { Pedido } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Mis pedidos" };
+export const generateMetadata = titulo("Mis pedidos");
 
 function situacion({ estado, entregado, resuelto_por: quien }: Pedido): string {
   switch (estado) {

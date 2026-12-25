@@ -1,4 +1,5 @@
 import "server-only";
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { IDIOMA, IDIOMA_ITEMS } from "../galletas";
@@ -17,4 +18,9 @@ export const idiomas = cache(async (): Promise<{ idioma: Idioma; items: Idioma }
 export async function traductor(): Promise<(texto: string) => string> {
   const { idioma } = await idiomas();
   return idioma === "en" ? decir : (texto) => texto;
+}
+
+/** El título de la pestaña, en el idioma de quien mira. */
+export function titulo(texto: string): () => Promise<Metadata> {
+  return async () => ({ title: (await traductor())(texto) });
 }

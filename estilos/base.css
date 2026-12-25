@@ -29,16 +29,19 @@ html:has(.es-guarida) { --amb: #66293F; --alto: #8E3C48; --hondo: #461D38; }
 html:has(.es-boveda) { --amb: #2A5560; --alto: #3F7476; --hondo: #1E414C; }
 html:has(.es-campamento) { --amb: #41427A; --alto: #5E5EA0; --hondo: #2E3060; }
 
+/* Cuando la página ya está quieta se bajan los otros cuadros: al ir a un lugar por primera vez, el suyo ya está */
+.con-cuadros .lugar::after { content: ""; position: absolute; width: 1px; height: 1px; opacity: 0; background-image: url("./img/cumbre.webp"), url("./img/tumulo.webp"), url("./img/guarida.webp"), url("./img/boveda.webp"), url("./img/campamento.webp"); }
+
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--hondo); scrollbar-color: #D9954F transparent; -webkit-text-size-adjust: 100%; }
 body { min-height: 100vh; margin: 0; background: transparent; color: var(--hueso); font: 500 1.0625rem/1.4 var(--texto); font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
-body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--velo), url("./img/fragua.webp") 60% 40% / cover no-repeat, var(--fondo); }
-html:has(.es-cumbre) body::before { background-image: var(--velo), url("./img/cumbre.webp"), var(--fondo); }
-html:has(.es-tumulo) body::before { background-image: var(--velo), url("./img/tumulo.webp"), var(--fondo); }
-html:has(.es-guarida) body::before { background-image: var(--velo), url("./img/guarida.webp"), var(--fondo); }
-html:has(.es-boveda) body::before { background-image: var(--velo), url("./img/boveda.webp"), var(--fondo); }
-html:has(.es-campamento) body::before { background-image: var(--velo), url("./img/campamento.webp"), var(--fondo); }
+.lugar { position: fixed; inset: 0; z-index: -1; background: var(--velo), url("./img/fragua.webp") 60% 40% / cover no-repeat, var(--fondo); }
+html:has(.es-cumbre) .lugar { background-image: var(--velo), url("./img/cumbre.webp"), var(--fondo); }
+html:has(.es-tumulo) .lugar { background-image: var(--velo), url("./img/tumulo.webp"), var(--fondo); }
+html:has(.es-guarida) .lugar { background-image: var(--velo), url("./img/guarida.webp"), var(--fondo); }
+html:has(.es-boveda) .lugar { background-image: var(--velo), url("./img/boveda.webp"), var(--fondo); }
+html:has(.es-campamento) .lugar { background-image: var(--velo), url("./img/campamento.webp"), var(--fondo); }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 a { color: var(--paja); }
@@ -59,10 +62,10 @@ small.suave { font-size: 1rem; }
 .menu { flex: 1; min-width: 0; }
 .menu ul { display: flex; justify-content: center; gap: 6px; }
 .menu a { position: relative; display: flex; align-items: center; justify-content: center; min-height: 72px; padding: 0 16px; color: var(--suave); font-size: 1.125rem; font-weight: 700; line-height: 1.2; text-decoration: none; transition: color .25s; }
-.menu a::before { content: ""; position: absolute; inset: auto 16px 0; height: 4px; border-radius: 4px 4px 0 0; background: linear-gradient(90deg, #FFD98A, #F09A48 38%, #C4597A 72%, #8C86E0); transform: scaleX(0); transition: transform .32s; }
+.menu a::before, .aqui { content: ""; position: absolute; inset: auto 16px 0; height: 4px; border-radius: 4px 4px 0 0; background: linear-gradient(90deg, #FFD98A, #F09A48 38%, #C4597A 72%, #8C86E0); }
+.menu a::before { transform: scaleX(0); transition: transform .32s; }
 .menu a:hover, .menu .es-actual a { color: var(--hueso); }
-.menu a:hover::before { transform: scaleX(.5); }
-.menu .es-actual a::before { transform: none; }
+.menu li:not(.es-actual) a:hover::before { transform: scaleX(.5); }
 .menu i, .menu .es-yo { display: none; }
 .barra-mano { display: flex; gap: 4px; }
 
@@ -416,7 +419,7 @@ button.persona:hover { transform: translateY(-2px); }
   .menu li, .menu .es-yo { display: block; }
   .menu .es-historial { display: none; }
   .menu a { flex-direction: column; gap: 4px; height: 61px; min-height: 0; padding: 0; font-size: clamp(.6875rem, 3.1vw, .8125rem); line-height: 1; letter-spacing: -.005em; -webkit-tap-highlight-color: transparent; }
-  .menu a::before { inset: 0 50% auto; width: 34px; height: 3px; margin-left: -17px; border-radius: 0 0 4px 4px; }
+  .menu a::before, .aqui { inset: 0 50% auto; width: 34px; height: 3px; margin-left: -17px; border-radius: 0 0 4px 4px; }
   .menu i { display: block; width: 27px; height: 27px; background: currentColor; -webkit-mask: var(--linea-de) center/contain no-repeat; mask: var(--linea-de) center/contain no-repeat; transition: transform .25s var(--rebote); }
   .menu a:active i { transform: scale(.82); }
   .menu .es-actual i { background: var(--metal); -webkit-mask-image: var(--lleno-de); mask-image: var(--lleno-de); }
@@ -558,9 +561,34 @@ button.persona:hover { transform: translateY(-2px); }
   .grupos, .tablero:not(.quieto) .grupos:has(> :nth-child(4):last-child) { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Paso de una página a otra. Mientras llega la nueva, arriba avanza una línea */
-.yendo { position: fixed; inset: 0 0 auto; z-index: 1200; height: 4px; background: linear-gradient(90deg, #FFD98A, #F09A48 38%, #C4597A 72%, #8C86E0); transform-origin: 0 0; animation: yendo 6s cubic-bezier(.05, .7, .1, 1) both; pointer-events: none; }
-@keyframes yendo { from { transform: scaleX(.05); } to { transform: scaleX(.94); } }
+/* Paso de una página a otra. El cuadro de fondo se funde con el del otro lugar, la página nueva sube apenas y la marca
+   del menú corre hasta donde estoy. Lo que tiene nombre se anima por su cuenta: si no, quedaría tapado mientras dura */
+.lugar { view-transition-name: lugar; }
+.barra { view-transition-name: barra; }
+.aqui { view-transition-name: aqui; }
+.previa { view-transition-name: previa; }
+.avisos { view-transition-name: avisos; }
+.yendo { view-transition-name: yendo; }
+@media (max-width: 860px) {
+  .menu { view-transition-name: menu; }
+}
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: .22s; animation-timing-function: cubic-bezier(.3, .7, .3, 1); }
+::view-transition-old(lugar), ::view-transition-new(lugar) { animation-duration: .34s; }
+::view-transition-group(aqui) { z-index: 3; animation-duration: .3s; }
+::view-transition-group(barra), ::view-transition-group(menu), ::view-transition-group(previa) { z-index: 2; }
+::view-transition-group(avisos), ::view-transition-group(yendo) { z-index: 4; }
+::view-transition-old(.se-va) { animation: se-va .11s ease-out both; }
+::view-transition-new(.llega) { animation: llega .26s cubic-bezier(.2, .8, .3, 1) .05s both; }
+::view-transition-old(.se-funde), ::view-transition-new(.se-funde) { animation-duration: .18s; }
+@keyframes se-va { to { opacity: 0; } }
+@keyframes llega { from { opacity: 0; transform: translateY(12px); } }
+
+/* Mientras llega la página nueva, arriba avanza una línea. Si llega enseguida, no se alcanza a ver */
+.yendo { position: fixed; inset: 0 0 auto; z-index: 1200; height: 4px; background: linear-gradient(90deg, #FFD98A, #F09A48 38%, #C4597A 72%, #8C86E0); transform-origin: 0 0; animation: yendo 6s cubic-bezier(.05, .7, .1, 1) .15s backwards; pointer-events: none; }
+@keyframes yendo { from { transform: scaleX(0); } 1% { transform: scaleX(.05); } to { transform: scaleX(.94); } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

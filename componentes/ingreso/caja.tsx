@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import type { FormEvent, ReactNode } from "react";
 import { useTextos } from "@/lib/idioma/cliente";
+import { Enlace } from "../enlace";
 
 interface Datos {
   titulo: string;
@@ -30,7 +30,7 @@ export function Caja({ titulo, lema, boton, yendo, falla, ancha, segundo, alMand
         {children}
         <button type="submit" className="boton caliente" disabled={yendo}>{t(boton)}</button>
       </form>
-      <nav className="ingreso-otras">{otras ?? <Link className="boton enlace" href="/ingresar">{t("Volver al ingreso")}</Link>}</nav>
+      <nav className="ingreso-otras">{otras ?? <Enlace className="boton enlace" href="/ingresar">{t("Volver al ingreso")}</Enlace>}</nav>
     </div>
   );
 }

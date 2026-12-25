@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { guardarNota, leerNotas } from "@/acciones/miembros";
 import { fecha } from "@/lib/fechas";
@@ -9,8 +8,8 @@ import { rangos, roles } from "@/lib/textos";
 import type { Miembro, Nota } from "@/lib/tipos";
 import { useAccion } from "../accion";
 import { SIN_CONEXION, useAvisos } from "../avisos";
-import { Yendo } from "../barra";
 import { ConFallas, Entrada, Lista, Parrafo, useFormulario } from "../campos";
+import { Enlace } from "../enlace";
 import { Cara, Tarjeta } from "../muestras";
 import { Ventana } from "../ventana";
 
@@ -36,7 +35,7 @@ export function LaGuild({ miembros, conNotas }: { miembros: Miembro[]; conNotas:
             <Tarjeta key={uno.id} icono={<Cara clase={uno.clase} />} extra={uno.asistencia !== null && <div className="dato"><b>{uno.asistencia}%</b>{t("asistencia")}</div>} botones={
               <>
                 {conNotas && <button type="button" className="boton chico" onClick={() => setNotas(uno)}>{t("Notas")}</button>}
-                <Link className="boton chico" href={`/historial?de=${uno.id}`}>{t("Historial")}<Yendo /></Link>
+                <Enlace className="boton chico" href={`/historial?de=${uno.id}`}>{t("Historial")}</Enlace>
               </>
             }>
               <h3 className="nombre" data-clase={uno.clase}>{uno.nombre}</h3>

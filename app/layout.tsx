@@ -38,6 +38,7 @@ export default async function Base({ children }: { children: ReactNode }) {
   return (
     <html lang={idioma} className={`${texto.variable} ${titulos.variable}`}>
       <body>
+        <div className="lugar" aria-hidden="true" />
         <ConIdiomas idioma={idioma} items={items}>
           <ConAvisos>{children}</ConAvisos>
         </ConIdiomas>

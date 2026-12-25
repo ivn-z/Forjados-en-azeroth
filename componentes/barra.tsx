@@ -1,11 +1,10 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { salir } from "@/acciones/ingreso";
 import { useTextos } from "@/lib/idioma/cliente";
+import { Enlace } from "./enlace";
 import { useIdioma } from "./idioma";
 
 /* Cada sección con sus páginas. Las que están entre paréntesis en el menú del teléfono van por otro lado. */
@@ -23,17 +22,18 @@ const SECCIONES: { texto: string; ruta: string; clase: string; suyas?: string[] 
 export function Barra({ nombre, clase }: { nombre: string; clase: string | null }) {
   const { t } = useTextos();
   const ruta = usePathname();
+  useCuadros();
   const esta = (una: string) => ruta === una || ruta.startsWith(`${una}/`);
   return (
     <header className="barra">
-      <Link className="barra-logo" href="/raid">Forjados en Azeroth</Link>
+      <Enlace className="barra-logo" href="/raid">Forjados en Azeroth</Enlace>
       <nav className="menu" aria-label={t("Secciones")}>
         <ul>
           {SECCIONES.map(({ texto, ruta: suya, clase: propia, suyas = [] }) => {
             const actual = esta(suya) || suyas.some(esta);
             return (
               <li key={suya} className={`${propia} ${actual ? "es-actual" : ""}`} data-clase={propia === "es-yo" ? clase ?? undefined : undefined}>
-                <Link href={suya} aria-current={actual ? "page" : undefined}><i aria-hidden="true" />{t(texto)}<Yendo /></Link>
+                <Enlace href={suya} aria-current={actual ? "page" : undefined}><i aria-hidden="true" />{t(texto)}{actual && <span className="aqui" />}</Enlace>
               </li>
             );
           })}
@@ -42,12 +42,23 @@ export function Barra({ nombre, clase }: { nombre: string; clase: string | null 
       <div className="barra-mano">
         <MenuDeIdioma />
         <Desplegable texto={nombre}>
-          <Link role="menuitem" href="/cuenta">{t("Mi cuenta")}</Link>
+          <Enlace role="menuitem" href="/cuenta">{t("Mi cuenta")}</Enlace>
           <button role="menuitem" type="button" onClick={() => salir()}>{t("Salir")}</button>
         </Desplegable>
       </div>
     </header>
   );
+}
+
+/** Baja los cuadros de los otros lugares cuando la página ya está quieta, salvo que la persona ahorre datos. */
+function useCuadros() {
+  useEffect(() => {
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) {
+      return;
+    }
+    const espera = setTimeout(() => document.documentElement.classList.add("con-cuadros"), 1500);
+    return () => clearTimeout(espera);
+  }, []);
 }
 
 function MenuDeIdioma() {
@@ -97,10 +108,4 @@ function Desplegable({ texto, etiqueta, children }: { texto: string; etiqueta?: 
       {abierto && <div className="desplegado" role="menu" onClick={() => setAbierto(false)}>{children}</div>}
     </div>
   );
-}
-
-/** Mientras llega otra página se ve que el toque funcionó: arriba avanza una línea. Va dentro del link. */
-export function Yendo() {
-  const { pending } = useLinkStatus();
-  return pending ? createPortal(<div className="yendo" aria-hidden="true" />, document.body) : null;
 }

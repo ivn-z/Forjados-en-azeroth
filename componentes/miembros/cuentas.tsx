@@ -38,7 +38,7 @@ export function AbrirCuenta({ cuenta, permisos, beta }: { cuenta: Cuenta; permis
             <h3 className="pregunta">{cuenta.nombre}</h3>
             <p className="suave">{t(describirCuenta(cuenta))}</p>
           </div>
-          {codigo && <Panel titulo={t("Código de acceso")}><MensajeConCodigo nombre={cuenta.nombre} datos={codigo} invitacion={estado === "INVITADA"} /></Panel>}
+          {codigo && estado !== "BLOQUEADA" && <Panel titulo={t("Código de acceso")}><MensajeConCodigo nombre={cuenta.nombre} datos={codigo} invitacion={estado === "INVITADA"} /></Panel>}
           {id !== null && (
             <Panel titulo={t("Ingreso")} botones={estado === "BLOQUEADA" ? <BotonAccion accion={() => bloquear(id, false)}>Desbloquear la cuenta</BotonAccion> : (
               <>

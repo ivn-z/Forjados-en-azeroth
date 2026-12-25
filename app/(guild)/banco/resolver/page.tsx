@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { entregar } from "@/acciones/banco";
 import { BotonAccion } from "@/componentes/accion";
 import { OtraOpcion } from "@/componentes/banco/resolver";
@@ -6,11 +5,11 @@ import { Casilla, NombreDeItem, Panel, Tarjeta, Titulo } from "@/componentes/mue
 import { Partes } from "@/componentes/partes";
 import { leer } from "@/lib/base";
 import { diaMes } from "@/lib/fechas";
-import { idiomas, traductor } from "@/lib/idioma/servidor";
+import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import { exigir } from "@/lib/sesion";
 import type { Pedido } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Pedidos por resolver" };
+export const generateMetadata = titulo("Pedidos por resolver");
 
 export default async function Pagina() {
   await exigir("BANCO");

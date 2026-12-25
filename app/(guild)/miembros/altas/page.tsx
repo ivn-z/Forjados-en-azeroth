@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { rechazarIngreso, reincorporar } from "@/acciones/miembros";
 import { BotonAccion } from "@/componentes/accion";
 import { Aceptar, DarDeBaja } from "@/componentes/miembros/altas";
@@ -7,12 +6,12 @@ import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { Partes } from "@/componentes/partes";
 import { leer } from "@/lib/base";
 import { fecha } from "@/lib/fechas";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import { exigir } from "@/lib/sesion";
 import { rangos, roles } from "@/lib/textos";
 import type { Alta } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Altas y bajas" };
+export const generateMetadata = titulo("Altas y bajas");
 
 export default async function Pagina() {
   await exigir("MIEMBROS");

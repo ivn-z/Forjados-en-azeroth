@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import { ElegirMiembro } from "@/componentes/miembros/elegir";
 import { Casilla, NombreDeItem, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { leer } from "@/lib/base";
 import { diaCompleto, fecha } from "@/lib/fechas";
-import { idiomas, traductor } from "@/lib/idioma/servidor";
+import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { jefes } from "@/lib/textos";
 import type { EstadoAsistencia, PaginaHistorial } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Historial" };
+export const generateMetadata = titulo("Historial");
 
 const COMO_FUE: Record<EstadoAsistencia, string> = { PRESENTE: "Fue con", TARDE: "Llegó tarde con", BANCA: "Quedó en banca con", AUSENTE: "Faltó" };
 

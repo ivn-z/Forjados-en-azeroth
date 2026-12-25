@@ -5,7 +5,7 @@ import { decir, frases } from "../lib/idioma/ingles.ts";
 
 /* Lo que aparece en el código y no es un texto para traducir. */
 const PROPIOS = new Set([
-  "Forjados en Azeroth", "Discord", "SoftReserve", "Español", "Pedir ingreso", "Primer GM", "Sin permiso", "Sumate a Forjados en Azeroth", "Tu invitación a Forjados en Azeroth",
+  "Forjados en Azeroth", "Discord", "SoftReserve", "Español", "Pedir ingreso", "Sumate a Forjados en Azeroth", "Tu invitación a Forjados en Azeroth",
   "Creá tu cuenta y sumate: las raids, el banco y el loot de la guild.", "Prueba desde la app de la guild.", "No se pudo leer la información.",
   "Su invitación venció", // va pegado a "Todavía no entró."
 ]);

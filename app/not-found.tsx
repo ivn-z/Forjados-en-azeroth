@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Enlace } from "@/componentes/enlace";
 import { Titulo } from "@/componentes/muestras";
 import { traductor } from "@/lib/idioma/servidor";
 
@@ -7,7 +7,7 @@ export default async function NoEsta() {
   return (
     <main>
       <Titulo escena="fragua" titulo={t("Esta página no existe")} bajada={t("Puede que el link esté mal escrito o que ya no esté.")}>
-        <Link className="boton" href="/raid">{t("Volver a las raids")}</Link>
+        <Enlace className="boton" href="/raid">{t("Volver a las raids")}</Enlace>
       </Titulo>
     </main>
   );

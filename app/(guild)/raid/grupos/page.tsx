@@ -1,19 +1,18 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { anotarA, cancelarRaid, descartarCambios, deshacerVaciado, publicarGrupos, vaciarGrupos } from "@/acciones/raid";
 import { BotonAccion } from "@/componentes/accion";
+import { Enlace } from "@/componentes/enlace";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { EnviarGrupos, SumarExterno } from "@/componentes/raid/botones";
 import { Raids } from "@/componentes/raid/piezas";
 import { Tablero } from "@/componentes/raid/tablero";
 import { leer } from "@/lib/base";
 import { cuando, dia } from "@/lib/fechas";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { exigir } from "@/lib/sesion";
 import type { PaginaGrupos, RaidAbierta } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Armar grupos" };
+export const generateMetadata = titulo("Armar grupos");
 
 const FALTAN = { DUDA: "No sabe", NO: "No viene", SIN: "No respondió" };
 
@@ -37,7 +36,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid/grupos">
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={t("Armar grupos")}
         bajada={t(raid ? `${cuando(raid.inicio)}. ${envio(raid)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")}>
-        <Link className="boton" href={raid ? `/raid?ver=${raid.id}` : "/raid"}>{t("Ver la raid")}</Link>
+        <Enlace className="boton" href={raid ? `/raid?ver=${raid.id}` : "/raid"}>{t("Ver la raid")}</Enlace>
         {raid?.publicado && <EnviarGrupos evento={raid.id} discord={datos.discord} />}
         {raid && <BotonAccion clase="caliente" accion={publicarGrupos.bind(null, raid.id)}>Publicar</BotonAccion>}
       </Titulo>

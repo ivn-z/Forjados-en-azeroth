@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { cambiarBeta, verComo } from "@/acciones/miembros";
 import { BotonAccion } from "@/componentes/accion";
 import { AbrirCuenta, Discord } from "@/componentes/miembros/cuentas";
@@ -6,12 +5,12 @@ import { Invitar } from "@/componentes/miembros/invitar";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { Partes } from "@/componentes/partes";
 import { leer } from "@/lib/base";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import { exigir } from "@/lib/sesion";
 import { describirCuenta, rangos } from "@/lib/textos";
 import type { Cuenta, PaginaCuentas } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Cuentas y permisos" };
+export const generateMetadata = titulo("Cuentas y permisos");
 
 function puede({ rango, permisos }: Cuenta, beta: boolean): string | null {
   if (rango === "GM") {

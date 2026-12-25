@@ -1,18 +1,16 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import { elegirPrincipal, quitarPersonaje } from "@/acciones/cuenta";
 import { BotonAccion } from "@/componentes/accion";
-import { Yendo } from "@/componentes/barra";
+import { Enlace } from "@/componentes/enlace";
 import { CambiarClave, EditarPersonaje, ElegirIdiomas } from "@/componentes/miembros/personaje";
 import { Salir } from "@/componentes/miembros/salir";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { leer } from "@/lib/base";
-import { traductor } from "@/lib/idioma/servidor";
+import { titulo, traductor } from "@/lib/idioma/servidor";
 import { sesion } from "@/lib/sesion";
 import { roles } from "@/lib/textos";
 import type { Personaje } from "@/lib/tipos";
 
-export const metadata: Metadata = { title: "Mi cuenta" };
+export const generateMetadata = titulo("Mi cuenta");
 
 const jugadas = (raids: number) => (raids === 0 ? "Sin raids todavía" : raids === 1 ? "Jugó 1 raid" : `Jugó ${raids} raids`);
 
@@ -21,7 +19,7 @@ export default async function Pagina() {
   return (
     <>
       <Titulo escena="campamento" titulo={t("Mi cuenta")} bajada={<>{t("Entrás con el usuario")} <b>{usuario}</b>.</>}>
-        <Link className="boton" href="/historial">{t("Mi historial")}<Yendo /></Link>
+        <Enlace className="boton" href="/historial">{t("Mi historial")}</Enlace>
         <CambiarClave />
         <Salir />
       </Titulo>

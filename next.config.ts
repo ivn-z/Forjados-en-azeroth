@@ -6,6 +6,8 @@ const configuracion: NextConfig = {
   experimental: {
     // La lista más larga que se pega en el banco entra de sobra.
     serverActions: { bodySizeLimit: "1mb" },
+    // Al acercarse a un link se pide la página (componentes/enlace.tsx). Lo que se pidió así vale medio minuto.
+    staleTimes: { static: 30 },
   },
   async headers() {
     return [

@@ -30,6 +30,7 @@ export const frases: Record<string, string> = {
   "Qué hay": "In stock", "pedí lo que necesites": "request what you need", "Mis pedidos": "My requests", "en qué quedaron": "where they stand", "Movimientos": "Log", "quién dejó y quién sacó": "who gave, who took",
   "Por resolver": "To resolve", "pedidos de la guild": "guild requests", "Actualizar": "Update", "contar lo que hay": "count what's there", "La guild": "The guild", "quién es quién": "who's who",
   "Altas y bajas": "Joining and leaving", "quién entra y quién sale": "who's in, who's out", "Cuentas y permisos": "Accounts and permissions", "quién puede qué": "who can do what",
+  "Sin permiso": "No access",
   "Página en español": "Page in Spanish", "Página en inglés": "Page in English", "Ítems en español": "Items in Spanish", "Ítems en inglés": "Items in English",
   /* Botones comunes */
   "Volver": "Go back", "Cancelar": "Cancel", "Aceptar": "Accept", "Guardar": "Save", "Confirmar": "Confirm", "Listo": "Done", "Descartar": "Discard", "Volver al ingreso": "Back to sign in", "Editar": "Edit", "Quitar": "Remove", "Abrir": "Open", "Opcional": "Optional", "Todos": "All", "Buscar": "Search",
