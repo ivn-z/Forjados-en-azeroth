@@ -125,6 +125,9 @@ test("se puede sumar a alguien de afuera, anotar a quien no respondió y cancela
   const anotado = await crearPersona();
   await anotar(raid, anotado);
   await entrar(page, leerGm());
+  // Para Onyxia no se definió cuántos van de cada rol: se ve solo cuántos hay.
+  await page.goto(`/raid?ver=${raid}`);
+  await expect(panel(page, "Quiénes van").locator(".rotulo span")).toHaveText(["0", "0", "1"]);
   await page.goto(`/raid/grupos?ver=${raid}`);
   await page.getByRole("button", { name: "Sumar a alguien de afuera" }).click();
   await ventana(page).getByLabel("Personaje").fill(`${callado.nombre}ext`);

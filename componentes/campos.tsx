@@ -80,12 +80,14 @@ function useCampo({ nombre, etiqueta, ayuda, medida }: DatosDeCampo) {
 
 type Extra<T> = Omit<T, "name" | "id" | "className" | "onInput">;
 
+/* La key es el nombre: si en el mismo lugar aparece otro campo, empieza vacío en lugar de heredar lo escrito. */
+
 export function Entrada({ nombre, etiqueta, ayuda, medida, placeholder, ...otros }: DatosDeCampo & Extra<InputHTMLAttributes<HTMLInputElement>>) {
   const { t, clase, atributos, pie } = useCampo({ nombre, etiqueta, ayuda, medida });
   return (
     <div className={clase}>
       <label htmlFor={atributos.id}>{t(etiqueta)}</label>
-      <input type="text" autoComplete="off" placeholder={placeholder && t(placeholder)} {...otros} {...atributos} />
+      <input key={nombre} type="text" autoComplete="off" placeholder={placeholder && t(placeholder)} {...otros} {...atributos} />
       {pie}
     </div>
   );
@@ -96,7 +98,7 @@ export function Parrafo({ nombre, etiqueta, ayuda, medida, placeholder, ...otros
   return (
     <div className={clase}>
       <label htmlFor={atributos.id}>{t(etiqueta)}</label>
-      <textarea placeholder={placeholder && t(placeholder)} {...otros} {...atributos} />
+      <textarea key={nombre} placeholder={placeholder && t(placeholder)} {...otros} {...atributos} />
       {pie}
     </div>
   );
@@ -115,7 +117,7 @@ export function Lista({ nombre, etiqueta, ayuda, medida, opciones, vacia, nombre
   return (
     <div className={clase}>
       <label htmlFor={atributos.id}>{t(etiqueta)}</label>
-      <select {...otros} {...atributos}>
+      <select key={nombre} {...otros} {...atributos}>
         {vacia !== undefined && <option value="">{t(vacia)}</option>}
         {opciones.map(([valor, texto]) => <option key={valor} value={valor}>{nombres ? texto : t(texto)}</option>)}
       </select>
@@ -133,7 +135,7 @@ export function Clave({ nombre, etiqueta, ayuda, medida, nueva }: DatosDeCampo &
     <div className={clase}>
       <label htmlFor={atributos.id}>{t(etiqueta)}</label>
       <div className="clave">
-        <input ref={entrada} type={visible ? "text" : "password"} autoComplete={nueva ? "new-password" : "current-password"} autoCapitalize="none" spellCheck={false} {...atributos} />
+        <input key={nombre} ref={entrada} type={visible ? "text" : "password"} autoComplete={nueva ? "new-password" : "current-password"} autoCapitalize="none" spellCheck={false} {...atributos} />
         <button type="button" aria-label={t(visible ? "Ocultar la contraseña" : "Mostrar la contraseña")} onClick={() => { setVisible(!visible); entrada.current?.focus(); }}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
