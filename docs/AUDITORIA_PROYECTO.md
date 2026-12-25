@@ -21,10 +21,9 @@ Todas siguen estando. Esta es la correspondencia entre las páginas.
 
 | Página de APEX | En la web nueva |
 |---|---|
-| Raid, Tu respuesta | `/raid` |
+| Raid, Tu respuesta, SoftReserve, Link de SoftReserve | `/raid` |
 | Armar grupos, Nueva raid, Sumar a alguien de afuera, Enviar los grupos | `/raid/grupos` |
 | Asistencia y loot, Pegar los nombres, Cargar loot, Resultado | `/raid/asistencia` |
-| SoftReserve, Link de SoftReserve | `/softreserve` |
 | Banco, Pedir al banco | `/banco` |
 | Mis pedidos | `/banco/pedidos` |
 | Movimientos del banco | `/banco/movimientos` |

@@ -16,7 +16,7 @@
 
 **La base decide.** Quién puede qué, y qué queda guardado, está en PostgreSQL. La web muestra y pide; no controla nada por su cuenta. Un botón que falta en la pantalla es comodidad, no seguridad.
 
-**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 76 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
+**Dos esquemas.** `app` tiene las reglas y no está expuesto. `public` tiene las tablas y 75 funciones de una línea, las puertas, que le pasan cada pedido a su regla. La API de Supabase ve solo las puertas.
 
 **Una página, una llamada.** Cada pantalla pide todo lo suyo con una sola función (`pagina_raid`, `pagina_banco`...). Así responde rápido aunque la base esté lejos de quien mira.
 

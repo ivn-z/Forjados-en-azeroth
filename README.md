@@ -3,7 +3,7 @@
 La web de la guild Forjados en Azeroth, de World of Warcraft: Forever.
 
 - **Inicio**: el tablón de cada uno, con una hoja por cada cosa que le falta hacer y sus solicitudes al banco. Las tareas de la guild le aparecen solo a quien tiene el permiso y cuando hay algo para resolver.
-- **Raids**: cada uno se anota con el personaje que quiera, los officers arman los grupos arrastrando y la guild ve lo que se publica. También van los links de SoftReserve, la asistencia y el loot.
+- **Raids**: cada uno se anota con el personaje que quiera, los officers arman los grupos arrastrando y la guild ve lo que se publica. Cada raid tiene su lista de SoftReserve, la asistencia y el loot.
 - **Banco de la guild**: lo que hay, los pedidos de cada uno y el registro de todo lo que entra y sale. Se actualiza en una planilla, pegando una lista o trayéndolo del juego con el addon ForjadosSync.
 - **Miembros**: altas, bajas, personajes, invitaciones con código, rangos y qué puede hacer cada officer.
 - **Historial** de raids y loot, y **guías**.

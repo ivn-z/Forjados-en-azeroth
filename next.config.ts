@@ -9,6 +9,10 @@ const configuracion: NextConfig = {
     // Al acercarse a un link se pide la página (componentes/enlace.tsx). Lo que se pidió así vale medio minuto.
     staleTimes: { static: 30 },
   },
+  async redirects() {
+    // SoftReserve fue una página aparte: los links que quedaron por ahí llevan a las raids.
+    return [{ source: "/softreserve", destination: "/raid", permanent: false }];
+  },
   async headers() {
     return [
       {

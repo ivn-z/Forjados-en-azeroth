@@ -57,6 +57,27 @@ test("los SR se marcan hechos, y si cambia de personaje vuelven a faltar", enLaB
   assert.equal((await mia()).reservo, false);
 }));
 
+test("la raid que se mira trae sus listas de SoftReserve, y si quien mira ya hizo sus SR", enLaBase(async (base) => {
+  const [raider, officer] = [await base.crear(), await base.crear({ rango: "OFFICER", permisos: ["GRUPOS"] })];
+  const [raid, otra] = [await base.abrirRaid(), await base.abrirRaid("Hyjal Summit")];
+  await base.filas("update gld_eventos set cores = 2 where id = $1", [raid]);
+  await base.filas("insert into gld_eventos_cores (gldeve_id, core) values ($1, 2)", [raid]);
+  const pagina = (persona, evento) => base.llamar(persona, "pagina_raid", { p_evento: evento });
+  const [{ id: coreA }] = (await pagina(officer, raid)).reservas;
+  await base.falla(() => base.llamar(raider, "reservas_guardar", { p_core: coreA, p_url: "https://softres.it/raid/Prueba1" }), /No tenés permiso/);
+  await base.llamar(officer, "reservas_guardar", { p_core: coreA, p_url: "https://softres.it/raid/Prueba1" });
+  assert.deepEqual((await pagina(raider, raid)).reservas.map(({ nombre, softres }) => [nombre, softres]),
+    [["Barrow Deeps, core A", "https://softres.it/raid/Prueba1"], ["Barrow Deeps, core B", null]]);
+  assert.deepEqual((await pagina(raider, otra)).reservas.map(({ nombre, softres }) => [nombre, softres]), [["Hyjal Summit", null]]);
+
+  await base.anotar(raid, raider);
+  const mia = async (persona) => (await pagina(persona, raid)).raids.find(({ id }) => id === raid);
+  assert.equal((await mia(raider)).reservo, false);
+  await base.llamar(raider, "reservas_hechas", { p_evento: raid });
+  assert.equal((await mia(raider)).reservo, true);
+  assert.equal((await mia(officer)).reservo, false);
+}));
+
 test("nadie marca los SR de otro", enLaBase(async (base) => {
   const [raider, otro] = [await base.crear(), await base.crear()];
   const raid = await base.abrirRaid();

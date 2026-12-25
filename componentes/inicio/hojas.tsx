@@ -3,7 +3,7 @@ import { leerAviso, reservasHechas } from "@/acciones/raid";
 import { cuando, dia, falta } from "@/lib/fechas";
 import type { Idioma } from "@/lib/items";
 import { lugarDado, respuestaDada } from "@/lib/textos";
-import type { PaginaInicio, Personaje, RaidPropia } from "@/lib/tipos";
+import type { PaginaInicio, Personaje, RaidAbierta } from "@/lib/tipos";
 import { BotonAccion } from "../accion";
 import { Enlace } from "../enlace";
 import { Casilla, NombreDeItem } from "../muestras";
@@ -26,10 +26,10 @@ export function Hoja({ titulo, botones, children }: { titulo: string; botones?: 
 }
 
 /** Le falta decir si va, o decirlo del todo. */
-export const sinDefinir = ({ respuesta }: RaidPropia) => !respuesta || respuesta === "DUDA";
+export const sinDefinir = ({ respuesta }: RaidAbierta) => !respuesta || respuesta === "DUDA";
 
 /** La raid que viene, en grande. Si falta la respuesta, se da desde acá. */
-export function Cartel({ raid, personajes, social, t }: { raid: RaidPropia; personajes: Personaje[]; social: boolean; t: Traducir }) {
+export function Cartel({ raid, personajes, social, t }: { raid: RaidAbierta; personajes: Personaje[]; social: boolean; t: Traducir }) {
   const dijo = `${t(respuestaDada(raid))}.`;
   const va = raid.respuesta === "VOY" || raid.respuesta === "TARDE";
   return (
@@ -53,7 +53,7 @@ export function Cartel({ raid, personajes, social, t }: { raid: RaidPropia; pers
 }
 
 /** Otra raid que espera su respuesta. */
-export function OtraRaid({ raid, personajes, t }: { raid: RaidPropia; personajes: Personaje[]; t: Traducir }) {
+export function OtraRaid({ raid, personajes, t }: { raid: RaidAbierta; personajes: Personaje[]; t: Traducir }) {
   return (
     <Hoja titulo={raid.raid} botones={<Responder raid={raid} personajes={personajes} />}>
       <p><b>{t(`${cuando(raid.inicio)}${falta(raid.inicio)}`)}</b></p>
@@ -62,11 +62,11 @@ export function OtraRaid({ raid, personajes, t }: { raid: RaidPropia; personajes
   );
 }
 
-export function SinReservar({ raid, t }: { raid: RaidPropia; t: Traducir }) {
+export function SinReservar({ raid, t }: { raid: RaidAbierta; t: Traducir }) {
   return (
     <Hoja titulo={`${t("Tus SR de")} ${raid.raid}`} botones={
       <>
-        {raid.reservas === 1 && raid.softres ? <HacerReservas link={raid.softres} clase="caliente" /> : <Enlace className="boton caliente" href="/softreserve">{t("Hacer mis SR")}</Enlace>}
+        {raid.reservas === 1 && raid.softres ? <HacerReservas link={raid.softres} clase="caliente" /> : <Enlace className="boton caliente" href={`/raid?ver=${raid.id}#softreserve`}>{t("Hacer mis SR")}</Enlace>}
         <BotonAccion accion={reservasHechas.bind(null, raid.id)}>Ya los hice</BotonAccion>
       </>
     }>

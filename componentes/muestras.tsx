@@ -4,9 +4,9 @@ import type { Item } from "@/lib/tipos";
 
 /* Piezas que solo muestran algo. Reciben los textos ya traducidos, así sirven en el servidor y en el navegador. */
 
-export function Panel({ titulo, botones, children }: { titulo?: string; botones?: ReactNode; children: ReactNode }) {
+export function Panel({ id, titulo, botones, children }: { id?: string; titulo?: string; botones?: ReactNode; children: ReactNode }) {
   return (
-    <section className="panel">
+    <section className="panel" id={id}>
       {titulo && (
         <header className="panel-cabeza">
           <h2>{titulo}</h2>

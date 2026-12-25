@@ -9,23 +9,15 @@ test("se recorre toda la app desde el menú sin recargar la página, y se puede 
   const menu = page.getByRole("navigation", { name: "Secciones" });
   const titulo = page.getByRole("heading", { level: 1 });
 
-  // En el teléfono al historial se llega desde Mi cuenta y las guías están arriba. En la computadora, Mi cuenta está en el menú del nombre.
-  for (const nombre of ["SoftReserve", "Banco", "Miembros", ...(isMobile ? ["Mi cuenta"] : ["Historial", "Guías"])]) {
+  // En el teléfono al historial se llega desde Mi cuenta. En la computadora, Mi cuenta está en el menú del nombre.
+  for (const nombre of ["Banco", "Miembros", "Guías", isMobile ? "Mi cuenta" : "Historial"]) {
     await menu.getByRole("link", { name: nombre }).click();
     await expect(titulo).toHaveText(nombre);
     await expect(page).toHaveTitle(new RegExp(nombre));
     await expect(menu.locator("[aria-current]").filter({ visible: true })).toHaveText(nombre);
     await expect(menu).toBeInViewport({ ratio: 1 });
   }
-  if (isMobile) {
-    await expect(menu.getByRole("link", { name: "Guías" })).toBeHidden();
-    const guias = page.getByRole("banner").getByRole("link", { name: "Guías" });
-    await guias.click();
-    await expect(titulo).toHaveText("Guías");
-    await expect(guias).toHaveAttribute("aria-current", "page");
-    await expect(guias).toBeInViewport({ ratio: 1 });
-    expect((await guias.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }
+  await expect(menu.getByRole("link", { name: "SoftReserve" })).toHaveCount(0);
 
   for (const [seccion, partes] of Object.entries({ Banco: ["Mis pedidos", "Movimientos", "Por resolver", "Actualizar", "Qué hay"], Miembros: ["Altas y bajas", "Cuentas y permisos", "La guild"] })) {
     await menu.getByRole("link", { name: seccion }).click();

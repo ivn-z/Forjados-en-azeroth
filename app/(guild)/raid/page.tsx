@@ -2,8 +2,9 @@ import { leerAviso } from "@/acciones/raid";
 import { BotonAccion } from "@/componentes/accion";
 import { Enlace } from "@/componentes/enlace";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
-import { HacerReservas, NuevaRaid, Responder } from "@/componentes/raid/botones";
+import { NuevaRaid, Responder } from "@/componentes/raid/botones";
 import { Raids } from "@/componentes/raid/piezas";
+import { Reservas } from "@/componentes/raid/reservas";
 import { Tablero } from "@/componentes/raid/tablero";
 import { leer } from "@/lib/base";
 import { cuando, dia, falta, proximaNoche } from "@/lib/fechas";
@@ -58,26 +59,25 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
           </Panel>
         )}
         {raid && (
-          <Panel titulo={t("Tu lugar")}>
-            <div className="respuesta">
-              <div className="respuesta-dada">
-                <div className="respuesta-caras" data-icono={raid.respuesta ?? "DUDA"}>
-                  <Cara clase={raid.clase ?? principal?.clase} />
-                  <span className="sello" />
+          <div className="a-la-par">
+            <Panel titulo={t("Tu lugar")}>
+              <div className="respuesta">
+                <div className="respuesta-dada">
+                  <div className="respuesta-caras" data-icono={raid.respuesta ?? "DUDA"}>
+                    <Cara clase={raid.clase ?? principal?.clase} />
+                    <span className="sello" />
+                  </div>
+                  <div>
+                    <h2>{t(respuestaDada(raid))}</h2>
+                    <p>{t(detallar(raid))}</p>
+                    {raid.comentario && <p className="dicho">{raid.comentario}</p>}
+                  </div>
                 </div>
-                <div>
-                  <h2>{t(respuestaDada(raid))}</h2>
-                  <p>{t(detallar(raid))}</p>
-                  {raid.comentario && <p className="dicho">{raid.comentario}</p>}
-                </div>
+                <div className="botones"><Responder raid={raid} personajes={datos.personajes} /></div>
               </div>
-              <div className="botones">
-                <Responder raid={raid} personajes={datos.personajes} />
-                {raid.reservas === 1 && raid.softres && <HacerReservas link={raid.softres} clase="" />}
-                {raid.reservas > 1 && <Enlace className="boton" href="/softreserve">{t("Hacer mis SR")}</Enlace>}
-              </div>
-            </div>
-          </Panel>
+            </Panel>
+            <Reservas raid={raid} reservas={datos.reservas} arma={permisos.includes("GRUPOS")} t={t} />
+          </div>
         )}
         {raid && datos.tablero && (
           <Panel titulo={t("Los grupos")}>

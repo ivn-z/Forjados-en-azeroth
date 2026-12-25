@@ -7,11 +7,10 @@ import { useTextos } from "@/lib/idioma/cliente";
 import { Enlace } from "./enlace";
 import { useIdioma } from "./idioma";
 
-/* Las secciones. En el teléfono no entran todas abajo: las guías van arriba y el historial está en Mi cuenta. */
+/* Las secciones. En el teléfono no entran todas: al historial se llega desde Mi cuenta. */
 const SECCIONES: { texto: string; ruta: string; clase: string; suyas?: string[] }[] = [
   { texto: "Inicio", ruta: "/", clase: "es-inicio" },
   { texto: "Raid", ruta: "/raid", clase: "es-raid" },
-  { texto: "SoftReserve", ruta: "/softreserve", clase: "es-softreserve" },
   { texto: "Banco", ruta: "/banco", clase: "es-banco" },
   { texto: "Miembros", ruta: "/miembros", clase: "es-miembros" },
   { texto: "Historial", ruta: "/historial", clase: "es-historial" },
@@ -28,7 +27,6 @@ export function Barra({ nombre, clase }: { nombre: string; clase: string | null 
   return (
     <header className="barra">
       <Enlace className="barra-logo" href="/">Forjados en Azeroth</Enlace>
-      <Enlace className="barra-guias" href="/guias" aria-current={esta("/guias") ? "page" : undefined}><i aria-hidden="true" />{t("Guías")}</Enlace>
       <nav className="menu" aria-label={t("Secciones")}>
         <ul>
           {SECCIONES.map(({ texto, ruta: suya, clase: propia, suyas = [] }) => {

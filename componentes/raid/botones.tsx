@@ -170,18 +170,18 @@ export function EnviarGrupos({ evento, discord }: { evento: number; discord: boo
   );
 }
 
-export function CopiarLink({ link }: { link: string }) {
+export function CopiarLink({ link, clase = "" }: { link: string; clase?: string }) {
   const { t } = useTextos();
   const avisos = useAvisos();
-  const copiar = () => navigator.clipboard.writeText(link).then(() => avisos.listo("Link copiado."), () => avisos.falla("El navegador no dejó copiar el link. Está en el botón «Hacer mis SR»."));
-  return <button type="button" className="boton chico" onClick={copiar}>{t("Copiar link")}</button>;
+  const copiar = () => navigator.clipboard.writeText(link).then(() => avisos.listo("Link copiado."), () => avisos.falla("El navegador no dejó copiar el link. Abrí la lista y copialo de ahí."));
+  return <button type="button" className={`boton ${clase}`} onClick={copiar}>{t("Copiar link")}</button>;
 }
 
 /**
  * softres.it no deja que otra página lo muestre adentro: en la computadora se abre en una
  * ventana al lado de la app y en el teléfono, en otra pestaña.
  */
-export function HacerReservas({ link, clase }: { link: string; clase: string }) {
+export function HacerReservas({ link, hechas = false, clase }: { link: string; hechas?: boolean; clase: string }) {
   const { t } = useTextos();
   function abrir(evento: React.MouseEvent) {
     if (matchMedia("(min-width: 861px)").matches) {
@@ -192,10 +192,10 @@ export function HacerReservas({ link, clase }: { link: string; clase: string }) 
       window.open(link, "_blank", `noopener,popup,width=${ancho},height=${alto},${lugar}`);
     }
   }
-  return <a className={`boton ${clase}`} href={link} target="_blank" rel="noopener" onClick={abrir}>{t("Hacer mis SR")}</a>;
+  return <a className={`boton ${clase}`} href={link} target="_blank" rel="noopener" onClick={abrir}>{t(hechas ? "Abrir la lista" : "Hacer mis SR")}</a>;
 }
 
-export function PonerLink({ reserva }: { reserva: Reserva }) {
+export function PonerLink({ reserva, inicio }: { reserva: Reserva; inicio: string }) {
   const { t } = useTextos();
   const [abierta, setAbierta] = useState(false);
   const [hacer, yendo] = useAccion();
@@ -211,7 +211,7 @@ export function PonerLink({ reserva }: { reserva: Reserva }) {
           }}>
           <div>
             <h3 className="pregunta">{reserva.nombre}</h3>
-            <p className="suave">{t(cuando(reserva.inicio))}</p>
+            <p className="suave">{t(cuando(inicio))}</p>
           </div>
           <div className="campos">
             <Entrada nombre="link" etiqueta="Link de la raid en softres.it" type="url" maxLength={300} placeholder="https://softres.it/raid/" defaultValue={reserva.softres ?? ""}

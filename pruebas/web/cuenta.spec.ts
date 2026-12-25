@@ -57,7 +57,7 @@ test("en inglés no queda nada en español, y los ítems tienen su propio idioma
   const escrito = new Set((await sql<{ texto: string }>("select motivo_baja as texto from gld_miembros union select mensaje_ingreso from gld_miembros union select comentario from gld_respuestas union select motivo from gld_banco_pedidos")).map(({ texto }) => texto));
   // Si quedara algo sin traducir, tendría alguna de estas palabras.
   const enEspanol = /(^|[^\p{L}])(el|la|los|las|un|una|de|del|que|y|en|con|para|por|no hay|todavía|tu|su|se|quién|cuando|más)([^\p{L}]|$)/iu;
-  for (const ruta of ["/", "/raid", "/raid/grupos", "/raid/asistencia", "/softreserve", "/banco", "/banco/pedidos", "/banco/movimientos", "/banco/resolver", "/banco/actualizar", "/miembros", "/miembros/altas", "/miembros/cuentas", "/historial", "/guias", "/cuenta"]) {
+  for (const ruta of ["/", "/raid", "/raid/grupos", "/raid/asistencia", "/banco", "/banco/pedidos", "/banco/movimientos", "/banco/resolver", "/banco/actualizar", "/miembros", "/miembros/altas", "/miembros/cuentas", "/historial", "/guias", "/cuenta"]) {
     await page.goto(ruta);
     const textos = await page.evaluate(() => {
       const propios = ".nombre, .item, .dicho, .persona b, .ficha b, .indice .pieza b, option, .desplegable > button, .barra-logo, .suave b, .mensaje";

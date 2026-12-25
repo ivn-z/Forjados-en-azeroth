@@ -22,7 +22,7 @@ test("un officer abre una raid y cada uno responde con quien quiere", async ({ p
   const suya = await otra();
   await entrar(suya, raider);
   await suya.goto(`/raid?ver=${raid}`);
-  await expect(suya.locator(".respuesta-dada h2")).toHaveText("Todavía no respondiste");
+  await expect(panel(suya, "Tu lugar").locator(".respuesta-dada h2")).toHaveText("Todavía no respondiste");
   await expect(suya.getByRole("link", { name: "Armar grupos" })).toHaveCount(0);
   await suya.getByRole("button", { name: "Responder" }).click();
   await ventana(suya).getByText("Llego tarde").click();
@@ -30,8 +30,8 @@ test("un officer abre una raid y cada uno responde con quien quiere", async ({ p
   await ventana(suya).getByLabel("Comentario para los officers").fill("Salgo a las nueve");
   await ventana(suya).getByRole("button", { name: "Confirmar" }).click();
   await avisa(suya, "Listo, tu respuesta quedó guardada.");
-  await expect(suya.locator(".respuesta-dada h2")).toHaveText(`Llegás tarde con ${raider.nombre}b`);
-  await expect(suya.locator(".respuesta-dada")).toContainText("Druida, tanque. Los grupos todavía no se publicaron.");
+  await expect(panel(suya, "Tu lugar").locator(".respuesta-dada h2")).toHaveText(`Llegás tarde con ${raider.nombre}b`);
+  await expect(panel(suya, "Tu lugar").locator(".respuesta-dada")).toContainText("Druida, tanque. Los grupos todavía no se publicaron.");
   await expect(suya.locator(".respuesta .dicho")).toHaveText("Salgo a las nueve");
   await expect(panel(suya, "Quiénes van").locator("section", { hasText: "Tanques" }).locator(".ficha", { hasText: `${raider.nombre}b` })).toContainText("Llega tarde");
 
@@ -39,7 +39,7 @@ test("un officer abre una raid y cada uno responde con quien quiere", async ({ p
   await suya.getByRole("button", { name: "Cambiar mi respuesta" }).click();
   await ventana(suya).getByText("No voy").click();
   await ventana(suya).getByRole("button", { name: "Cancelar" }).click();
-  await expect(suya.locator(".respuesta-dada h2")).toHaveText(`Llegás tarde con ${raider.nombre}b`);
+  await expect(panel(suya, "Tu lugar").locator(".respuesta-dada h2")).toHaveText(`Llegás tarde con ${raider.nombre}b`);
 });
 
 test("los grupos se arman arrastrando, y la guild ve solo lo publicado", async ({ page, otra, isMobile }) => {
@@ -87,7 +87,7 @@ test("los grupos se arman arrastrando, y la guild ve solo lo publicado", async (
   await page.getByRole("button", { name: "Publicar" }).click();
   await avisa(page, /^Publicado: la guild ya ve estos grupos/);
   await suya.reload();
-  await expect(suya.locator(".respuesta-dada")).toContainText("Estás en el grupo 2.");
+  await expect(panel(suya, "Tu lugar").locator(".respuesta-dada")).toContainText("Estás en el grupo 2.");
   await expect(panel(suya, "Los grupos").locator(".es-yo")).toHaveText(gente[0].nombre);
 
   // Un cambio después de publicar queda anotado, y se puede volver atrás.
@@ -151,32 +151,73 @@ test("se puede sumar a alguien de afuera, anotar a quien no respondió y cancela
   expect(await valor("select count(*)::int from gld_avisos where gldeve_id = $1 and tipo = 'CANCELADA'", [raid])).toBeGreaterThan(0);
 });
 
-test("el link de SoftReserve lo pone un officer y tiene que ser de softres.it", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  // Más lejos que cualquier otra: así es la última de la lista.
-  const lejos = await valor("select coalesce(max(inicio)::date - current_date, 0) from gld_eventos where estado = 'ABIERTO'");
-  const raid = await abrirRaid("Hyjal Summit", Number(lejos) + 2);
-  await entrar(page, leerGm());
-  await page.goto("/softreserve");
-  const suya = page.locator(".tarjeta").last();
-  await suya.getByRole("button", { name: "Poner el link" }).click();
-  await ventana(page).getByLabel("Link de la raid en softres.it").fill("https://example.com/raid/abc");
-  await ventana(page).getByRole("button", { name: "Guardar" }).click();
-  await avisa(page, /^Tiene que ser el link de una raid de softres\.it/);
-  await ventana(page).getByLabel("Link de la raid en softres.it").fill("https://softres.it/raid/Prueba1");
-  await ventana(page).getByRole("button", { name: "Guardar" }).click();
-  await avisa(page, "Link guardado: la guild ya puede reservar.");
-  await expect(suya.getByRole("link", { name: "Hacer mis SR" })).toHaveAttribute("href", "https://softres.it/raid/Prueba1");
-  await suya.getByRole("button", { name: "Copiar link" }).click();
-  await avisa(page, "Link copiado.");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://softres.it/raid/Prueba1");
+test("el SoftReserve está en cada raid: un officer pone el link y cada uno dice cuándo hizo los suyos", async ({ page, otra }) => {
+  const raider = await crearPersona();
+  const raid = await abrirRaid("Hyjal Summit");
+  await anotar(raid, raider);
+  await entrar(page, raider);
   await page.goto(`/raid?ver=${raid}`);
-  await expect(page.getByRole("link", { name: "Hacer mis SR" })).toBeVisible();
-  await page.goto("/softreserve");
-  await suya.getByRole("button", { name: "Cambiar el link" }).click();
-  await ventana(page).getByLabel("Link de la raid en softres.it").fill("");
-  await ventana(page).getByRole("button", { name: "Guardar" }).click();
-  await avisa(page, "Link quitado.");
+  const reservas = panel(page, "SoftReserve");
+  await expect(reservas).toContainText("Todavía no hay lista");
+  await expect(reservas.getByRole("button")).toHaveCount(0);
+
+  const suya = await otra();
+  await suya.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await entrar(suya, leerGm());
+  // La página que había antes lleva a las raids.
+  await suya.goto("/softreserve");
+  await expect(suya).toHaveURL(/\/raid$/);
+  await suya.goto(`/raid?ver=${raid}`);
+  const lista = panel(suya, "SoftReserve");
+  await lista.getByRole("button", { name: "Poner el link" }).click();
+  await ventana(suya).getByLabel("Link de la raid en softres.it").fill("https://example.com/raid/abc");
+  await ventana(suya).getByRole("button", { name: "Guardar" }).click();
+  await avisa(suya, /^Tiene que ser el link de una raid de softres\.it/);
+  await ventana(suya).getByLabel("Link de la raid en softres.it").fill("https://softres.it/raid/Prueba1");
+  await ventana(suya).getByRole("button", { name: "Guardar" }).click();
+  await avisa(suya, "Link guardado: la guild ya puede reservar.");
+  await expect(lista).toContainText("La lista está abierta");
+  await lista.getByRole("button", { name: "Copiar link" }).click();
+  await avisa(suya, "Link copiado.");
+  expect(await suya.evaluate(() => navigator.clipboard.readText())).toBe("https://softres.it/raid/Prueba1");
+
+  await page.reload();
+  await expect(reservas).toContainText("Te faltan tus SR");
+  await expect(reservas.getByRole("link", { name: "Hacer mis SR" })).toHaveAttribute("href", "https://softres.it/raid/Prueba1");
+  await reservas.getByRole("button", { name: "Ya los hice" }).click();
+  await avisa(page, "Listo, tus SR quedan como hechos.");
+  await expect(reservas).toContainText("Ya hiciste tus SR");
+  await expect(reservas.getByRole("link", { name: "Abrir la lista" })).toHaveAttribute("href", "https://softres.it/raid/Prueba1");
+  await expect(reservas.getByRole("button", { name: "Ya los hice" })).toHaveCount(0);
+
+  await lista.getByRole("button", { name: "Cambiar el link" }).click();
+  await ventana(suya).getByLabel("Link de la raid en softres.it").fill("");
+  await ventana(suya).getByRole("button", { name: "Guardar" }).click();
+  await avisa(suya, "Link quitado.");
+  await expect(lista).toContainText("Todavía no hay lista");
+});
+
+test("si la guild va en varios cores, cada uno tiene su lista, y desde el inicio se llega a todas", async ({ page }) => {
+  const raider = await crearPersona();
+  const raid = await abrirRaid("Barrow Deeps", 1);
+  await anotar(raid, raider);
+  await sql("update gld_eventos set cores = 2 where id = $1", [raid]);
+  await sql("insert into gld_eventos_cores (gldeve_id, core) values ($1, 2)", [raid]);
+  await sql("update gld_eventos_cores set softres_url = 'https://softres.it/raid/Core' || core where gldeve_id = $1", [raid]);
+  await entrar(page, raider);
+  await page.locator(".hoja", { hasText: "Tus SR de Barrow Deeps" }).getByRole("link", { name: "Hacer mis SR" }).click();
+  await expect(page).toHaveURL(new RegExp(`/raid\\?ver=${raid}#softreserve$`));
+  const reservas = panel(page, "SoftReserve");
+  await expect(reservas).toBeInViewport();
+  for (const [core, nombre] of ["Barrow Deeps, core A", "Barrow Deeps, core B"].entries()) {
+    await expect(tarjeta(reservas, nombre).getByRole("link", { name: "Hacer mis SR" })).toHaveAttribute("href", `https://softres.it/raid/Core${core + 1}`);
+  }
+  // Se avisa una sola vez, por todos.
+  await reservas.getByRole("button", { name: "Ya los hice" }).click();
+  await avisa(page, "Listo, tus SR quedan como hechos.");
+  await expect(reservas).toContainText("Ya hiciste tus SR");
+  await expect(reservas.getByRole("link", { name: "Abrir la lista" })).toHaveCount(2);
+  await sql("update gld_eventos set estado = 'CANCELADO' where id = $1", [raid]);
 });
 
 test("la asistencia, el loot y el resultado quedan en el historial al cerrar la raid", async ({ page }) => {

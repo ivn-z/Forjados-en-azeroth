@@ -38,8 +38,11 @@ export interface RaidAbierta {
   clase: string | null;
   rol: Rol | null;
   lugar: string | null;
+  /** Cuántos cores tienen su lista de SoftReserve, y el link de una. */
   reservas: number;
   softres: string | null;
+  /** Avisó que ya hizo sus SR. */
+  reservo: boolean;
 }
 
 export interface Persona {
@@ -78,6 +81,7 @@ export interface PaginaRaid {
   /** Null si para esa raid no se definió cuántos van de cada rol. */
   cupos: Record<Rol, number | null>;
   anotados: { id: number; nombre: string; rol: Rol; clase: string; tarde: boolean }[];
+  reservas: Reserva[];
   personajes: Personaje[];
   opciones: { id: number; nombre: string; lugares: number }[] | null;
 }
@@ -92,11 +96,10 @@ export interface PaginaGrupos {
   discord: boolean;
 }
 
+/** La lista de SoftReserve de un core. */
 export interface Reserva {
   id: number;
   nombre: string;
-  inicio: string;
-  icono: string;
   softres: string | null;
 }
 
@@ -298,18 +301,13 @@ export interface Codigo {
   vence_el: string;
 }
 
-/** Una raid abierta, con si la persona avisó que ya hizo sus reservas. */
-export interface RaidPropia extends RaidAbierta {
-  reservo: boolean;
-}
-
 /** Un pedido al banco de quien mira: espera, o ya le contestaron y todavía no lo vio. */
 export type PedidoPropio = Item & Pick<Pedido, "id" | "cantidad" | "entregado" | "estado" | "motivo" | "resuelto_por">;
 
 export interface PaginaInicio {
   /** De quien es social no se espera que vaya a las raids. */
   social: boolean;
-  raids: RaidPropia[];
+  raids: RaidAbierta[];
   avisos: PaginaRaid["avisos"];
   personajes: Personaje[];
   /** Primero las respuestas que no vio y después los que esperan. */
