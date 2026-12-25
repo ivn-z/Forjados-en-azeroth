@@ -27,132 +27,216 @@ begin
   end if;
 end $$;
 
--- Lo último que hizo quien mira, con lo necesario para volver ahí. De cada tipo van las
--- tres últimas: así una tarde de pedidos no tapa todo lo demás. Lo de los officers, solo
--- mientras tenga el permiso: si no, el link no lo dejaría entrar.
-create function app.segusu_listar_recientes(p_cuantos integer default 8) returns jsonb
+-- Lo que hace falta para nombrar una raid o un pedido y ponerle su ícono.
+create function app.gldeve_resumir(p_gldeve_id bigint) returns jsonb
 language sql stable set search_path = app, public, extensions, pg_temp as $$
-  with yo as (
-    select segusu.id, segusu.usuario, segusu.gldmie_id
-    from seg_usuarios segusu
-    where segusu.id = (select segusu_obtener_id())),
-  raid as (
-    select gldeve.id,
-           gldeve.created_by,
-           gldeve.date_created,
-           gldeve.estado = 'ABIERTO' and gldeve.inicio > now() as abierta,
-           jsonb_build_object('id', gldeve.id, 'raid', gldrai.nombre, 'icono', gldrai.icono_url, 'inicio', gldeve.inicio) as datos
-    from gld_eventos gldeve
-    join gld_raids gldrai on gldrai.id = gldeve.gldrai_id
-    where gldeve.estado <> 'CANCELADO'),
-  hecho (tipo, cuando, datos) as (
-    -- Avisar que hizo las reservas también toca la respuesta: esa no es la hora en que respondió.
-    select 'RESPUESTA',
-           case when gldres.date_modified = gldres.reservas_el then gldres.date_created
-                else coalesce(gldres.date_modified, gldres.date_created) end,
-           raid.datos || jsonb_build_object('respuesta', gldres.respuesta)
-    from gld_respuestas gldres
-    join gld_personajes gldper on gldper.id = gldres.gldper_id
-    join yo on yo.gldmie_id = gldper.gldmie_id and yo.usuario = coalesce(gldres.modified_by, gldres.created_by)
-    join raid on raid.id = gldres.gldeve_id and raid.abierta
-    where gldres.situacion = 'ACTIVO'
-    union all
-    select 'RESERVAS', gldres.reservas_el, raid.datos
-    from gld_respuestas gldres
-    join gld_personajes gldper on gldper.id = gldres.gldper_id
-    join yo on yo.gldmie_id = gldper.gldmie_id
-    join raid on raid.id = gldres.gldeve_id and raid.abierta
-    where gldres.situacion = 'ACTIVO' and gldres.reservas_el is not null
-    union all
-    select 'PEDIDO', coalesce(gldbpe.resuelto_el, gldbpe.pedido_el),
-           jsonb_build_object('id', gldbpe.id, 'item', gldbpe.item, 'item_en', gldbpe.item_en, 'id_juego', gldbpe.id_juego,
-             'calidad', gldbpe.calidad, 'icono', gldbpe.icono_url, 'cantidad', gldbpe.cantidad,
-             'entregado', gldbpe.entregado, 'estado', gldbpe.estado)
-    from gldbpe_solicitudes_v gldbpe
-    join yo on yo.gldmie_id = gldbpe.gldmie_id
-    where gldbpe.estado <> 'CANCELADO'
-    union all
-    select 'FUISTE', gldasi.inicio,
-           jsonb_build_object('id', gldasi.gldeve_id, 'raid', gldasi.raid, 'icono', gldasi.icono_url, 'inicio', gldasi.inicio,
-             'loot', (select count(*)
-                      from gld_loots gldloo
-                      join gld_personajes suyo on suyo.id = gldloo.gldper_id and suyo.gldmie_id = yo.gldmie_id
-                      where gldloo.gldeve_id = gldasi.gldeve_id and gldloo.situacion = 'ACTIVO'))
-    from gldasi_historial_v gldasi
-    join yo on yo.gldmie_id = gldasi.gldmie_id
-    where gldasi.estado <> 'AUSENTE'
-    union all
-    select 'PERSONAJE', gldper.date_created,
-           jsonb_build_object('id', gldper.id, 'nombre', gldper.nombre, 'clase', gldcla.nombre)
-    from gld_personajes gldper
-    join gld_clases gldcla on gldcla.id = gldper.gldcla_id
-    join yo on yo.gldmie_id = gldper.gldmie_id and yo.usuario = gldper.created_by
-    where gldper.situacion = 'ACTIVO' and gldper.es_principal = 'N'
-    union all
-    select 'ABRISTE', raid.date_created, raid.datos
-    from raid
-    join yo on yo.usuario = raid.created_by
-    where raid.abierta and (select segper_puede('GRUPOS'))
-    union all
-    select 'GRUPOS', max(gldgru.date_created), raid.datos
-    from gld_grupos gldgru
-    join yo on yo.usuario = gldgru.created_by
-    join raid on raid.id = gldgru.gldeve_id and raid.abierta
-    where gldgru.version = 'PUBLICADO' and gldgru.situacion = 'ACTIVO' and (select segper_puede('GRUPOS'))
-    group by raid.id, raid.datos
-    union all
-    select 'ASISTENCIA', max(cargado.cuando), raid.datos
-    from (
-      select gldeve_id, coalesce(modified_by, created_by) as quien, coalesce(date_modified, date_created) as cuando
-      from gld_asistencias where situacion = 'ACTIVO'
-      union all
-      select gldeve_id, created_by, date_created from gld_loots where situacion = 'ACTIVO') cargado
-    join yo on yo.usuario = cargado.quien
-    join raid on raid.id = cargado.gldeve_id
-    where (select segper_puede('ASISTENCIA'))
-    group by raid.id, raid.datos
-    union all
-    select 'RESOLVISTE', gldbpe.resuelto_el,
-           jsonb_build_object('id', gldbpe.id, 'item', gldbpe.item, 'item_en', gldbpe.item_en, 'id_juego', gldbpe.id_juego,
-             'calidad', gldbpe.calidad, 'icono', gldbpe.icono_url, 'miembro', gldbpe.miembro,
-             'entregado', gldbpe.entregado, 'estado', gldbpe.estado)
-    from gldbpe_solicitudes_v gldbpe
-    join gld_banco_pedidos pedido on pedido.id = gldbpe.id
-    join yo on yo.id = pedido.segusu_id and yo.gldmie_id <> pedido.gldmie_id
-    where (select segper_puede('BANCO'))
-    union all
-    select 'BANCO', gldbmo.date_created, jsonb_build_object('cuantos', count(*))
-    from gld_banco_movimientos gldbmo
-    join yo on yo.usuario = gldbmo.created_by
-    where gldbmo.gldbpe_id is null and gldbmo.situacion = 'ACTIVO' and (select segper_puede('BANCO'))
-    group by gldbmo.date_created
-    union all
-    select 'GENTE', segaud.date_created, jsonb_build_object('nombre', gldmie.nombre, 'accion', segaud.accion)
-    from seg_auditorias segaud
-    join yo on yo.usuario = segaud.created_by
-    join gld_miembros gldmie on gldmie.id = segaud.gldmie_id
-    where segaud.accion in ('ALTA', 'BAJA', 'REINGRESO') and (select segper_puede('MIEMBROS')))
-  select coalesce(jsonb_agg(ultimo.datos || jsonb_build_object('tipo', ultimo.tipo, 'cuando', ultimo.cuando)
-                            order by ultimo.cuando desc, ultimo.tipo), '[]')
-  from (
-    select numerado.tipo, numerado.cuando, numerado.datos
-    from (select hecho.*, row_number() over (partition by hecho.tipo order by hecho.cuando desc) as numero from hecho) numerado
-    where numerado.numero <= 3
-    order by numerado.cuando desc, numerado.tipo
-    limit p_cuantos) ultimo
+  select jsonb_build_object('id', gldeve.id, 'raid', gldrai.nombre, 'icono', gldrai.icono_url, 'inicio', gldeve.inicio)
+  from gld_eventos gldeve
+  join gld_raids gldrai on gldrai.id = gldeve.gldrai_id
+  where gldeve.id = p_gldeve_id
 $$;
+
+create function app.gldbpe_resumir(p_gldbpe_id bigint) returns jsonb
+language sql stable set search_path = app, public, extensions, pg_temp as $$
+  select jsonb_build_object('id', gldbpe.id, 'item', gldite.nombre, 'item_en', gldite.nombre_en, 'id_juego', gldite.id_juego,
+           'calidad', gldite.calidad, 'icono', gldite.icono_url, 'entregado', gldbpe.entregado, 'estado', gldbpe.estado)
+  from gld_banco_pedidos gldbpe
+  join gld_items gldite on gldite.id = gldbpe.gldite_id
+  where gldbpe.id = p_gldbpe_id
+$$;
+
+-- Lo último que hizo quien mira, con lo necesario para volver ahí. De cada tipo van las
+-- tres últimas: así una tarde de pedidos no tapa todo lo demás. Lo de los officers se
+-- busca aparte, y solo lo de los permisos que tenga: sin el permiso, el link no lo
+-- dejaría entrar.
+create function app.segusu_listar_recientes(p_puede text[], p_cuantos integer default 8) returns jsonb
+language plpgsql stable set search_path = app, public, extensions, pg_temp as $$
+declare
+  v_segusu_id  bigint := segusu_obtener_id();
+  v_usuario    seg_usuarios.usuario%type;
+  v_gldmie_id  bigint;
+  v_hechos     jsonb;
+begin
+  select segusu.usuario, segusu.gldmie_id into v_usuario, v_gldmie_id from seg_usuarios segusu where segusu.id = v_segusu_id;
+
+  select jsonb_agg(hecho.datos || jsonb_build_object('tipo', hecho.tipo, 'cuando', hecho.cuando)) into v_hechos
+  from (
+    -- Avisar que hizo las reservas también toca la respuesta: esa no es la hora en que respondió.
+    (select 'RESPUESTA' as tipo, suya.cuando, suya.datos
+     from (
+       select case when gldres.date_modified = gldres.reservas_el then gldres.date_created
+                   else coalesce(gldres.date_modified, gldres.date_created) end as cuando,
+              gldeve_resumir(gldres.gldeve_id) || jsonb_build_object('respuesta', gldres.respuesta) as datos
+       from gld_respuestas gldres
+       join gld_personajes gldper on gldper.id = gldres.gldper_id and gldper.gldmie_id = v_gldmie_id
+       join gld_eventos gldeve on gldeve.id = gldres.gldeve_id and gldeve.estado = 'ABIERTO' and gldeve.inicio > now()
+       where gldres.situacion = 'ACTIVO' and coalesce(gldres.modified_by, gldres.created_by) = v_usuario) suya
+     order by suya.cuando desc limit 3)
+    union all
+    (select 'RESERVAS', gldres.reservas_el, gldeve_resumir(gldres.gldeve_id)
+     from gld_respuestas gldres
+     join gld_personajes gldper on gldper.id = gldres.gldper_id and gldper.gldmie_id = v_gldmie_id
+     join gld_eventos gldeve on gldeve.id = gldres.gldeve_id and gldeve.estado = 'ABIERTO' and gldeve.inicio > now()
+     where gldres.situacion = 'ACTIVO' and gldres.reservas_el is not null
+     order by gldres.reservas_el desc limit 3)
+    union all
+    (select 'PEDIDO', coalesce(gldbpe.resuelto_el, gldbpe.date_created),
+            gldbpe_resumir(gldbpe.id) || jsonb_build_object('cantidad', gldbpe.cantidad)
+     from gld_banco_pedidos gldbpe
+     where gldbpe.gldmie_id = v_gldmie_id and gldbpe.estado <> 'CANCELADO' and gldbpe.situacion = 'ACTIVO'
+     order by coalesce(gldbpe.resuelto_el, gldbpe.date_created) desc limit 3)
+    union all
+    (select 'FUISTE', max(gldeve.inicio),
+            gldeve_resumir(gldeve.id) || jsonb_build_object('loot', (
+              select count(*)
+              from gld_loots gldloo
+              join gld_personajes suyo on suyo.id = gldloo.gldper_id and suyo.gldmie_id = v_gldmie_id
+              where gldloo.gldeve_id = gldeve.id and gldloo.situacion = 'ACTIVO'))
+     from gld_asistencias gldasi
+     join gld_personajes gldper on gldper.id = gldasi.gldper_id and gldper.gldmie_id = v_gldmie_id
+     join gld_eventos gldeve on gldeve.id = gldasi.gldeve_id and gldeve.estado = 'CERRADO'
+     where gldasi.situacion = 'ACTIVO' and gldasi.estado <> 'AUSENTE'
+     group by gldeve.id
+     order by max(gldeve.inicio) desc limit 3)
+    union all
+    (select 'PERSONAJE', gldper.date_created, jsonb_build_object('id', gldper.id, 'nombre', gldper.nombre, 'clase', gldcla.nombre)
+     from gld_personajes gldper
+     join gld_clases gldcla on gldcla.id = gldper.gldcla_id
+     where gldper.gldmie_id = v_gldmie_id and gldper.created_by = v_usuario and gldper.situacion = 'ACTIVO' and gldper.es_principal = 'N'
+     order by gldper.date_created desc limit 3)) hecho;
+  v_hechos := coalesce(v_hechos, '[]');
+
+  if 'GRUPOS' = any (p_puede) then
+    v_hechos := v_hechos || (
+      select coalesce(jsonb_agg(hecho.datos || jsonb_build_object('tipo', hecho.tipo, 'cuando', hecho.cuando)), '[]')
+      from (
+        (select 'ABRISTE' as tipo, gldeve.date_created as cuando, gldeve_resumir(gldeve.id) as datos
+         from gld_eventos gldeve
+         where gldeve.created_by = v_usuario and gldeve.estado = 'ABIERTO' and gldeve.inicio > now()
+         order by gldeve.date_created desc limit 3)
+        union all
+        (select 'GRUPOS', max(gldgru.date_created), gldeve_resumir(gldgru.gldeve_id)
+         from gld_grupos gldgru
+         join gld_eventos gldeve on gldeve.id = gldgru.gldeve_id and gldeve.estado = 'ABIERTO' and gldeve.inicio > now()
+         where gldgru.version = 'PUBLICADO' and gldgru.situacion = 'ACTIVO' and gldgru.created_by = v_usuario
+         group by gldgru.gldeve_id
+         order by max(gldgru.date_created) desc limit 3)) hecho);
+  end if;
+
+  if 'ASISTENCIA' = any (p_puede) then
+    v_hechos := v_hechos || (
+      select coalesce(jsonb_agg(gldeve_resumir(cargado.gldeve_id) || jsonb_build_object('tipo', 'ASISTENCIA', 'cuando', cargado.cuando)), '[]')
+      from (
+        select carga.gldeve_id, max(carga.cuando) as cuando
+        from (
+          select gldasi.gldeve_id, coalesce(gldasi.date_modified, gldasi.date_created) as cuando
+          from gld_asistencias gldasi
+          where gldasi.situacion = 'ACTIVO' and coalesce(gldasi.modified_by, gldasi.created_by) = v_usuario
+          union all
+          select gldloo.gldeve_id, gldloo.date_created
+          from gld_loots gldloo where gldloo.situacion = 'ACTIVO' and gldloo.created_by = v_usuario) carga
+        join gld_eventos gldeve on gldeve.id = carga.gldeve_id and gldeve.estado <> 'CANCELADO'
+        group by carga.gldeve_id
+        order by max(carga.cuando) desc limit 3) cargado);
+  end if;
+
+  if 'BANCO' = any (p_puede) then
+    v_hechos := v_hechos || (
+      select coalesce(jsonb_agg(hecho.datos || jsonb_build_object('tipo', hecho.tipo, 'cuando', hecho.cuando)), '[]')
+      from (
+        (select 'RESOLVISTE' as tipo, gldbpe.resuelto_el as cuando,
+                gldbpe_resumir(gldbpe.id) || jsonb_build_object('miembro', gldmie.nombre) as datos
+         from gld_banco_pedidos gldbpe
+         join gld_miembros gldmie on gldmie.id = gldbpe.gldmie_id
+         where gldbpe.segusu_id = v_segusu_id and gldbpe.gldmie_id <> v_gldmie_id and gldbpe.situacion = 'ACTIVO'
+         order by gldbpe.resuelto_el desc limit 3)
+        union all
+        (select 'BANCO', gldbmo.date_created, jsonb_build_object('cuantos', count(*))
+         from gld_banco_movimientos gldbmo
+         where gldbmo.created_by = v_usuario and gldbmo.gldbpe_id is null and gldbmo.situacion = 'ACTIVO'
+         group by gldbmo.date_created
+         order by gldbmo.date_created desc limit 3)) hecho);
+  end if;
+
+  if 'MIEMBROS' = any (p_puede) then
+    v_hechos := v_hechos || (
+      select coalesce(jsonb_agg(hecho.datos), '[]')
+      from (
+        select jsonb_build_object('tipo', 'GENTE', 'cuando', segaud.date_created, 'nombre', gldmie.nombre, 'accion', segaud.accion) as datos
+        from seg_auditorias segaud
+        join gld_miembros gldmie on gldmie.id = segaud.gldmie_id
+        where segaud.created_by = v_usuario and segaud.accion in ('ALTA', 'BAJA', 'REINGRESO')
+        order by segaud.date_created desc limit 3) hecho);
+  end if;
+
+  return (
+    select coalesce(jsonb_agg(ultimo.hecho order by ultimo.cuando desc, ultimo.hecho ->> 'tipo'), '[]')
+    from (
+      select hecho, (hecho ->> 'cuando')::timestamptz as cuando
+      from jsonb_array_elements(v_hechos) hecho
+      order by 2 desc, hecho ->> 'tipo' limit p_cuantos) ultimo);
+end $$;
 
 -- Las guías que miró quedan anotadas en su dispositivo, no acá: la web manda cuáles son y
 -- se devuelven con su nombre.
 create function app.pagina_inicio(p_guias bigint[] default null) returns jsonb
 language plpgsql stable security definer set search_path = app, public, extensions, pg_temp as $$
+declare
+  v_gldmie_id  bigint := segusu_obtener_gldmie_id();
+  v_puede      text[];
+  v_guild      jsonb := '{}';
 begin
-  if not segusu_esta_activo() then
+  if v_gldmie_id is null then
     return null;
   end if;
+  select coalesce(array_agg(codigo), '{}') into v_puede
+  from unnest(array['BANCO', 'GRUPOS', 'ASISTENCIA', 'MIEMBROS']) codigo where segper_puede(codigo);
+
+  if 'BANCO' = any (v_puede) then
+    v_guild := v_guild || jsonb_build_object('pedidos', (
+      select jsonb_build_object(
+               'cuantos', count(*),
+               'primeros', coalesce(jsonb_agg(gldbpe_resumir(espera.id) || jsonb_build_object('miembro', espera.miembro, 'cantidad', espera.cantidad)
+                 order by espera.id) filter (where espera.numero <= 3), '[]'))
+      from (
+        select gldbpe.id, gldbpe.cantidad, gldmie.nombre as miembro, row_number() over (order by gldbpe.id) as numero
+        from gld_banco_pedidos gldbpe
+        join gld_miembros gldmie on gldmie.id = gldbpe.gldmie_id
+        where gldbpe.estado = 'PENDIENTE' and gldbpe.situacion = 'ACTIVO') espera));
+  end if;
+
+  -- Los grupos se arman sobre la fecha: antes de los últimos tres días no hace falta avisar.
+  if 'GRUPOS' = any (v_puede) then
+    v_guild := v_guild || jsonb_build_object('grupos', (
+      select coalesce(jsonb_agg(jsonb_build_object(
+               'id', gldeve.id, 'raid', gldeve.raid, 'inicio', gldeve.inicio, 'sin_ubicar', falta.cuantos,
+               'por_enviar', falta.por_enviar) order by gldeve.inicio), '[]')
+      from gldeve_abiertos_v gldeve
+      cross join lateral (
+        select count(*) filter (where gente.sin_grupo) as cuantos,
+               coalesce(gldeve.enviado_el < gldeve.publicado_el, gldeve.publicado_el is not null) as por_enviar
+        from gldres_anotados_v gente where gente.gldeve_id = gldeve.id) falta
+      where gldeve.inicio > now()
+        and (falta.por_enviar or (falta.cuantos > 0 and (gldeve.publicado_el is not null or gldeve.inicio < now() + interval '3 days')))));
+  end if;
+
+  if 'ASISTENCIA' = any (v_puede) then
+    v_guild := v_guild || jsonb_build_object('asistencia', (
+      select coalesce(jsonb_agg(jsonb_build_object('id', gldeve.id, 'raid', gldrai.nombre, 'inicio', gldeve.inicio) order by gldeve.inicio), '[]')
+      from gld_eventos gldeve
+      join gld_raids gldrai on gldrai.id = gldeve.gldrai_id
+      where gldeve.estado = 'ABIERTO' and gldeve.inicio < now()));
+  end if;
+
+  if 'MIEMBROS' = any (v_puede) then
+    v_guild := v_guild || jsonb_build_object('ingresos', (
+      select coalesce(jsonb_agg(gldmie.nombre order by gldmie.id), '[]')
+      from gld_miembros gldmie where gldmie.situacion = 'NUEVO'));
+  end if;
+
   return jsonb_build_object(
     -- De quien es social no se espera que vaya a las raids: se le muestran, pero no le faltan.
-    'social', (select gldmie.rango = 'SOCIAL' from gld_miembros gldmie where gldmie.id = (select segusu_obtener_gldmie_id())),
+    'social', (select gldmie.rango = 'SOCIAL' from gld_miembros gldmie where gldmie.id = v_gldmie_id),
     'raids', (
       select coalesce(jsonb_agg(raid.datos || jsonb_build_object('reservo', exists (
                select 1
@@ -172,47 +256,15 @@ begin
     'pedidos', (
       select count(*)
       from gld_banco_pedidos gldbpe
-      where gldbpe.gldmie_id = (select segusu_obtener_gldmie_id())
-        and gldbpe.estado = 'PENDIENTE' and gldbpe.situacion = 'ACTIVO'),
-    'asistencia', (
-      select gldasi.porcentaje from gldasi_porcentajes_v gldasi where gldasi.gldmie_id = (select segusu_obtener_gldmie_id())),
-    'recientes', segusu_listar_recientes(),
+      where gldbpe.gldmie_id = v_gldmie_id and gldbpe.estado = 'PENDIENTE' and gldbpe.situacion = 'ACTIVO'),
+    'asistencia', (select gldasi.porcentaje from gldasi_porcentajes_v gldasi where gldasi.gldmie_id = v_gldmie_id),
+    'recientes', segusu_listar_recientes(v_puede),
     'guias', (
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', gldgui.id, 'nombre', gldgui.nombre, 'seccion', gldgui.seccion, 'icono', gldgui.icono_url)
              order by gldgui.orden), '[]')
       from gld_guias gldgui where gldgui.id = any (p_guias) and gldgui.situacion = 'ACTIVO'),
-    'guild', jsonb_strip_nulls(jsonb_build_object(
-      'pedidos', case when segper_puede('BANCO') then (
-        select jsonb_build_object(
-                 'cuantos', count(*),
-                 'primeros', coalesce(jsonb_agg(jsonb_build_object(
-                     'id', solicitud.id, 'miembro', solicitud.miembro, 'cantidad', solicitud.cantidad, 'item', solicitud.item,
-                     'item_en', solicitud.item_en, 'id_juego', solicitud.id_juego, 'calidad', solicitud.calidad,
-                     'icono', solicitud.icono_url) order by solicitud.id) filter (where solicitud.numero <= 3), '[]'))
-        from (
-          select gldbpe.*, row_number() over (order by gldbpe.id) as numero
-          from gldbpe_solicitudes_v gldbpe where gldbpe.estado = 'PENDIENTE') solicitud) end,
-      -- Los grupos se arman sobre la fecha: antes de los últimos tres días no hace falta avisar.
-      'grupos', case when segper_puede('GRUPOS') then (
-        select coalesce(jsonb_agg(jsonb_build_object(
-                 'id', gldeve.id, 'raid', gldeve.raid, 'inicio', gldeve.inicio, 'sin_ubicar', falta.cuantos,
-                 'por_enviar', falta.por_enviar) order by gldeve.inicio), '[]')
-        from gldeve_abiertos_v gldeve
-        cross join lateral (
-          select count(*) filter (where gente.sin_grupo) as cuantos,
-                 coalesce(gldeve.enviado_el < gldeve.publicado_el, gldeve.publicado_el is not null) as por_enviar
-          from gldres_anotados_v gente where gente.gldeve_id = gldeve.id) falta
-        where gldeve.inicio > now()
-          and (falta.por_enviar or (falta.cuantos > 0 and (gldeve.publicado_el is not null or gldeve.inicio < now() + interval '3 days')))) end,
-      'asistencia', case when segper_puede('ASISTENCIA') then (
-        select coalesce(jsonb_agg(jsonb_build_object('id', gldeve.id, 'raid', gldrai.nombre, 'inicio', gldeve.inicio) order by gldeve.inicio), '[]')
-        from gld_eventos gldeve
-        join gld_raids gldrai on gldrai.id = gldeve.gldrai_id
-        where gldeve.estado = 'ABIERTO' and gldeve.inicio < now()) end,
-      'ingresos', case when segper_puede('MIEMBROS') then (
-        select coalesce(jsonb_agg(gldmie.nombre order by gldmie.id), '[]')
-        from gld_miembros gldmie where gldmie.situacion = 'NUEVO') end)));
+    'guild', v_guild);
 end $$;
 
 create function public.pagina_inicio(p_guias bigint[] default null) returns jsonb
@@ -220,6 +272,6 @@ language sql stable set search_path = '' as $$ select app.pagina_inicio(p_guias)
 create function public.reservas_hechas(p_evento bigint) returns void
 language sql volatile set search_path = '' as $$ select app.gldres_marcar_reservas(p_evento) $$;
 
-revoke all on function app.gldres_marcar_reservas, app.segusu_listar_recientes, app.pagina_inicio, public.pagina_inicio,
-  public.reservas_hechas from public, anon, authenticated;
+revoke all on function app.gldres_marcar_reservas, app.gldeve_resumir, app.gldbpe_resumir, app.segusu_listar_recientes,
+  app.pagina_inicio, public.pagina_inicio, public.reservas_hechas from public, anon, authenticated;
 grant execute on function public.pagina_inicio, public.reservas_hechas, app.pagina_inicio, app.gldres_marcar_reservas to authenticated;
