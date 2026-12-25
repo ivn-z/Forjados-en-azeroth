@@ -119,3 +119,10 @@ test("el catálogo se carga y se actualiza sin duplicar", enLaBase(async (base) 
   assert.equal(await cargar(), 1);
   assert.deepEqual(await base.filas("select nombre, calidad, tipo, icono_url from gld_items where id_juego = 990002"), [{ nombre: "Espada de prueba", calidad: "LEGENDARIO", tipo: "EQUIPO", icono_url: "https://wow.zamimg.com/images/wow/icons/large/inv_sword_39.jpg" }]);
 }));
+
+test("un ítem que se llama igual en los dos idiomas tiene los dos nombres", enLaBase(async (base) => {
+  // El archivo del catálogo deja vacío el inglés cuando es igual al español.
+  await base.valor("select app.gldite_cargar($1::jsonb)", [JSON.stringify({ iconos: ["inv_belt_11"], items: [[990003, "Rotmender's Sash", "", 3, 2, 1]] })]);
+  assert.equal(await base.valor("select nombre_en from gld_items where id_juego = 990003"), "Rotmender's Sash");
+  await base.falla(() => base.filas("update gld_items set nombre_en = '' where id_juego = 990003"), "23514");
+}));

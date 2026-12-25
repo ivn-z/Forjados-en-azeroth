@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useTextos } from "@/lib/idioma/cliente";
-import { leerItem, numeroDeItem } from "@/lib/items";
+import { leerItem, nombreEn, numeroDeItem } from "@/lib/items";
 import type { ItemHallado } from "@/lib/tipos";
 
 /** Los ítems que son solo de Forever tienen números altos: sirve para distinguir dos que se llaman igual. */
@@ -26,7 +26,7 @@ export function Buscador({ id, nombre, texto, invalido, descrito, alEscribir, al
   const [actual, setActual] = useState(0);
   const pedido = useRef<AbortController | null>(null);
   const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const nombreDe = (item: ItemHallado) => (idioma === "en" ? item.nombre_en ?? item.nombre : item.nombre);
+  const nombreDe = (item: ItemHallado) => nombreEn(idioma, item.nombre, item.nombre_en);
 
   function cerrar() {
     clearTimeout(espera.current);

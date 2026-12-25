@@ -1,4 +1,4 @@
-import { avisa, crearPersona, entrar, expect, llenarBanco, panel, sql, tarjeta, test, valor, ventana } from "./util";
+import { avisa, crearPersona, entrar, expect, inventarNombre, llenarBanco, panel, sql, tarjeta, test, valor, ventana } from "./util";
 
 const hay = (item: number) => valor("select cantidad from gld_banco_stocks where gldite_id = $1", [item]);
 
@@ -122,6 +122,21 @@ test("una lista pegada se pasa a la planilla", async ({ page }) => {
   await expect(page.locator(".renglon", { hasText: otro.nombre })).toContainText("había 8, restás 8");
   await expect(page.locator(".renglon", { hasText: uno.nombre })).not.toHaveClass(/cambio/);
   await page.locator(".guardar").getByRole("button", { name: "Descartar" }).click();
+});
+
+test("un ítem que se llama igual en los dos idiomas también tiene nombre en inglés", async ({ page }) => {
+  // Así viene en el archivo del catálogo: con el inglés vacío.
+  const [nombre, numero] = [`Faja de ${inventarNombre()}`, 600000000 + Math.floor(Math.random() * 90000000)];
+  await sql("select app.gldite_cargar($1::jsonb)", [JSON.stringify({ iconos: ["inv_belt_11"], items: [[numero, nombre, "", 3, 2, 1]] })]);
+  await sql("insert into gld_banco_stocks (gldite_id, cantidad) select id, 1 from gld_items where id_juego = $1", [numero]);
+  await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["BANCO"] }));
+  await page.goto("/banco");
+  await page.getByLabel("Nombres de los ítems").selectOption("en");
+  await expect(page.locator(`.tarjeta a.item[href$="/item=${numero}"]`)).toHaveText(nombre);
+  await page.goto("/banco/actualizar");
+  await expect(page.locator(".renglon", { hasText: nombre })).toHaveCount(1);
+  // Ninguno queda en blanco.
+  expect((await page.locator(".renglon .item").allTextContents()).filter((texto) => !texto.trim())).toEqual([]);
 });
 
 test("sin el permiso del banco no se resuelve ni se actualiza", async ({ page }) => {

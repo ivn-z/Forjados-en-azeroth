@@ -3,6 +3,7 @@
 import { useId, useOptimistic, useState } from "react";
 import { cargarLoot, guardarResultado, importarAsistencia, tomarAsistencia } from "@/acciones/raid";
 import { useTextos } from "@/lib/idioma/cliente";
+import { nombreEn } from "@/lib/items";
 import { opcionesDeAsistencia } from "@/lib/textos";
 import type { EstadoAsistencia, ItemHallado, PaginaAsistencia } from "@/lib/tipos";
 import { Pie, useAccion } from "../accion";
@@ -86,7 +87,7 @@ export function CargarLoot({ evento, planilla }: { evento: number; planilla: Pag
                 <label htmlFor={id}>{t("Ítem")}</label>
                 <Buscador id={id} nombre="item" texto={texto} invalido={!!formulario.fallas.item} descrito={formulario.fallas.item ? `${id}-falla` : undefined}
                   alEscribir={(escrito) => { setTexto(escrito); setItem(null); formulario.quitar("item"); }}
-                  alElegir={(elegido) => { setItem(elegido); setTexto(idioma === "en" ? elegido.nombre_en ?? elegido.nombre : elegido.nombre); formulario.quitar("item"); }} />
+                  alElegir={(elegido) => { setItem(elegido); setTexto(nombreEn(idioma, elegido.nombre, elegido.nombre_en)); formulario.quitar("item"); }} />
                 {formulario.fallas.item && <p className="falla" id={`${id}-falla`}>{t("Falta completar: Ítem.")}</p>}
               </div>
               <Lista nombre="personaje" etiqueta="Quién lo ganó" vacia="Elegí a alguien" nombres

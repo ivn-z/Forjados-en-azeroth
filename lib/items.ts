@@ -3,6 +3,9 @@ import type { ItemHallado } from "./tipos.ts";
 
 export type Idioma = "es" | "en";
 
+/** El nombre en el idioma elegido. Si no tiene uno en inglés, el que haya. */
+export const nombreEn = (idioma: Idioma, nombre: string, ingles: string | null) => (idioma === "en" && ingles) || nombre;
+
 const ICONOS = "https://wow.zamimg.com/images/wow/icons/large/";
 const FICHAS = "https://nether.wowhead.com/forever/";
 

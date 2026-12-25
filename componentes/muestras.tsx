@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ficha, type Idioma } from "@/lib/items";
+import { ficha, nombreEn, type Idioma } from "@/lib/items";
 import type { Item } from "@/lib/tipos";
 
 /* Piezas que solo muestran algo. Reciben los textos ya traducidos, así sirven en el servidor y en el navegador. */
@@ -63,7 +63,7 @@ export function Casilla({ item, idioma, cantidad }: { item: Pick<Item, "id_juego
 
 /** El nombre de un ítem en el idioma elegido. Al pasar por encima se ve su ficha de Wowhead. */
 export function NombreDeItem({ item, idioma }: { item: Pick<Item, "item" | "item_en" | "id_juego" | "calidad">; idioma: Idioma }) {
-  const nombre = idioma === "en" ? item.item_en ?? item.item : item.item;
+  const nombre = nombreEn(idioma, item.item, item.item_en);
   const datos = { className: "item", "data-calidad": item.calidad };
   return item.id_juego ? <a {...datos} {...ficha(item.id_juego, idioma)}>{nombre}</a> : <span {...datos}>{nombre}</span>;
 }
