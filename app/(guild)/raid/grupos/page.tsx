@@ -35,7 +35,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid/grupos">
   return (
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={t("Armar grupos")}
-        bajada={t(raid ? `${cuando(raid.inicio)}. ${envio(raid)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")} pie={<HoraDelServidor t={t} />}>
+        bajada={t(raid ? `${cuando(raid.inicio)}. ${envio(raid)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")} reloj={<HoraDelServidor t={t} />}>
         <Enlace className="boton" href={raid ? `/raid?ver=${raid.id}` : "/raid"}>{t("Ver la raid")}</Enlace>
         {raid?.publicado && <EnviarGrupos evento={raid.id} discord={datos.discord} />}
         {raid && <BotonAccion clase="caliente" accion={publicarGrupos.bind(null, raid.id)}>Publicar</BotonAccion>}

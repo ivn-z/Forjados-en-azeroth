@@ -90,12 +90,12 @@ small.suave { font-size: 1rem; }
 .titulo h1 { color: var(--hueso); font: 700 clamp(2.75rem, 6vw, 4.75rem)/.94 var(--titulos); text-shadow: 0 3px 0 color-mix(in srgb, var(--hondo) 60%, transparent), 0 10px 34px var(--hondo); text-wrap: balance; }
 .bajada { padding: 10px 0 0; font-size: 1.3125rem; text-shadow: var(--contorno); text-wrap: pretty; }
 /* El reloj del servidor, como la plaquita que el juego pone abajo del minimapa */
-.reloj { display: flex; align-items: center; gap: 14px; width: fit-content; margin-top: 16px; padding: 7px 20px 7px 7px; border-radius: 16px; background: color-mix(in srgb, var(--hondo) 80%, transparent); box-shadow: inset 0 0 0 1px var(--linea), var(--sombra); }
+.reloj { display: flex; align-items: center; gap: 14px; width: fit-content; padding: 7px 20px 7px 7px; border-radius: 16px; background: color-mix(in srgb, var(--hondo) 80%, transparent); box-shadow: inset 0 0 0 1px var(--linea), var(--sombra); }
 .reloj time { flex: none; padding: 11px 14px 10px; border-radius: 10px; background: linear-gradient(180deg, var(--hondo), color-mix(in srgb, var(--hondo) 80%, var(--alto))); box-shadow: inset 0 0 0 2px #D9A24E, inset 0 4px 10px rgba(20, 6, 30, .7); color: #FFE7AE; font: 800 1.5rem/1 var(--texto); font-variant-numeric: lining-nums tabular-nums; }
 .reloj p { font-size: 1.0625rem; line-height: 1.25; }
 .reloj b { display: block; }
 .botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-.titulo > .botones { flex: 0 1 auto; }
+.costado { display: flex; flex: 0 1 auto; flex-direction: column; align-items: flex-end; gap: 18px; }
 .cuerpo { padding-bottom: 72px; }
 
 /* Piezas: las partes de cada sección, las raids y las guías, con su ícono del juego */
@@ -496,7 +496,8 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
   .titulo { flex-wrap: wrap; justify-content: flex-start; gap: 14px; min-height: 0; padding-top: 28px; padding-bottom: 20px; }
   .titulo > div:first-child { flex: 1 1 100%; }
   .titulo h1 { font-size: 2.625rem; line-height: 1; }
-  .titulo > .botones { justify-content: flex-start; }
+  .costado { flex: 1 1 100%; align-items: flex-start; gap: 14px; }
+  .costado > .botones { justify-content: flex-start; }
   .bajada { padding: 8px 0 0; font-size: 1.1875rem; line-height: 1.3; }
   .tablero { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
   .sueltos { position: static; order: -1; }
@@ -513,9 +514,9 @@ button.persona { cursor: grab; user-select: none; -webkit-user-select: none; -we
 /* Teléfono: todo se apoya en los mismos márgenes y va en columnas iguales */
 @media (max-width: 500px) {
   /* Botones del título y de los paneles */
-  .titulo > .botones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+  .costado > .botones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
   .panel-cabeza > .botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-  .titulo > .botones .boton, .panel-cabeza > .botones .boton { width: 100%; padding: 0 8px; font-size: 1rem; white-space: normal; }
+  .costado > .botones .boton, .panel-cabeza > .botones .boton { width: 100%; padding: 0 8px; font-size: 1rem; white-space: normal; }
   .panel-cabeza > .botones .boton:only-child, .panel-cabeza > .botones .boton:nth-child(odd):last-child { grid-column: 1 / -1; }
   /* Si es uno solo y chico, va al lado del título */
   .panel-cabeza > .botones:has(> .chico:only-child) { display: block; width: auto; }

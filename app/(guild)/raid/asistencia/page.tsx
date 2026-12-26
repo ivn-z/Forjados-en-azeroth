@@ -22,7 +22,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid/asistenc
   return (
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={t("Asistencia y loot")}
-        bajada={t(raid ? `${raid.raid}, ${cuando(raid.inicio).toLowerCase()}. ${raid.cerrada ? "Está cerrada: lo que cambies se ve en el historial" : "Sigue abierta"}` : "Todavía no hay raids.")} pie={<HoraDelServidor t={t} />}>
+        bajada={t(raid ? `${raid.raid}, ${cuando(raid.inicio).toLowerCase()}. ${raid.cerrada ? "Está cerrada: lo que cambies se ve en el historial" : "Sigue abierta"}` : "Todavía no hay raids.")} reloj={<HoraDelServidor t={t} />}>
         <Enlace className="boton" href="/raid">{t("Volver a las raids")}</Enlace>
         {raid && !raid.cerrada && (
           <BotonAccion clase="caliente" accion={cerrarRaid.bind(null, raid.id)}

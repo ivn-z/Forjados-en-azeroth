@@ -40,7 +40,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
   return (
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={raid?.raid ?? t("Raid")}
-        bajada={t(raid ? `${cuando(raid.inicio)}${falta(raid.inicio)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")} pie={<HoraDelServidor t={t} />}>
+        bajada={t(raid ? `${cuando(raid.inicio)}${falta(raid.inicio)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")} reloj={<HoraDelServidor t={t} />}>
         {raid && arma && <Enlace className="boton" href={`/raid/grupos?ver=${raid.id}`}>{t("Armar grupos")}</Enlace>}
         {permisos.includes("ASISTENCIA") && <Enlace className="boton" href="/raid/asistencia">{t("Asistencia y loot")}</Enlace>}
         {datos.opciones && <NuevaRaid opciones={datos.opciones} inicio={proximaNoche()} />}
