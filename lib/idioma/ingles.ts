@@ -5,8 +5,10 @@ const dias: Record<string, string> = { lunes: "Monday", martes: "Tuesday", miér
 const clases: Record<string, string> = { Guerrero: "Warrior", Paladín: "Paladin", Cazador: "Hunter", Pícaro: "Rogue", Sacerdote: "Priest", Chamán: "Shaman", Mago: "Mage", Brujo: "Warlock", Druida: "Druid" };
 const cDia = "(lunes|martes|miércoles|jueves|viernes|sábado|domingo)";
 const cClase = `(${Object.keys(clases).join("|")})`;
+const cHora = "(?:(?: a las |, )(\\d+:\\d+)( hora del servidor)?)?";
 
 const traducirDia = (texto: string) => dias[texto.toLowerCase()];
+const traducirHora = (hora?: string, servidor?: string) => (hora ? ` at ${hora}${servidor ? " server time" : ""}` : "");
 const traducirClases = (texto: string) => texto.replace(new RegExp(cClase, "g"), (clase) => clases[clase]);
 const traducirLugar = (texto: string) => texto.replace(/\bgrupo\b/g, "group");
 
@@ -153,7 +155,7 @@ export const frases: Record<string, string> = {
   "Volver a las raids": "Back to raids",
   "Algo de lo que escribiste es demasiado largo.": "Something you wrote is too long.",
   "Ocultar la contraseña": "Hide the password", "Mostrar la contraseña": "Show the password", "Secciones": "Sections",
-  "Es hora argentina.": "It's Argentina time.", "Página": "Page", "Código de instalación": "Installation code",
+  "Es hora del servidor: ahora marca": "It's server time: the clock there now reads", "Ahora en el servidor": "Right now on the server", "Todos los horarios están en hora del servidor.": "All times are in server time.", "en el servidor": "on the server", "Página": "Page", "Código de instalación": "Installation code",
   "Lo da la base una sola vez, y vence a los 7 días. Está explicado en docs/DEPLOYMENT.md.": "The database gives it only once, and it expires in 7 days. It's explained in docs/DEPLOYMENT.md.",
   "No hay nadie con eso.": "No one matches that.", "No hay nada con ese nombre en el banco.": "There's nothing with that name in the bank.", "El banco está vacío.": "The bank is empty.",
   "Todavía no hay movimientos.": "Nothing in the log yet.", "Ver más": "See more", "1 persona en la guild": "1 person in the guild",
@@ -181,13 +183,13 @@ const reglas: Regla[] = [
   [/^En la lista no está (.+)\. Fijate con qué nombre reservaste\.$/, "$1 isn't on the list. Check which name you reserved with."],
   [/^Ya reservaron (\d+) de (\d+)\.$/, "$1 of $2 have reserved."],
   [/^Entre todos los cores no pueden ser más de (\d+) lugares\.$/, "All the cores together can't have more than $1 spots."],
-  [new RegExp("^" + cDia + " (\\d+/\\d+)(?:/(\\d{4}))?(?: a las (\\d+:\\d+))?(.*)$", "i"), (todo: string, dia: string, fecha: string, anio: string, hora: string, resto: string) => {
-    return traducirDia(dia) + " " + fecha + (anio ? "/" + anio : "") + (hora ? " at " + hora : "") + resto.replace(/^([,.] ?)(.+)$/, (igual: string, signo: string, texto: string) => {
+  [new RegExp("^" + cDia + " (\\d+/\\d+)(?:/(\\d{4}))?" + cHora + "(.*)$", "i"), (todo: string, dia: string, fecha: string, anio: string, hora: string, servidor: string, resto: string) => {
+    return traducirDia(dia) + " " + fecha + (anio ? "/" + anio : "") + traducirHora(hora, servidor) + resto.replace(/^([,.] ?)(.+)$/, (igual: string, signo: string, texto: string) => {
       return signo + decir(texto);
     });
   }],
-  [new RegExp("^(.+), " + cDia + " (\\d+/\\d+)(.*)$", "i"), (todo: string, raid: string, dia: string, fecha: string, resto: string) => {
-    return raid + ", " + traducirDia(dia) + " " + fecha + resto.replace(/^\. (.+)$/, (igual: string, texto: string) => {
+  [new RegExp("^(.+), " + cDia + " (\\d+/\\d+)" + cHora + "(.*)$", "i"), (todo: string, raid: string, dia: string, fecha: string, hora: string, servidor: string, resto: string) => {
+    return raid + ", " + traducirDia(dia) + " " + fecha + traducirHora(hora, servidor) + resto.replace(/^\. (.+)$/, (igual: string, texto: string) => {
       return ". " + decir(texto);
     });
   }],
@@ -197,10 +199,10 @@ const reglas: Regla[] = [
   [new RegExp("^(.+), " + cClase + ", (tanque|healer|DPS)$"), (todo: string, nombre: string, clase: string, rol: string) => {
     return nombre + ", " + clases[clase] + ", " + (rol === "tanque" ? "tank" : rol);
   }],
-  [new RegExp("^Leído en el juego el " + cDia + " (\\d+/\\d+) a las (\\d+:\\d+) con (.+)\\.$"), (todo: string, dia: string, fecha: string, hora: string, quien: string) => {
-    return "Read in the game on " + traducirDia(dia) + " " + fecha + " at " + hora + " with " + quien + ".";
+  [new RegExp("^Leído en el juego el " + cDia + " (\\d+/\\d+)" + cHora + " con (.+)\\.$"), (todo: string, dia: string, fecha: string, hora: string, servidor: string, quien: string) => {
+    return "Read in the game on " + traducirDia(dia) + " " + fecha + traducirHora(hora, servidor) + " with " + quien + ".";
   }],
-  [/^(\d+\/\d+) a las (\d+:\d+), con (.+)$/, "$1 at $2, with $3"],
+  [/^(\d+\/\d+) a las (\d+:\d+) hora del servidor, con (.+)$/, "$1 at $2 server time, with $3"],
   [/^Pestaña (\d+)$/, "Tab $1"],
   [/^pestaña (.+)$/, "tab $1"],
   [/^pestañas (.+)$/, "tabs $1"],
@@ -284,7 +286,7 @@ const reglas: Regla[] = [
   [/^Elegí otra contraseña\. Tu usuario es (.+)\.$/, "Choose a new password. Your username is $1."],
   [/^(.+), con este link entrás a la app de Forjados en Azeroth\. La primera vez elegís tu contraseña:$/, "$1, this link gets you into the Forjados en Azeroth app. The first time, you choose your password:"],
   [/^(.+), con este link elegís otra contraseña para la app de Forjados en Azeroth:$/, "$1, this link lets you choose a new password for the Forjados en Azeroth app:"],
-  [/^Sirve una sola vez, hasta el (.+) a las (.+)\.$/, "It works only once, until $1 at $2."],
+  [/^Sirve una sola vez, hasta el (.+) a las (.+) hora del servidor\.$/, "It works only once, until $1 at $2 server time."],
   [/^Falta el apellido de (.+)$/, "$1 needs a last name"],
   [/^Faltan (\d+) apellidos$/, "$1 last names missing"],
   [/^Apellido de (.+)$/, "$1's last name"],

@@ -4,12 +4,12 @@ import { Enlace } from "@/componentes/enlace";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { AlDia } from "@/componentes/raid/al-dia";
 import { NuevaRaid, Responder } from "@/componentes/raid/botones";
-import { Raids } from "@/componentes/raid/piezas";
+import { HoraDelServidor, Raids } from "@/componentes/raid/piezas";
 import { Quienes } from "@/componentes/raid/quienes";
 import { leFaltan, Reservas } from "@/componentes/raid/reservas";
 import { Tablero } from "@/componentes/raid/tablero";
 import { leer } from "@/lib/base";
-import { cuando, dia, falta, proximaNoche } from "@/lib/fechas";
+import { cuando, diaConHora, falta, proximaNoche } from "@/lib/fechas";
 import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { sesion } from "@/lib/sesion";
@@ -40,21 +40,21 @@ export default async function Pagina({ searchParams }: PageProps<"/raid">) {
   return (
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={raid?.raid ?? t("Raid")}
-        bajada={t(raid ? `${cuando(raid.inicio)}${falta(raid.inicio)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")}>
+        bajada={t(raid ? `${cuando(raid.inicio)}${falta(raid.inicio)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")} pie={<HoraDelServidor t={t} />}>
         {raid && arma && <Enlace className="boton" href={`/raid/grupos?ver=${raid.id}`}>{t("Armar grupos")}</Enlace>}
         {permisos.includes("ASISTENCIA") && <Enlace className="boton" href="/raid/asistencia">{t("Asistencia y loot")}</Enlace>}
         {datos.opciones && <NuevaRaid opciones={datos.opciones} inicio={proximaNoche()} />}
       </Titulo>
       <div className="cuerpo">
         <Raids ruta="/raid" titulo={t("Raids abiertas")} elegida={datos.elegida}
-          raids={datos.raids.map((una) => ({ id: una.id, raid: una.raid, icono: una.icono, detalle: t(`${dia(una.inicio)}, ${una.respuesta ? RESPUESTAS[una.respuesta] : "sin responder"}`) }))} />
+          raids={datos.raids.map((una) => ({ id: una.id, raid: una.raid, icono: una.icono, detalle: t(`${diaConHora(una.inicio)}, ${una.respuesta ? RESPUESTAS[una.respuesta] : "sin responder"}`) }))} />
         {datos.avisos.length > 0 && (
           <Panel titulo={t("Avisos")}>
             <ul className="lista">
               {datos.avisos.map((aviso) => (
                 <Tarjeta key={aviso.id} icono={<Cara icono="pedidos" />} botones={<BotonAccion clase="chico" accion={leerAviso.bind(null, aviso.id)}>Entendido</BotonAccion>}>
                   <h3>{t(aviso.texto)}</h3>
-                  <p>{t(`${aviso.raid}, ${dia(aviso.inicio)}`)}</p>
+                  <p>{t(`${aviso.raid}, ${cuando(aviso.inicio).toLowerCase()}`)}</p>
                 </Tarjeta>
               ))}
             </ul>

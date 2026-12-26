@@ -1,5 +1,7 @@
-/* Las fechas llegan en UTC y se muestran siempre con la hora de Argentina, estén donde estén el servidor y quien mira. */
-export const ZONA = "America/Argentina/Buenos_Aires";
+/* Las fechas llegan en UTC y se muestran siempre en la hora del servidor del juego, esté donde esté quien mira. */
+/** El reloj del juego marca la hora del centro de Estados Unidos: tres horas menos que la argentina, o dos cuando allá es verano. */
+export const ZONA = "America/Chicago";
+const SERVIDOR = "hora del servidor";
 
 interface Partes {
   dia: string;
@@ -27,14 +29,20 @@ export function dia(fecha: string): string {
   return `${nombre} ${numero}/${mes}`;
 }
 
-/** "Sábado 26/12 a las 21:00" */
-export function cuando(fecha: string): string {
-  return `${enMayuscula(dia(fecha))} a las ${partes(fecha).hora}`;
+/** "sábado 26/12, 18:00", para las listas: ahí el reloj del servidor está a la vista. */
+export function diaConHora(fecha: string): string {
+  return `${dia(fecha)}, ${partes(fecha).hora}`;
 }
 
-/** "Sábado 26/12/2026" */
-export function diaCompleto(fecha: string): string {
-  return `${enMayuscula(dia(fecha))}/${partes(fecha).anio}`;
+/** "Sábado 26/12 a las 18:00 hora del servidor" */
+export function cuando(fecha: string): string {
+  return `${enMayuscula(dia(fecha))} a las ${partes(fecha).hora} ${SERVIDOR}`;
+}
+
+/** "Sábado 26/12/2026 a las 18:00 hora del servidor" */
+export function cuandoFue(fecha: string): string {
+  const { anio, hora } = partes(fecha);
+  return `${enMayuscula(dia(fecha))}/${anio} a las ${hora} ${SERVIDOR}`;
 }
 
 /** "26/12/2026". Las que son solo un día, como la de alta, vienen sin hora y no se corren de huso. */
@@ -51,9 +59,9 @@ export function diaMes(valor: string): string {
   return fecha(valor).slice(0, 5);
 }
 
-/** "26/12 a las 21:00" */
+/** "26/12 a las 18:00 hora del servidor" */
 export function diaYHora(valor: string): string {
-  return `${diaMes(valor)} a las ${partes(valor).hora}`;
+  return `${diaMes(valor)} a las ${partes(valor).hora} ${SERVIDOR}`;
 }
 
 /** Cuánto falta para una raid: ", es hoy", ", es mañana" o ", faltan 3 días". */
@@ -69,14 +77,25 @@ export function queDiaEs(ahora: Date = new Date()): string {
   return enMayuscula(dia(ahora.toISOString()));
 }
 
-/** Hoy a las nueve de la noche, como lo pide un campo de fecha y hora. Pasadas las 21, mañana. */
-export function proximaNoche(ahora: Date = new Date()): string {
-  const { numero, mes, anio } = partes(new Date(ahora.getTime() + 3 * 3600000));
-  return `${anio}-${dos(mes)}-${dos(numero)}T21:00`;
+/** Qué hora marca ahora el reloj del juego: "17:46". */
+export function queHoraEs(ahora: Date = new Date()): string {
+  return partes(ahora).hora;
 }
 
-/** Lo que se escribió en un campo de fecha y hora, que es hora de Argentina, como lo guarda la base. */
+/** Hoy a las 18:00, que en Argentina son las nueve de la noche, como lo pide un campo de fecha y hora. Si ya pasaron, mañana. */
+export function proximaNoche(ahora: Date = new Date()): string {
+  const { numero, mes, anio } = partes(new Date(ahora.getTime() + 6 * 3600000));
+  return `${anio}-${dos(mes)}-${dos(numero)}T18:00`;
+}
+
+/** Cuánto atrasa el reloj del juego contra UTC. Depende de la fecha: allá hay horario de verano. */
+function atraso(momento: number): number {
+  const { numero, mes, anio, hora } = partes(new Date(momento));
+  return momento - Date.parse(`${String(anio).padStart(4, "0")}-${dos(mes)}-${dos(numero)}T${hora}Z`);
+}
+
+/** Lo que se escribió en un campo de fecha y hora, que es hora del servidor, como lo guarda la base. */
 export function desdeCampo(valor: string): string | null {
-  // Argentina no cambia la hora en verano: siempre son tres horas menos que UTC.
-  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(valor) ? `${valor}:00-03:00` : null;
+  const escrita = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(valor) ? Date.parse(`${valor}Z`) : NaN;
+  return Number.isNaN(escrita) ? null : new Date(escrita + atraso(escrita + atraso(escrita))).toISOString();
 }

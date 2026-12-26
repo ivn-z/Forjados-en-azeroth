@@ -10,6 +10,7 @@ import type { PaginaRaid, Personaje, RaidAbierta, Reserva, Respuesta } from "@/l
 import { Pie, useAccion } from "../accion";
 import { SIN_CONEXION, useAvisos } from "../avisos";
 import { Apellido, ConFallas, Entrada, Lista, Opciones, OpcionesDeClase, OpcionesDeRol, Parrafo, Tilde, useFormulario } from "../campos";
+import { Reloj } from "../reloj";
 import { Ventana } from "../ventana";
 
 interface DatosDeRespuesta {
@@ -95,7 +96,7 @@ export function NuevaRaid({ opciones, inicio }: { opciones: NonNullable<PaginaRa
           <ConFallas formulario={formulario}>
             <div className="campos">
               <Lista nombre="raid" etiqueta="Raid" vacia="Elegí una" opciones={opciones.map(({ id, nombre, lugares }) => [id, `${nombre} (${lugares} lugares)`])} />
-              <Entrada nombre="inicio" etiqueta="Día y hora" type="datetime-local" defaultValue={inicio} ayuda="Es hora argentina." />
+              <Entrada nombre="inicio" etiqueta="Día y hora" type="datetime-local" defaultValue={inicio} ayuda={<>{t("Es hora del servidor: ahora marca")} <Reloj />.</>} />
               <Lista nombre="cores" etiqueta="Cuántos cores salen" opciones={[1, 2, 3, 4].map((cuantos) => [cuantos, String(cuantos)])} ayuda="Si la guild va en más de un core a la vez, cada uno tiene sus grupos." />
             </div>
           </ConFallas>

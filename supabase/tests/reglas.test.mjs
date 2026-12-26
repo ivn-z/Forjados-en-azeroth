@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { queHoraEs } from "../../lib/fechas.ts";
 import { APELLIDO, enLaBase, inventarClave, inventarNombre } from "./util.mjs";
 
 /* Qué puede ver y hacer cada uno. Se prueba contra la base, sin la web en el medio. */
@@ -147,6 +148,18 @@ test("la lista de asistencia acepta los nombres con su reino", enLaBase(async (b
   await base.anotar(raid, uno);
   const resultado = await base.llamar(officer, "asistencia_importar", { p_evento: raid, p_nombres: `${uno.nombre}-Reino Lejano\n${otro.nombre.toLowerCase()}, Nadie-Reino` });
   assert.deepEqual(resultado, { cargados: 2, sin_reconocer: "Nadie-Reino" });
+}));
+
+test("la base y la web dicen la misma hora, que es la del servidor del juego", enLaBase(async (base) => {
+  // En invierno, en verano y justo cuando allá adelantan el reloj.
+  for (const momento of ["2026-12-25T23:46:00Z", "2027-07-04T00:00:00Z", "2027-03-14T07:59:00Z", "2027-03-14T08:00:00Z"]) {
+    assert.equal(await base.valor("select to_char(app.segpar_obtener_hora($1), 'HH24:MI')", [momento]), queHoraEs(new Date(momento)), momento);
+  }
+  const officer = await base.crear({ rango: "OFFICER", permisos: ["GRUPOS"] });
+  const raid = await base.abrirRaid();
+  await base.anotar(raid, officer);
+  await base.filas("update gld_eventos set inicio = '2027-01-10T00:00:00Z' where id = $1", [raid]);
+  assert.match(await base.llamar(officer, "grupos_mensaje", { p_evento: raid }), /^Barrow Deeps, sábado 9 de enero, 18:00 hora del servidor\n/);
 }));
 
 const beta = (base, abierta) => base.filas("update seg_parametros set valor = $1 where codigo = 'BETA_ABIERTA'", [abierta ? 1 : 0]);

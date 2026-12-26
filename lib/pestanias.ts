@@ -18,10 +18,10 @@ interface Lectura {
   personaje: string | null;
 }
 
-/** "Leído en el juego el sábado 26/12 a las 21:00 con Dromek." */
+/** "Leído en el juego el sábado 26/12 a las 18:00 hora del servidor con Dromek." */
 export const comoSeLeyo = ({ leida_el, personaje }: Lectura) => `Leído en el juego el ${cuando(leida_el!).toLowerCase()} con ${personaje}.`;
 
-/** "26/12 a las 21:00, con Dromek" */
+/** "26/12 a las 18:00 hora del servidor, con Dromek" */
 export const lecturaCorta = ({ leida_el, personaje }: Lectura) => `${diaYHora(leida_el!)}, con ${personaje}`;
 
 /** En cuáles está un ítem: "pestaña Pociones" o "pestañas Pociones, 3". Vacío si no se lo vio en ninguna. */

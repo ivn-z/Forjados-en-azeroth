@@ -1,11 +1,23 @@
 import { Enlace } from "../enlace";
 import { MISMA_PANTALLA } from "../pasos";
+import { Reloj } from "../reloj";
+import { queHoraEs } from "@/lib/fechas";
 
 export interface RaidParaElegir {
   id: number;
   raid: string;
   icono: string;
   detalle: string;
+}
+
+/** El reloj del juego, a la vista en toda la sección: los horarios son de ahí. */
+export function HoraDelServidor({ t }: { t: (texto: string) => string }) {
+  return (
+    <div className="reloj">
+      <Reloj ahora={queHoraEs()} />
+      <p><b>{t("Ahora en el servidor")}</b> {t("Todos los horarios están en hora del servidor.")}</p>
+    </div>
+  );
 }
 
 /** Las raids, para pasar de una a otra dentro de la misma página. */

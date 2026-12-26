@@ -1,5 +1,25 @@
 import { abrirRaid, anotar, APELLIDO, avisa, crearPersona, entrar, expect, leerGm, leerLista, panel, sql, tarjeta, test, valor, ventana, volver } from "./util";
 
+test("la hora del servidor está a la vista, y sigue corriendo", async ({ page }) => {
+  await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS", "ASISTENCIA"] }));
+  await abrirRaid();
+  // El reloj del juego marcaba 17:46 en ese momento. El navegador de las pruebas está en Buenos Aires.
+  await page.clock.setFixedTime(new Date("2026-12-25T23:46:40Z"));
+  for (const seccion of ["/raid", "/raid/grupos", "/raid/asistencia"]) {
+    await page.goto(seccion);
+    await expect(page.locator(".reloj time")).toHaveText("17:46");
+    await expect(page.locator(".reloj")).toContainText("Todos los horarios están en hora del servidor.");
+    await expect(page.locator(".bajada")).toContainText(/ a las \d\d:\d\d hora del servidor/);
+  }
+  await page.goto("/raid");
+  await page.getByRole("button", { name: "Nueva raid" }).click();
+  await expect(ventana(page).getByLabel("Día y hora")).toHaveAccessibleDescription("Es hora del servidor: ahora marca 17:46.");
+  await page.goto("/");
+  await expect(page.locator(".letrero")).toContainText(", 17:46 en el servidor.");
+  await page.clock.setFixedTime(new Date("2026-12-26T05:00:05Z"));
+  await expect(page.locator(".letrero")).toContainText(", 23:00 en el servidor.");
+});
+
 test("un officer abre una raid y cada uno responde con quien quiere", async ({ page, otra }) => {
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS"] }));
   await page.goto("/raid");
@@ -7,13 +27,13 @@ test("un officer abre una raid y cada uno responde con quien quiere", async ({ p
   await ventana(page).getByRole("button", { name: "Abrir la anotación" }).click();
   await expect(ventana(page).locator(".falla")).toHaveText("Falta completar: Raid.");
   await ventana(page).getByLabel("Raid").selectOption({ label: "Hyjal Summit (20 lugares)" });
-  await ventana(page).getByLabel("Día y hora").fill("2027-03-06T21:30");
+  await ventana(page).getByLabel("Día y hora").fill("2027-03-06T18:30");
   await ventana(page).getByRole("button", { name: "Abrir la anotación" }).click();
   await avisa(page, "Raid abierta: la guild ya se puede anotar.");
   await expect(page).toHaveURL(/\/raid\?ver=\d+$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hyjal Summit");
-  // La hora es la de Argentina, esté donde esté el servidor.
-  await expect(page.locator(".bajada")).toContainText("Sábado 6/3 a las 21:30");
+  // La hora es la del servidor del juego, esté donde esté quien la carga.
+  await expect(page.locator(".bajada")).toContainText("Sábado 6/3 a las 18:30 hora del servidor");
   const raid = new URL(page.url()).searchParams.get("ver");
   expect(await valor("select inicio = '2027-03-07T00:30:00Z' from gld_eventos where id = $1", [raid])).toBe(true);
 

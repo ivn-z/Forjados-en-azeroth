@@ -36,7 +36,11 @@ test("lo que explica la base también", () => {
 });
 
 test("los textos con datos adentro se traducen por partes", () => {
-  assert.equal(decir("Sábado 26/12 a las 21:00, faltan 3 días"), "Saturday 26/12 at 21:00, 3 days to go");
+  assert.equal(decir("Sábado 26/12 a las 18:00 hora del servidor, faltan 3 días"), "Saturday 26/12 at 18:00 server time, 3 days to go");
+  assert.equal(decir("Domingo 3/1/2027 a las 18:00 hora del servidor"), "Sunday 3/1/2027 at 18:00 server time");
+  assert.equal(decir("sábado 26/12, 18:00, vas"), "Saturday 26/12 at 18:00, you're going");
+  assert.equal(decir("Barrow Deeps, sábado 26/12 a las 18:00 hora del servidor. Sigue abierta"), "Barrow Deeps, Saturday 26/12 at 18:00 server time. It's still open");
+  assert.equal(decir("Sirve una sola vez, hasta el 26/12 a las 09:05 hora del servidor."), "It works only once, until 26/12 at 09:05 server time.");
   assert.equal(decir("Guerrero, tanque. Estás en el grupo 2."), "Warrior, tank. You're in group 2.");
   assert.equal(decir("pasa del core A, grupo 1 al core B, grupo 2"), "moves from core A, group 1 to core B, group 2");
   assert.equal(decir("Core A, grupo 2"), "Core A, group 2");

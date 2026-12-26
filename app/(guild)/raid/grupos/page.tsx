@@ -3,10 +3,10 @@ import { BotonAccion } from "@/componentes/accion";
 import { Enlace } from "@/componentes/enlace";
 import { Cara, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { EnviarGrupos, SumarExterno } from "@/componentes/raid/botones";
-import { Raids } from "@/componentes/raid/piezas";
+import { HoraDelServidor, Raids } from "@/componentes/raid/piezas";
 import { Tablero } from "@/componentes/raid/tablero";
 import { leer } from "@/lib/base";
-import { cuando, dia } from "@/lib/fechas";
+import { cuando, diaConHora } from "@/lib/fechas";
 import { titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { exigir } from "@/lib/sesion";
@@ -35,7 +35,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid/grupos">
   return (
     <>
       <Titulo escena={raid?.escena ?? "campamento"} titulo={t("Armar grupos")}
-        bajada={t(raid ? `${cuando(raid.inicio)}. ${envio(raid)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")}>
+        bajada={t(raid ? `${cuando(raid.inicio)}. ${envio(raid)}` : "No hay raids abiertas. Cuando un officer abra una, la vas a ver acá.")} pie={<HoraDelServidor t={t} />}>
         <Enlace className="boton" href={raid ? `/raid?ver=${raid.id}` : "/raid"}>{t("Ver la raid")}</Enlace>
         {raid?.publicado && <EnviarGrupos evento={raid.id} discord={datos.discord} />}
         {raid && <BotonAccion clase="caliente" accion={publicarGrupos.bind(null, raid.id)}>Publicar</BotonAccion>}
@@ -43,7 +43,7 @@ export default async function Pagina({ searchParams }: PageProps<"/raid/grupos">
       {raid && datos.tablero && (
         <div className="cuerpo">
           <Raids ruta="/raid/grupos" titulo={t("Raids abiertas")} elegida={raid.id}
-            raids={datos.raids.map((una) => ({ id: una.id, raid: una.raid, icono: una.icono, detalle: `${t(dia(una.inicio))}, ${t(`${una.anotados} de ${una.lugares}`)}` }))} />
+            raids={datos.raids.map((una) => ({ id: una.id, raid: una.raid, icono: una.icono, detalle: `${t(diaConHora(una.inicio))}, ${t(`${una.anotados} de ${una.lugares}`)}` }))} />
           <Panel titulo={t("Los grupos")} botones={
             <>
               <SumarExterno evento={raid.id} beta={beta} />

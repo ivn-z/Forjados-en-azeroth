@@ -8,7 +8,7 @@
 -- =============================================================================
 do $$
 declare
-  c_zona  constant text := 'America/Argentina/Buenos_Aires';
+  c_zona  constant text := 'America/Chicago';
   v_hoy   date := (now() at time zone c_zona)::date;
   v_id    bigint;
   v_raid  bigint;
@@ -67,7 +67,7 @@ begin
       raids (nombre, en, estado)
   loop
     insert into public.gld_eventos (gldrai_id, inicio, estado)
-    select gldrai.id, (v_hoy + f.en + time '21:00') at time zone c_zona, f.estado
+    select gldrai.id, (v_hoy + f.en + time '18:00') at time zone c_zona, f.estado
     from public.gld_raids gldrai where gldrai.nombre = f.nombre
     returning id into v_raid;
     insert into public.gld_eventos_cores (gldeve_id, core, softres_url, jefes_muertos)

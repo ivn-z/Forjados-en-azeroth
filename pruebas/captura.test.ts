@@ -45,10 +45,10 @@ test("si el archivo tiene varias guilds, va la nuestra; si no está, la última 
 test("dice cuándo se leyó, en los dos idiomas", () => {
   const pestanias = [{ leida_el: "2026-12-24T01:00:00Z", personaje: "Uno" }, { leida_el: null, personaje: null }, { leida_el: "2026-12-25T00:40:00Z", personaje: "Dromek" }];
   const ultima = ultimaLectura(pestanias)!;
-  assert.equal(comoSeLeyo(ultima), "Leído en el juego el jueves 24/12 a las 21:40 con Dromek.");
-  assert.equal(decir(comoSeLeyo(ultima)), "Read in the game on Thursday 24/12 at 21:40 with Dromek.");
-  assert.equal(lecturaCorta(ultima), "24/12 a las 21:40, con Dromek");
-  assert.equal(decir(lecturaCorta(ultima)), "24/12 at 21:40, with Dromek");
+  assert.equal(comoSeLeyo(ultima), "Leído en el juego el jueves 24/12 a las 18:40 hora del servidor con Dromek.");
+  assert.equal(decir(comoSeLeyo(ultima)), "Read in the game on Thursday 24/12 at 18:40 server time with Dromek.");
+  assert.equal(lecturaCorta(ultima), "24/12 a las 18:40 hora del servidor, con Dromek");
+  assert.equal(decir(lecturaCorta(ultima)), "24/12 at 18:40 server time, with Dromek");
   assert.equal(ultimaLectura([pestanias[1]]), undefined);
   for (const texto of ["Pestaña 3", "Esta captura es de «Otra guild», no de Forjados en Azeroth.", "Faltan leer 2 pestañas. Lo que no está en las otras queda como estaba.", "Nuevo: 5", "Había 5, no queda ninguno", "Había 5, hay 9", "Importar 12 cambios", "Listo: cambiaron 12 ítems.",
     "Después de esa lectura se anotó 1 entrega o depósito en la web. Si ya los moviste en el juego, leé el banco de nuevo.", "Después de esa lectura se anotaron 3 entregas o depósitos en la web. Si ya los moviste en el juego, leé el banco de nuevo."]) {

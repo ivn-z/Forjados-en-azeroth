@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { leerAviso, reservasHechas } from "@/acciones/raid";
-import { cuando, dia, falta } from "@/lib/fechas";
+import { cuando, falta } from "@/lib/fechas";
 import type { Idioma } from "@/lib/items";
 import { lugarDado, respuestaDada } from "@/lib/textos";
 import type { PaginaInicio, Personaje, RaidAbierta } from "@/lib/tipos";
@@ -95,7 +95,7 @@ export function Aviso({ aviso, t }: { aviso: PaginaInicio["avisos"][number]; t: 
       <article className="hoja novedad">
         <div>
           <h2>{t(aviso.texto)}</h2>
-          <p>{t(`${aviso.raid}, ${dia(aviso.inicio)}`)}</p>
+          <p>{t(`${aviso.raid}, ${cuando(aviso.inicio).toLowerCase()}`)}</p>
         </div>
         <Visto accion={leerAviso.bind(null, aviso.id)} />
       </article>

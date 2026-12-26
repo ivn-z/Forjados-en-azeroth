@@ -2,8 +2,9 @@ import { AsistenciaPorTomar, Aviso, Cartel, GruposPorArmar, Hoja, OtraRaid, PorR
 import { Solicitudes } from "@/componentes/inicio/solicitudes";
 import { AlDia } from "@/componentes/raid/al-dia";
 import { leFaltan } from "@/componentes/raid/reservas";
+import { Reloj } from "@/componentes/reloj";
 import { leer } from "@/lib/base";
-import { queDiaEs } from "@/lib/fechas";
+import { queDiaEs, queHoraEs } from "@/lib/fechas";
 import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import { repartir } from "@/lib/tablon";
 import type { PaginaInicio } from "@/lib/tipos";
@@ -52,7 +53,7 @@ export default async function Pagina() {
       <section className="tablon" aria-labelledby="tablon">
         <header className="letrero">
           <h1 id="tablon">{t("Tablón de Novedades")}</h1>
-          <p>{t(queDiaEs())}. {t(resumen(pendientes))}</p>
+          <p>{t(queDiaEs())}, <Reloj ahora={queHoraEs()} /> {t("en el servidor")}. {t(resumen(pendientes))}</p>
         </header>
         <div className="tablas">
           <ul className="hojas">{hojas.slice(0, primeras)}</ul>

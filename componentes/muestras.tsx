@@ -19,12 +19,13 @@ export function Panel({ id, titulo, botones, children }: { id?: string; titulo?:
 }
 
 /** El nombre del lugar, en grande. La escena decide el cuadro de fondo y los colores de toda la página. */
-export function Titulo({ escena, titulo, bajada, children }: { escena: string; titulo: string; bajada?: ReactNode; children?: ReactNode }) {
+export function Titulo({ escena, titulo, bajada, pie, children }: { escena: string; titulo: string; bajada?: ReactNode; pie?: ReactNode; children?: ReactNode }) {
   return (
     <header className={`titulo es-${escena}`}>
       <div>
         <h1>{titulo}</h1>
         {bajada && <p className="bajada">{bajada}</p>}
+        {pie}
       </div>
       {children && <div className="botones">{children}</div>}
     </header>

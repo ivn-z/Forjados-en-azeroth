@@ -72,7 +72,9 @@ La página y los ítems tienen cada uno su idioma, guardado en una cookie. Los t
 
 ## Fechas
 
-La base guarda todo en UTC. La guild se maneja con la hora de Argentina, y la conversión está en `lib/fechas.ts` y en `app.segpar_obtener_hora`.
+La base guarda todo en UTC. Todos los horarios se muestran y se cargan en la hora del servidor del juego, y la sección de raids tiene su reloj a la vista. La conversión está en `lib/fechas.ts` y en `app.segpar_obtener_hora`; una prueba falla si no dicen lo mismo.
+
+Blizzard no publica qué huso usa World of Warcraft: Forever. El reloj del juego marca la hora del centro de Estados Unidos (`America/Chicago`): tres horas menos que Argentina, o dos entre marzo y noviembre, cuando allá adelantan el reloj. Si algún día el juego y la web no coinciden, el huso se cambia en esos dos lugares, y las raids ya abiertas siguen siendo en el mismo momento.
 
 ## Lo que se usa de afuera
 

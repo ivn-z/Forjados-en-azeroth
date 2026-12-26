@@ -1,7 +1,7 @@
 import { ElegirMiembro } from "@/componentes/miembros/elegir";
 import { Casilla, NombreDeItem, Panel, Tarjeta, Titulo } from "@/componentes/muestras";
 import { leer } from "@/lib/base";
-import { diaCompleto, fecha } from "@/lib/fechas";
+import { cuandoFue, fecha } from "@/lib/fechas";
 import { idiomas, titulo, traductor } from "@/lib/idioma/servidor";
 import { numero } from "@/lib/parametros";
 import { jefes } from "@/lib/textos";
@@ -40,7 +40,7 @@ export default async function Pagina({ searchParams }: PageProps<"/historial">) 
                 <Tarjeta key={`${raid.id}-${indice}`} icono={<span className="casilla"><img src={raid.icono} alt="" width={60} height={60} loading="lazy" /></span>}
                   botones={raid.log && <a className="boton chico" href={raid.log} target="_blank" rel="noopener">{t("Ver el log")}</a>}>
                   <h3>{raid.raid}</h3>
-                  <p>{t(diaCompleto(raid.inicio))}</p>
+                  <p>{t(cuandoFue(raid.inicio))}</p>
                   <p data-clase={raid.clase ?? undefined}>{t(COMO_FUE[raid.estado])}{raid.estado !== "AUSENTE" && <> <b className="nombre">{raid.nombre}</b></>}</p>
                   {raid.jefes_muertos !== null && <p>{t(jefes(raid.jefes_muertos, raid.jefes))}</p>}
                 </Tarjeta>
