@@ -1,6 +1,6 @@
 import { abrirRaid, anotar, APELLIDO, avisa, crearPersona, entrar, expect, leerGm, leerLista, panel, sql, tarjeta, test, valor, ventana, volver } from "./util";
 
-test("la hora del servidor está a la vista, y sigue corriendo", async ({ page }) => {
+test("la hora del servidor está a la vista, y sigue corriendo", async ({ page, isMobile }) => {
   await entrar(page, await crearPersona({ rango: "OFFICER", permisos: ["GRUPOS", "ASISTENCIA"] }));
   await abrirRaid();
   // El reloj del juego marcaba 17:46 en ese momento. El navegador de las pruebas está en Buenos Aires.
@@ -10,6 +10,15 @@ test("la hora del servidor está a la vista, y sigue corriendo", async ({ page }
     await expect(page.locator(".reloj time")).toHaveText("17:46");
     await expect(page.locator(".reloj")).toContainText("Todos los horarios están en hora del servidor.");
     await expect(page.locator(".bajada")).toContainText(/ a las \d\d:\d\d hora del servidor/);
+    if (!isMobile) {
+      // En la computadora va a la altura del nombre, y los botones a la de las raids.
+      const medio = async (donde: string) => {
+        const { y, height } = (await page.locator(donde).first().boundingBox())!;
+        return y + height / 2;
+      };
+      expect(Math.abs(await medio(".reloj") - await medio("h1"))).toBeLessThan(6);
+      expect(Math.abs(await medio(".raids-y-botones .boton") - await medio(".raids .pieza-icono"))).toBeLessThan(1);
+    }
   }
   await page.goto("/raid");
   await page.getByRole("button", { name: "Nueva raid" }).click();
